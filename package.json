@@ -1,0 +1,21 @@
+{
+  "name": "xvo-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "diff": "^8.0.2",
+    "jszip": "^3.10.1",
+    "papaparse": "^5.5.3",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "vite": "^7.2.2"
+  }
+}
