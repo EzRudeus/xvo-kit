@@ -1,7 +1,9 @@
 # XVO Kit
 
-Browser-local tools for images, PDFs, data, text, design and files. No user files are uploaded. Only favorites, recent tool IDs and an optional image recipe are stored in browser local storage.
+A collection of 32 browser tools for photos, video, audio, PDFs, ZIP files and everyday developer tasks. Files stay on your device.
 
-`npm ci && npm run dev` for development. `npm test && npm run build` to verify. Host `dist/` on HTTPS (or use localhost) for reliable Web Crypto support.
+Run `npm ci` and `npm run dev` with Node 22.12 or newer. Use `npm test` for unit tests and `npm run build` for production.
 
-Tools include batch image resize/convert/compress, PDF merge and page extraction, JSON and CSV converters, text compare, case and word tools, QR PNG, contrast, ZIP and SHA-256. Image exports never upscale. Image processing has a 32 MP output canvas cap for stability. Password-protected PDFs are not supported.
+To check exports in Chrome, start the dev server on port 5196 and run `npm run check:browser`. Set KIT_URL to test another address and KIT_VIDEO to use a local two-second WebM clip.
+
+Keep the tab visible during video export. Supported formats depend on your browser. Check your passport office's photo requirements before printing.
