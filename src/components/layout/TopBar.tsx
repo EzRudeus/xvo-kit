@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, type ReactNode } from 'react';
 import {
+  ArrowRight,
   Globe,
   Search,
   Clock,
@@ -12,7 +13,7 @@ import {
   Sun,
 } from 'lucide-react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
-import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
+import { CATEGORY_METAS, getAllTools, getToolsByCategory } from '../../tools/registry';
 import { ControlLabel } from '../../i18n/ControlLabel';
 import { CategoryIcon } from './Icons';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
@@ -69,7 +70,10 @@ export function TopBar({
       >
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
-            <h2 id="category-dialog-heading">{t('nav.toolsHeading')}</h2>
+            <h2 id="category-dialog-heading" className="flex items-center gap-3">
+              <img alt="XVO Kit" src="/xvo.svg" width="32" height="32" />
+              {t('nav.toolsHeading')}
+            </h2>
             <button className="px-3 cursor-pointer" onClick={() => picker.current?.close()}>
               <span className="sr-only">
                 <ControlLabel name="Close" />
@@ -79,24 +83,29 @@ export function TopBar({
           </div>
           <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
             <button
-              className="kit-all"
+              className="xvo-browse-all"
               onClick={() => {
                 picker.current?.close();
                 onNavigate('/all-tools/');
               }}
             >
-              All tools →
+              <LayoutGrid size={18} aria-hidden />
+              All tools
+              <span className="ms-auto">{getAllTools().length}</span>
+              <ArrowRight size={17} aria-hidden />
             </button>
-            {CATEGORY_METAS.map(({ id }) => (
+            {CATEGORY_METAS.map(({ id, accent }) => (
               <button
                 key={id}
-                className="jk-tactile-sm flex items-center gap-3 p-3 rounded-lg cursor-pointer"
+                className="xvo-category-row"
                 onClick={() => {
                   picker.current?.close();
                   onNavigate('/' + id + '/');
                 }}
               >
-                <CategoryIcon category={id} />
+                <span className="xvo-category-symbol" style={{ backgroundColor: accent }}>
+                  <CategoryIcon category={id} className="w-[18px] h-[18px]" />
+                </span>
                 {t('categories.' + id + '.name')}
                 <span className="ms-auto text-xs">{getToolsByCategory(id).length}</span>
               </button>
