@@ -47,6 +47,7 @@ import "./style.css";
 import "./kit/shell.css";
 import "./kit/workspace.css";
 import "./kit/navigation.css";
+import "./kit/editor.css";
 import { tools, categories } from "./kit/registry.js";
 import { get, put, drop, render } from "./app.js";
 const Studio = React.lazy(() => import("./kit/Studios.jsx"));
@@ -246,6 +247,43 @@ const ToolSearch = React.memo(function ToolSearch({ dialog }) {
     </dialog>
   );
 });
+function Related({ render }) {
+  const ref = useRef(null);
+  const [open, set] = useState(false);
+  return (
+    <>
+      <button
+        className="related-jump"
+        aria-label="Related tools"
+        onClick={() => {
+          set(true);
+          ref.current.showModal();
+        }}
+      >
+        <Share2 size={14} />
+        <span>Related</span>
+      </button>
+      <dialog
+        className="related-dialog"
+        ref={ref}
+        aria-labelledby="related-title"
+        onClose={() => set(false)}
+        onClick={(e) => {
+          if (e.target === ref.current || e.target.closest("a"))
+            ref.current.close();
+        }}
+      >
+        <div>
+          <button aria-label="Close" onClick={() => ref.current.close()}>
+            ✕
+          </button>
+          <h2 id="related-title">Related tools</h2>
+          {open && render()}
+        </div>
+      </dialog>
+    </>
+  );
+}
 function App() {
   const [page, go] = useState(route),
     [collapsed, toggle] = useState(false),
@@ -292,10 +330,11 @@ function App() {
     };
   }, []);
   const studio =
-    active &&
-    [152, 163, 176, 187, 420, 498, 543, 544, 545, 546, 547, 548].includes(
-      active.key,
-    );
+    page === "percentage-calculator" ||
+    (active &&
+      [152, 163, 176, 187, 420, 498, 543, 544, 545, 546, 547, 548].includes(
+        active.key,
+      ));
   const title = active?.name || category || labels[page] || "Not found";
   useLayoutEffect(() => {
     document.title = title + " · XVO Kit";
@@ -525,12 +564,14 @@ function App() {
                   </span>
                 </a>
                 {favorite(active)}
-                <button
-                  className="related-jump"
-                  onClick={() => document.getElementById("related").focus()}
-                >
-                  <Share2 size={14} /> Related
-                </button>
+                <Related
+                  render={() =>
+                    cards(
+                      groups[group].filter((t) => t.id !== page).slice(0, 6),
+                    )
+                  }
+                />
+                <div id="tool-actions" />
                 <span className="tool-mode">
                   {active.key === 227 ? "Network" : "Local"}
                 </span>
@@ -552,10 +593,6 @@ function App() {
                   ? "Requests go to your selected endpoint"
                   : "Runs in your browser"}
               </div>
-              <h2 id="related" tabIndex={-1}>
-                Related tools
-              </h2>
-              {cards(groups[group].filter((t) => t.id !== page).slice(0, 3))}
             </>
           ) : page === "about" ? (
             <section className="panel">

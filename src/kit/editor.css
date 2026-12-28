@@ -1,0 +1,762 @@
+main.kit-editor {
+  --paper: var(--panel);
+  font:
+    13px/1.5 Arial,
+    sans-serif;
+  min-height: calc(100dvh - 64px);
+}
+[data-theme="light"] main.kit-editor {
+  --paper: #fff;
+}
+.kit-editor .trail a span {
+  font:
+    800 17px/1.25 Manrope,
+    sans-serif;
+}
+.kit-editor .trail a small {
+  font:
+    600 12px/1.4 Arial,
+    sans-serif;
+}
+.kit-editor .trail .related-jump {
+  display: inline-flex;
+}
+.related-dialog {
+  margin: auto;
+  width: min(810px, 94vw);
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.related-dialog::backdrop {
+  background: #0909088c;
+}
+.related-dialog > div {
+  padding: 20px;
+}
+.related-dialog button[aria-label="Close"] {
+  float: right;
+}
+.related-dialog .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.kit-editor .panel > h1 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: 0;
+}
+main.kit-editor.tool-page .panel:not(:where(:has(#drop))) {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 16px;
+  margin: 0 auto;
+  width: min(100%, 1120px);
+}
+main.kit-editor.tool-page
+  .panel:is(.transform, :has(.regex-lab, .redaction-grid)) {
+  width: 100%;
+}
+main.kit-editor.tool-page .panel:has(.regex-lab) {
+  padding: 0;
+}
+.kit-editor
+  .panel
+  :is(input, select, textarea, button, label, pre, .row, summary) {
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: normal;
+}
+.kit-editor .panel :is(button, a).primary {
+  color: var(--panel);
+}
+.kit-editor
+  .panel
+  :is(
+    input:not([type="range"], [type="checkbox"], [type="radio"]),
+    select,
+    textarea
+  ) {
+  background: var(--paper);
+  border-radius: 5px;
+  padding: 9px 11px;
+}
+.kit-editor .panel label {
+  margin: 0;
+  font-weight: 500;
+}
+.kit-editor .panel .row {
+  margin: 0;
+  gap: 12px;
+}
+.kit-editor .panel p {
+  font:
+    13px/1.6 Arial,
+    sans-serif;
+  color: var(--muted);
+}
+.kit-editor .needs-file #drop:not(.loaded) {
+  margin-block: max(30px, calc((100dvh - 600px) / 2));
+  border-radius: 14px;
+}
+.kit-editor #drop em {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    12px Arial,
+    sans-serif;
+}
+.kit-editor #drop em b {
+  margin-right: 8px;
+  font:
+    800 15px Manrope,
+    sans-serif;
+}
+.kit-editor #drop kbd {
+  padding: 1px 4px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 0 1px var(--line);
+}
+.kit-editor #drop.loaded em {
+  font-size: 0;
+}
+.kit-editor #drop.loaded kbd {
+  display: none;
+}
+.kit-editor #drop strong {
+  line-height: 1.16;
+}
+.kit-editor #drop small {
+  margin-top: -8px;
+}
+.kit-editor #drop span {
+  font-weight: 600;
+}
+.kit-editor .regex-lab {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 410px);
+  height: max(460px, calc(100dvh - 153px));
+}
+.regex-lab > div:first-child {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+  min-width: 0;
+}
+.regex-lab > div + div {
+  max-height: none;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.kit-editor .regex-lab .expression {
+  display: flex;
+  gap: 2px;
+  flex-wrap: nowrap;
+  background: var(--paper);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: 13px monospace;
+}
+.kit-editor .expression #arg1 {
+  min-width: 0;
+  border: 0;
+  font: 13px monospace;
+  padding: 5px;
+  margin: 0;
+}
+.kit-editor .caption button,
+.kit-editor .expression button {
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  min-height: 24px;
+  font: 13px monospace;
+  border-radius: 3px;
+  box-shadow: none;
+}
+.kit-editor .expression button[aria-pressed="true"] {
+  background: #e6eaff;
+  color: #2347e2;
+}
+.kit-editor .expression button:hover,
+.kit-editor .caption button:hover {
+  background: var(--chip);
+}
+.kit-editor label.replace-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-direction: row-reverse;
+  justify-content: end;
+  align-self: flex-start;
+}
+.kit-editor .sheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.caption {
+  padding: 7px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  min-height: 40px;
+}
+.kit-editor .caption label:first-child {
+  font-weight: 600;
+}
+.kit-editor .caption label[title],
+.caption label + button {
+  margin-left: auto;
+  cursor: pointer;
+}
+.caption small {
+  font: 11px monospace;
+}
+.writing {
+  flex: 1;
+  position: relative;
+}
+.kit-editor .writing :is(pre, textarea#arg0) {
+  position: absolute;
+  inset: 0;
+  padding: 12px;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  width: 100%;
+  background: transparent;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  font:
+    13px/1.75 "IBM Plex Mono",
+    monospace;
+  tab-size: 4;
+}
+.kit-editor .writing pre {
+  color: transparent;
+  pointer-events: none;
+}
+.kit-editor .writing mark {
+  padding: 0;
+  background: #a593ff80;
+  color: transparent;
+}
+.kit-editor .writing mark:nth-child(even) {
+  background: #ffcc3380;
+}
+.regex-lab article {
+  background: transparent;
+  font:
+    12px/1.65 "IBM Plex Mono",
+    monospace;
+  padding: 8px;
+  border-radius: 5px;
+}
+.regex-lab article small {
+  display: block;
+  font-size: 11px;
+}
+.regex-lab article small span {
+  float: right;
+}
+.kit-editor .regex-lab article pre {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 5px 0;
+  margin: 0 0 5px;
+  border-radius: 0;
+}
+.regex-lab details {
+  border-top: 1px solid var(--line);
+  margin: 16px -16px 0;
+  padding: 14px 16px 0;
+}
+.methods {
+  margin: 15px 0 12px;
+}
+.methods > div,
+.kit-editor .sound-lab .modes {
+  background: var(--paper);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  gap: 2px;
+}
+.methods > div {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+}
+.kit-editor :is(.methods button, .modes > *) {
+  background: transparent;
+  border: 0;
+  font:
+    600 12px Arial,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border-radius: 3px;
+  color: var(--text);
+}
+.kit-editor :is(.methods, .modes) :is([aria-pressed="true"], [aria-current]) {
+  background: var(--text);
+  color: var(--panel);
+}
+.kit-editor .redaction-grid {
+  gap: 12px;
+}
+.kit-editor .redaction-grid :is(#arg0, .redacted pre) {
+  background: transparent;
+  border: 0;
+  resize: none;
+  padding: 12px;
+  min-height: 190px;
+  height: 24vh;
+  max-height: none;
+  overflow: auto;
+  margin: 0;
+  font:
+    15px/1.55 Arial,
+    sans-serif;
+}
+.kit-editor .redacted {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 40px auto;
+  align-items: center;
+}
+.redacted > strong {
+  padding-left: 12px;
+}
+.redacted #status {
+  display: none;
+}
+.kit-editor .redacted pre {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+}
+.kit-editor .redacted .row :is(button, a) {
+  padding: 3px;
+  font-size: 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+.redacted .row {
+  padding-right: 10px;
+}
+.kit-editor .redacted #out {
+  margin: 0;
+}
+.kit-editor .redaction-grid textarea.short {
+  min-height: 80px;
+  height: 80px;
+}
+.kit-editor .redaction-grid details {
+  background: var(--panel);
+  margin: 0;
+}
+.redaction-grid details pre {
+  font:
+    14px/1.5 Arial,
+    sans-serif;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.kit-editor .redaction-grid mark {
+  background: #a4dce1;
+  color: #242322;
+}
+#tool-actions:not(:empty) {
+  margin-left: auto;
+}
+#tool-actions:not(:empty) + span {
+  margin-left: 0;
+}
+#tool-actions .row {
+  margin: 0;
+  gap: 8px;
+}
+#tool-actions button {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 7px 12px;
+}
+#tool-actions button.primary {
+  background: var(--text);
+  color: var(--panel);
+}
+.kit-editor .sound-lab {
+  max-width: 832px;
+}
+.mixer {
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px #231f1810;
+}
+.kit-editor .mixer label {
+  display: block;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+.mixer output {
+  float: right;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.kit-editor .mixer input[type="range"] {
+  padding: 0;
+  accent-color: #de9fe7;
+  height: 18px;
+  margin: 5px 0 0;
+}
+.beats {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.beats i {
+  width: 32px;
+  height: 32px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.beats .lit {
+  background: #dfaae7;
+}
+.beats .lit:first-child {
+  background: #eabc46;
+}
+.mixer p {
+  margin: 0;
+}
+.kit-editor .transform .tool-fields,
+.kit-editor .transform #out {
+  background: var(--paper);
+  padding: 14px;
+  margin: 0;
+  border-radius: 0 0 14px 14px;
+  border-top: none;
+}
+.kit-editor .transform :is(.text-actions, .output-title) {
+  background: var(--panel);
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+}
+.kit-editor .transform #out {
+  grid-row: 4/5;
+}
+.kit-editor .transform .tool-fields textarea {
+  min-height: clamp(220px, 40vh, 600px);
+  font:
+    13px/1.65 "IBM Plex Mono",
+    monospace;
+}
+@media (max-width: 760px) {
+  .kit-editor .regex-lab {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .writing {
+    min-height: 34vh;
+  }
+  .regex-lab > div + div {
+    border-top: 1px solid var(--line);
+    border-left: none;
+  }
+  .kit-editor .trail {
+    flex-wrap: wrap;
+  }
+  .kit-editor .trail a {
+    flex: 1;
+  }
+  .related-jump span {
+    display: none;
+  }
+  #tool-actions:not(:empty) {
+    order: 5;
+    flex-basis: 100%;
+  }
+  #tool-actions .row {
+    justify-content: end;
+  }
+  .kit-editor .transform #out {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .kit-editor .redaction-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kit-editor .redaction-grid .redacted {
+    grid-area: 2/1;
+  }
+  .kit-editor .mixer {
+    padding: 14px;
+  }
+  .kit-editor .sound-lab .modes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.kit-editor .caption input[type="file"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.kit-editor .caption label[title] {
+  width: auto;
+  flex: none;
+}
+.kit-editor .replace-switch {
+  white-space: nowrap;
+  width: max-content;
+}
+.kit-editor label.replace-switch input {
+  width: 16px;
+  margin: 0;
+}
+.kit-editor .percentages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(305px, 100%), 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.percentages section {
+  background: var(--panel);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  position: relative;
+}
+.percentages h3 {
+  font: 600 11px Arial;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.percentages section > div:not(#out) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.percentages section > div + div:not(#out) {
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+  padding-top: 12px;
+}
+.percentages label {
+  min-width: 0;
+  flex: 1;
+}
+.percentages output {
+  font:
+    800 18px Manrope,
+    sans-serif;
+}
+.percentages #out {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  margin: 0;
+}
+.kit-editor .percentages :is(button, a) {
+  font-size: 12px;
+  background: var(--paper);
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--text);
+}
+main.kit-editor.tool-page .panel.counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  width: 100%;
+  gap: 12px;
+  align-content: start;
+}
+.counter > p {
+  display: none;
+}
+.counter .sheet {
+  grid-area: 1/1/3/2;
+}
+.kit-editor .counter #text {
+  flex: 1;
+  resize: none;
+  border: 0;
+  min-height: 45vh;
+  font:
+    15px/1.6 Arial,
+    sans-serif;
+}
+.counter #live {
+  grid-area: 1/2;
+  background: var(--panel);
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0;
+}
+.counter #live > div {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  line-height: 1.85;
+}
+.counter #live strong {
+  color: var(--text);
+  max-width: 62%;
+  font: 12px/1.9 monospace;
+}
+.counter #live b {
+  display: block;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 5px;
+}
+.counter .speed {
+  grid-area: 2/2;
+}
+.counter > :is(.row, #out, #status) {
+  grid-column: 1;
+}
+@media (max-width: 760px) {
+  main.kit-editor.tool-page .panel.counter {
+    display: flex;
+    flex-direction: column;
+  }
+}
+.kit-editor .caption label[title] + button {
+  margin-left: 0;
+}
+.kit-editor .percentages button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.kit-editor .percentages #out {
+  padding: 0;
+  top: 7px;
+  background: none;
+  border: 0;
+}
+.kit-editor .percentages #out a {
+  padding: 3px 6px;
+  margin: 0;
+}
+.kit-editor .panel .row label.toggle {
+  flex: none;
+  min-width: 0;
+}
+.kit-editor .panel input[type="checkbox"] {
+  accent-color: var(--text);
+}
+.kit-editor .mixer input[type="range"] {
+  appearance: none;
+  background: linear-gradient(
+    to right,
+    var(--text) var(--fill),
+    var(--paper) var(--fill)
+  );
+  height: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  margin: 12px 0 24px;
+}
+.kit-editor .mixer input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #bc8fc2;
+  border-radius: 3px;
+  background: #e4adeb;
+}
+.kit-editor .mixer input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #bc8fc2;
+  border-radius: 3px;
+  background: #e4adeb;
+}
+.kit-editor .mixer input[type="range"]:focus-visible {
+  outline-offset: 7px;
+}
+.kit-editor .panel .tool-fields label {
+  min-width: 0;
+}
+.kit-editor .transform .tool-fields {
+  gap: 14px;
+}
+.kit-editor .transform .tool-fields:has(select) textarea {
+  min-height: 23vh;
+}
+.kit-editor .transform .tool-fields :is(input, textarea, select) {
+  width: 100%;
+}
+.kit-editor .panel .text-actions button {
+  padding: 4px 8px;
+}
+@media (max-width: 600px) {
+  .kit-editor
+    .panel
+    :is(textarea, input:not([type="checkbox"], [type="range"]), select) {
+    font-size: 16px;
+  }
+  .kit-editor .panel .writing :is(pre, textarea#arg0) {
+    font-size: 16px;
+  }
+  .kit-editor .panel .expression button {
+    min-height: 32px;
+  }
+  .kit-editor .panel .expression #arg1 {
+    font-size: 16px;
+  }
+}

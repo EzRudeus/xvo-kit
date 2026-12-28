@@ -248,7 +248,7 @@ main.tool-page.kit-editor {
   background: white;
   margin-right: 6px;
 }
-.kit-editor.tool-page :is(.panel, .grid, #related) {
+.kit-editor.tool-page :is(.panel, .grid) {
   width: min(1040px, 94%);
   margin: 28px auto;
 }

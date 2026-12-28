@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { Copy, FolderOpen, X, Play, Square, Download } from "lucide-react";
 import React, { useEffect, useState, useRef } from "react";
 import { tools, perform } from "./registry.js";
 
@@ -15,54 +17,71 @@ export function RegexLab() {
   );
   const [replace, toggle] = useState(false);
   const [replacement, setReplacement] = useState("");
+  const mirror = useRef(null);
+  const [copied, copy] = useState(false);
   const [result, show] = useState({});
   useEffect(() => {
     if (!pattern || !text) {
       show({});
       return;
     }
-    const worker = new Worker(new URL("./regex-worker.js", import.meta.url), {
-      type: "module",
-    });
-    const timer = setTimeout(() => {
-      worker.terminate();
-      show({ error: "Pattern took too long. Try a simpler expression." });
-    }, 2200);
-    worker.onmessage = ({ data }) => {
-      clearTimeout(timer);
-      show(data);
-      worker.terminate();
-    };
-    const debounce = setTimeout(
-      () =>
-        worker.postMessage({
-          k: 176,
-          s: text,
-          a: pattern,
-          b: flags,
-          c: replace ? "Replace" : "Matches",
-          replacement,
-        }),
-      150,
-    );
+    let worker, timer;
+    const debounce = setTimeout(() => {
+      worker = new Worker(new URL("./regex-worker.js", import.meta.url), {
+        type: "module",
+      });
+      timer = setTimeout(() => {
+        worker.terminate();
+        show({ error: "Pattern took too long. Try a simpler expression." });
+      }, 2200);
+      worker.onmessage = ({ data }) => {
+        clearTimeout(timer);
+        show({ ...data, source: text });
+        worker.terminate();
+      };
+      worker.postMessage({
+        k: 176,
+        s: text,
+        a: pattern,
+        b: flags,
+        c: replace ? "Replace" : "Matches",
+        replacement,
+      });
+    }, 150);
     return () => {
       clearTimeout(timer);
       clearTimeout(debounce);
-      worker.terminate();
+      worker?.terminate();
     };
   }, [pattern, flags, text, replace, replacement]);
   const matches = Array.isArray(result.value) ? result.value : [];
+  let offset = 0;
+  const painted =
+    result.source === text
+      ? matches.slice(0, 200).map(({ index, match }, i) => {
+          const before = text.slice(offset, index);
+          offset = index + match.length;
+          return (
+            <React.Fragment key={i}>
+              {before}
+              <mark>{match}</mark>
+            </React.Fragment>
+          );
+        })
+      : null;
   const output = typeof result.value === "string" ? result.value : "";
   return (
     <div className="regex-lab">
       <div>
-        <div className="row">
+        <div className="row expression">
+          /
           <input
             id="arg1"
             aria-label="Pattern"
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
           />
+          /
           {"gimsuy".split("").map((flag) => (
             <button
               key={flag}
@@ -76,8 +95,24 @@ export function RegexLab() {
               {flag}
             </button>
           ))}
+          <button
+            aria-label="Copy expression"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  "/" + pattern + "/" + flags,
+                );
+                copy(true);
+                setTimeout(() => copy(false), 1200);
+              } catch {
+                document.querySelector("#arg1").select();
+              }
+            }}
+          >
+            {copied ? "✓" : <Copy size={16} />}
+          </button>
         </div>
-        <label>
+        <label className="replace-switch">
           <input
             type="checkbox"
             checked={replace}
@@ -93,16 +128,44 @@ export function RegexLab() {
             onChange={(e) => setReplacement(e.target.value)}
           />
         )}
-        <label>
-          Test string · {text.length} characters
-          <textarea
-            id="arg0"
-            maxLength={200000}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            spellCheck={false}
-          />
-        </label>
+        <section className="sheet">
+          <div className="caption">
+            <label htmlFor="arg0">Test string</label>
+            <small>{text.length} chars</small>
+            <label title="Open text file">
+              <FolderOpen size={16} />
+              <input
+                type="file"
+                hidden
+                onChange={async (e) => {
+                  const f = e.target.files[0];
+                  if (f) setText(await f.slice(0, 200000).text());
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <button aria-label="Clear" onClick={() => setText("")}>
+              <X size={16} />
+            </button>
+          </div>
+          <div className="writing">
+            <pre aria-hidden ref={mirror}>
+              {painted}
+              {text.slice(offset)}
+              {"\n"}
+            </pre>
+            <textarea
+              id="arg0"
+              onScroll={(e) =>
+                (mirror.current.scrollTop = e.currentTarget.scrollTop)
+              }
+              maxLength={200000}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              spellCheck={false}
+            />
+          </div>
+        </section>
       </div>
       <div>
         <strong role="status">
@@ -115,7 +178,10 @@ export function RegexLab() {
           matches.slice(0, 200).map((m, i) => (
             <article key={i}>
               <small>
-                Match {i + 1} · {m.index}–{m.index + m.match.length}
+                Match {i + 1}
+                <span>
+                  {m.index}–{m.index + m.match.length}
+                </span>
               </small>
               <pre>{m.match}</pre>
               {m.groups.map((v, j) => (
@@ -164,6 +230,30 @@ export function SoundLab({ tool }) {
     [noise, colour] = useState("White");
   const [error, report] = useState(""),
     [playing, setPlaying] = useState(false);
+  const [target, setTarget] = useState(null);
+  useEffect(() => setTarget(document.getElementById("tool-actions")), []);
+  const beats = useRef(null);
+  useEffect(() => {
+    if (!playing || !beats.current) return;
+    const el = beats.current;
+    let frame,
+      prev = -1;
+    function tick() {
+      const n =
+        Math.floor(((player.current?.currentTime || 0) * tempo) / 60) % meter;
+      if (n !== prev) {
+        el.children[prev]?.classList.remove("lit");
+        el.children[n]?.classList.add("lit");
+        prev = n;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    tick();
+    return () => {
+      cancelAnimationFrame(frame);
+      el.children[prev]?.classList.remove("lit");
+    };
+  }, [playing, tempo, meter]);
   const player = useRef(null),
     revision = useRef(0);
   useEffect(
@@ -229,9 +319,13 @@ export function SoundLab({ tool }) {
   }
   const range = (name, n, set, min, max, unit) => (
     <label>
-      {name} · {n} {unit}
+      <output>
+        {n} {unit}
+      </output>
+      {name}
       <input
         type="range"
+        style={{ "--fill": (100 * (n - min)) / (max - min) + "%" }}
         min={min}
         max={max}
         value={n}
@@ -252,63 +346,79 @@ export function SoundLab({ tool }) {
           </a>
         ))}
       </div>
-      {k === 548 && (
-        <>
-          {range("Tempo", tempo, bpm, 30, 260, "BPM")}
-          <div className="modes">
-            {[2, 3, 4, 5, 6, 7].map((n) => (
-              <button
-                key={n}
-                aria-pressed={n === meter}
-                onClick={() => {
-                  stop();
-                  setMeter(n);
-                }}
-              >
-                {n}/4
+      <section className="mixer">
+        {" "}
+        {k === 548 && (
+          <>
+            {range("Tempo", tempo, bpm, 30, 260, "BPM")}
+            <div className="modes">
+              {[2, 3, 4, 5, 6, 7].map((n) => (
+                <button
+                  key={n}
+                  aria-pressed={n === meter}
+                  onClick={() => {
+                    stop();
+                    setMeter(n);
+                  }}
+                >
+                  {n}/4
+                </button>
+              ))}
+            </div>
+            <div className="beats" ref={beats}>
+              {Array.from({ length: meter }, (_, i) => (
+                <i key={i} />
+              ))}
+            </div>
+          </>
+        )}
+        {k === 547 && (
+          <label>
+            Digits
+            <input
+              maxLength={100}
+              value={digits}
+              onChange={(e) => type(e.target.value)}
+            />
+            0–9, A–D, * and #. Spaces and hyphens pause.
+          </label>
+        )}
+        {k === 544 && (
+          <label>
+            Noise
+            <select value={noise} onChange={(e) => colour(e.target.value)}>
+              {["White", "Pink", "Brown"].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {[543, 545, 546].includes(k) &&
+          range("Frequency", hz, freq, 20, 20000, "Hz")}
+        {[545, 546].includes(k) &&
+          range("Second frequency", end, second, 20, 20000, "Hz")}
+        {range("Volume", level, volume, 0, 100, "%")}
+        {k !== 547 && range("Length", seconds, length, 1, 30, "s")}
+        <p>Start at a low volume.</p>
+        {target &&
+          createPortal(
+            <div className="row">
+              <button onClick={() => generate(true)}>
+                <Download size={15} />
+                Save WAV
               </button>
-            ))}
-          </div>
-        </>
-      )}
-      {k === 547 && (
-        <label>
-          Digits
-          <input
-            maxLength={100}
-            value={digits}
-            onChange={(e) => type(e.target.value)}
-          />
-          0–9, A–D, * and #. Spaces and hyphens pause.
-        </label>
-      )}
-      {k === 544 && (
-        <label>
-          Noise
-          <select value={noise} onChange={(e) => colour(e.target.value)}>
-            {["White", "Pink", "Brown"].map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {[543, 545, 546].includes(k) &&
-        range("Frequency", hz, freq, 20, 20000, "Hz")}
-      {[545, 546].includes(k) &&
-        range("Second frequency", end, second, 20, 20000, "Hz")}
-      {range("Volume", level, volume, 0, 100, "%")}
-      {k !== 547 && range("Length", seconds, length, 1, 30, "s")}
-      <p>Start at a low volume.</p>
-      <div className="row">
-        <button onClick={() => generate(true)}>Save WAV</button>
-        <button
-          className="primary"
-          onClick={() => (playing ? stop() : generate(false))}
-        >
-          {playing ? "Stop" : "Play"}
-        </button>
-      </div>
-      <div role="status">{error}</div>
+              <button
+                className="primary"
+                onClick={() => (playing ? stop() : generate(false))}
+              >
+                {playing ? <Square size={15} /> : <Play size={15} />}
+                {playing ? "Stop" : "Play"}
+              </button>
+            </div>,
+            target,
+          )}
+        <div role="status">{error}</div>
+      </section>
     </div>
   );
 }

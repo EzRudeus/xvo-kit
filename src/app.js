@@ -8,6 +8,10 @@ import {
   ArrowDown,
   X,
   Upload,
+  ImageDown,
+  FileText,
+  Film,
+  Music,
   ArrowUpRight,
 } from "lucide";
 import { tools as tool, form, perform } from "./kit/registry.js";
@@ -121,7 +125,7 @@ function promptFor(t) {
   const explicit = {
     0: "Drop a photo to edit",
     1: "Drop a screenshot to frame",
-    2: "Drop images to compress",
+    2: "Drop an image to compress",
     3: "Drop images to convert",
     4: "Drop images to resize",
     5: "Drop an image to crop",
@@ -163,13 +167,19 @@ export const drop = (home = false) =>
   home
     ? '<div class="drop universal" id="drop"><small>Universal drop</small><label for="files"><strong>＋</strong><b>Drop anything</b>We’ll suggest tools for your file.</label><input id="files" type="file" multiple><label class="pick" for="files">Choose file</label><button type="button" id="pasteFile">Paste · Ctrl V</button><p role="status"></p></div>'
     : '<div class="drop" id="drop"><label for="files">' +
-      icon(Upload) +
+      icon(
+        {
+          Images: ImageDown,
+          PDF: FileText,
+          Media: current.accept?.includes?.("audio") ? Music : Film,
+        }[current.group] || Upload,
+      ) +
       "<strong>" +
       esc(promptFor(current)) +
       "</strong><small>" +
       esc(current.desc) +
       "</small>" +
-      "<b>" +
+      "<em><b>" +
       (active
         ? current?.key === 370
           ? "Choose folder"
@@ -177,7 +187,9 @@ export const drop = (home = false) =>
             ? "Choose files"
             : "Choose file"
         : "Drop files or browse") +
-      "</b><span>" +
+      "</b>" +
+      (current.key === 370 ? "" : " or paste <kbd>Ctrl</kbd> <kbd>V</kbd>") +
+      "</em><span>" +
       (active ? "Your files stay on this device" : "We’ll suggest a tool") +
       '</span></label><input id="files" type="file" ' +
       (current?.key === 370 ? "webkitdirectory " : "") +
@@ -195,6 +207,7 @@ function clear() {
 }
 let current;
 export function render(t = current) {
+  clearTimeout(previewTimer);
   current = t;
   editor?.dispose();
   editor = null;
@@ -311,6 +324,37 @@ export function render(t = current) {
   }
   if (active === "image")
     $("#format").value = get("recipe", {}).format || "image/webp";
+  if (active === "words") {
+    panel.classList.add("counter");
+    const area = $("#text");
+    const label = panel.querySelector("label[for=text]");
+    const sheet = document.createElement("section");
+    sheet.className = "sheet";
+    area.before(sheet);
+    sheet.innerHTML =
+      '<div class="caption"><label for="text">Text</label><label title="Open file">Open file<input type="file" accept="text/*"></label><button>Clear</button></div>';
+    label.remove();
+    sheet.append(area);
+    sheet.querySelector("button").onclick = () => {
+      area.value = "";
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+      area.focus();
+    };
+    sheet.querySelector("input").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const data = await file.text();
+      if (area.isConnected) {
+        area.value = data;
+        area.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      e.target.value = "";
+    };
+    $("#live").insertAdjacentHTML(
+      "afterend",
+      '<label class="speed">Reading speed (words per minute)<input type="number" id="speed" value="220" min="1"></label>',
+    );
+  }
   if (files.length) queue();
   preview();
 }
@@ -415,7 +459,9 @@ function queue() {
   if ($("#text")) $("#text").disabled = !!files.length;
   schedulePreview();
 }
+let previewTimer;
 function schedulePreview() {
+  clearTimeout(previewTimer);
   const version = epoch;
   if (
     files.length !== 1 ||
@@ -423,7 +469,7 @@ function schedulePreview() {
     ![0, 1, 2, 3, 4, 6, 8, 9].includes(current?.key)
   )
     return;
-  setTimeout(() => {
+  previewTimer = setTimeout(() => {
     if (version === epoch && current) execute();
   }, 420);
 }
@@ -645,18 +691,67 @@ function preview() {
       "</div>";
   if (active === "words") {
     const t = $("#text").value;
-    const count = (t.match(/\S+/g) || []).length;
-    $("#live").className = "text-metrics";
-    $("#live").innerHTML = [
-      [count, "words"],
-      [[...t].length, "characters"],
-      [t.trim() ? t.trim().split(/\n\s*\n/).length : 0, "paragraphs"],
-      [Math.ceil(count / 220), "min read"],
-    ]
-      .map(
-        ([n, label]) => "<div><strong>" + n + "</strong> " + label + "</div>",
-      )
-      .join("");
+    const words = t.match(/\S+/gu) || [],
+      count = words.length;
+    const speed = Math.max(1, +$("#speed").value || 220);
+    const sentences = t.trim()
+      ? t
+          .trim()
+          .split(/[.!?]+(?:\s+|$)/)
+          .filter(Boolean).length
+      : 0;
+    const freq = new Map();
+    let longest = "";
+    for (const word of words) {
+      if (word.length > longest.length) longest = word;
+      const normal = word
+        .toLowerCase()
+        .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+      if (normal) freq.set(normal, (freq.get(normal) || 0) + 1);
+    }
+    const common = /^(the|a|an|and|or|to|is|in|of|for|on|it|with|this|that)$/i;
+    const top = [];
+    for (const pair of freq) {
+      if (common.test(pair[0]) || (top.length === 5 && pair[1] <= top[4][1]))
+        continue;
+      top.push(pair);
+      top.sort((a, b) => b[1] - a[1]);
+      if (top.length > 5) top.pop();
+    }
+    const chars = Array.from(t).length,
+      letters = Array.from(t.replace(/\s/g, "")).length;
+    const stats = (rows) =>
+      rows
+        .map(
+          ([n, label]) =>
+            "<div><strong>" + esc(n) + "</strong> " + label + "</div>",
+        )
+        .join("");
+    $("#live").innerHTML =
+      "<b>Counts</b>" +
+      stats([
+        [count, "words"],
+        [chars, "characters"],
+        [letters, "without spaces"],
+        [sentences, "sentences"],
+        [t.trim() ? t.trim().split(/\n\s*\n/).length : 0, "paragraphs"],
+        [t ? t.split(/\r?\n/).length : 0, "lines"],
+        [freq.size, "unique words"],
+        [new TextEncoder().encode(t).length, "bytes (UTF-8)"],
+      ]) +
+      "<b>Readability</b>" +
+      stats([
+        [Math.ceil((count * 60) / speed) + " sec", "reading time"],
+        [Math.ceil((count * 60) / 150) + " sec", "speaking time"],
+        [
+          (count / Math.max(1, sentences)).toFixed(1) + " words",
+          "avg sentence",
+        ],
+        [(letters / Math.max(1, count)).toFixed(1) + " chars", "avg word"],
+        [longest.slice(0, 60) || "—", "longest word"],
+      ]) +
+      "<b>Most frequent words</b>" +
+      stats(top.map(([word, n]) => [n, esc(word.slice(0, 60))]));
   }
 }
 async function execute() {
@@ -848,7 +943,7 @@ document.addEventListener("input", (e) => {
       e.target.value &&
       e.target.value.length < 32000
     ) {
-      setTimeout(() => {
+      previewTimer = setTimeout(() => {
         if (version === epoch && current) execute();
       }, 350);
     }

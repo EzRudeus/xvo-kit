@@ -311,31 +311,35 @@ function Redact() {
     [words, custom] = useState(""),
     [style, replace] = useState("Block"),
     [text, write] = useState("");
-  const all = { ...patterns };
-  const list = words
-    .split("\n")
-    .map((x) => x.trim())
-    .filter(Boolean)
-    .slice(0, 100);
-  if (list.length)
-    all.Custom = new RegExp(
-      list.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
-      "gi",
+  const matches = React.useMemo(() => {
+    const all = { ...patterns };
+    const list = words
+      .split("\n")
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .slice(0, 100);
+    if (list.length)
+      all.Custom = new RegExp(
+        list.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+        "gi",
+      );
+    return Object.entries(all).flatMap(([name, pattern]) =>
+      [...text.matchAll(pattern)].map((m) => ({
+        name,
+        start: m.index,
+        end: m.index + m[0].length,
+      })),
     );
-  const matches = Object.entries(all).flatMap(([name, pattern]) =>
-    [...text.matchAll(pattern)].map((m) => ({
-      name,
-      start: m.index,
-      end: m.index + m[0].length,
-    })),
-  );
+  }, [text, words]);
+  const counts = {};
+  for (const m of matches) counts[m.name] = (counts[m.name] || 0) + 1;
   const spans = [];
   for (const m of matches
     .filter((m) => m.name === "Custom" || enabled.includes(m.name))
     .sort((a, b) => a.start - b.start || b.end - a.end)) {
     const last = spans.at(-1);
     if (last && m.start < last.end) last.end = Math.max(last.end, m.end);
-    else spans.push(m);
+    else spans.push({ ...m });
   }
   let out = "",
     cursor = 0;
@@ -363,7 +367,7 @@ function Redact() {
         {Object.keys(patterns).map((k) => (
           <Toggle
             key={k}
-            label={k + " (" + matches.filter((x) => x.name === k).length + ")"}
+            label={k + " (" + (counts[k] || 0) + ")"}
             on={enabled.includes(k)}
             set={(on) =>
               filter(on ? [...enabled, k] : enabled.filter((x) => x !== k))
@@ -371,24 +375,36 @@ function Redact() {
           />
         ))}
       </div>
-      <label>
+      <div className="methods">
         Replace with
-        <select onChange={(e) => replace(e.target.value)}>
-          <option>Block</option>
-          <option>Label</option>
-          <option>Last four</option>
-        </select>
-      </label>
+        <div>
+          {["Block", "Label", "Last four"].map((x) => (
+            <button
+              key={x}
+              aria-pressed={style === x}
+              onClick={() => replace(x)}
+            >
+              {x}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="redaction-grid">
-        <label>
-          Input
+        <section className="sheet">
+          <div className="caption">
+            <label htmlFor="arg0">Input</label>
+            <button aria-label="Clear input" onClick={() => write("")}>
+              ✕
+            </button>
+          </div>
           <textarea
             id="arg0"
             maxLength={200000}
             value={text}
+            placeholder="Paste the text you want to redact…"
             onChange={(e) => write(e.target.value)}
           />
-        </label>
+        </section>
         <label>
           Extra names or terms, one per line
           <textarea
@@ -397,7 +413,7 @@ function Redact() {
             onChange={(e) => custom(e.target.value)}
           />
         </label>
-        <div className="redacted">
+        <div className="redacted sheet">
           <strong>Redacted · {spans.length}</strong>
           <Result text={out + text.slice(cursor)} />
         </div>
@@ -611,12 +627,120 @@ function JSONStudio() {
     </>
   );
 }
+const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
+const ratio = (a, b) =>
+  b === 0 ? "Undefined" : number.format((100 * a) / b) + "%";
+const formulas = [
+  [
+    "Percent of",
+    "Percent",
+    "Value",
+    15,
+    240,
+    (a, b) => number.format((a * b) / 100),
+  ],
+  ["What percent", "Part", "Whole", 36, 240, ratio],
+  [
+    "Percentage change",
+    "Original value",
+    "New value",
+    80,
+    100,
+    (a, b) => ratio(b - a, a),
+  ],
+  [
+    "Increase / decrease",
+    "Value",
+    "Percent (±)",
+    120,
+    20,
+    (a, b) => number.format(a * (1 + b / 100)),
+  ],
+  [
+    "Percentage difference",
+    "First value",
+    "Second value",
+    90,
+    110,
+    (a, b) => ratio(Math.abs(a - b), (Math.abs(a) + Math.abs(b)) / 2),
+  ],
+  [
+    "Margin & markup",
+    "Cost",
+    "Price",
+    60,
+    100,
+    (a, b) => ratio(b - a, b) + " margin · " + ratio(b - a, a) + " markup",
+  ],
+];
+function PercentRow({ formula, index }) {
+  const [name, left, right, x, y, compute] = formula;
+  const [a, setA] = useState(String(x)),
+    [b, setB] = useState(String(y));
+  const answer = a && b ? compute(+a, +b) : "";
+  return (
+    <section>
+      <h3>{name}</h3>
+      <div>
+        <label>
+          {left}
+          <input
+            id={"arg" + index * 2}
+            type="number"
+            step="any"
+            value={a}
+            onChange={(e) => setA(e.target.value)}
+          />
+        </label>
+        <label>
+          {right}
+          <input
+            id={"arg" + (index * 2 + 1)}
+            type="number"
+            step="any"
+            value={b}
+            onChange={(e) => setB(e.target.value)}
+          />
+        </label>
+      </div>
+      <div>
+        <output>{answer || "—"}</output>
+        <Copy text={answer} />
+      </div>
+      {index === 0 && answer && (
+        <div id="out">
+          <a
+            download="percentage.txt"
+            href={"data:text/plain;charset=utf-8," + encodeURIComponent(answer)}
+          >
+            Export ↓
+          </a>
+        </div>
+      )}
+    </section>
+  );
+}
+function Percentages() {
+  const [version, reset] = useState(0);
+  return (
+    <>
+      <div className="percentages" key={version}>
+        {formulas.map((formula, i) => (
+          <PercentRow key={i} formula={formula} index={i} />
+        ))}
+      </div>
+      <button onClick={() => reset(version + 1)}>Reset</button>
+    </>
+  );
+}
 export default function Studio({ tool }) {
   return (
     <section className="panel">
       <small>{tool.group}</small>
       <h1>{tool.name}</h1>
-      {tool.key === 176 ? (
+      {tool.id === "percentage-calculator" ? (
+        <Percentages />
+      ) : tool.key === 176 ? (
         <RegexLab />
       ) : tool.key >= 543 && tool.key <= 548 ? (
         <SoundLab tool={tool} />
