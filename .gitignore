@@ -1,5 +1,8 @@
-node_modules/
-dist/
-
-.vercel/
-.env*
+node_modules
+dist-web
+dist-ext
+public/tex
+public/pdfjs
+*.zip
+test-results
+playwright-report
