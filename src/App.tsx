@@ -1,3 +1,4 @@
+import { remember } from './flow/RecentFiles';
 import { ToolStatus } from './components/shell/ToolStatus';
 import { SpacePage, spaces } from './flow/Workspace';
 import { Directory } from './flow/Directory';
@@ -118,6 +119,7 @@ export default function App() {
 
   const openFileInRouter = useCallback((file: File, source: 'drop' | 'pick' | 'paste') => {
     setFileNotice(null);
+    remember(file);
     setRoutedFile(file);
     setRoutedSource(source);
     setFileDialogOpen(true);
@@ -221,14 +223,14 @@ export default function App() {
     };
 
     const onDrop = (e: DragEvent) => {
+      dragCounter = 0;
+      setGlobalDragOver(false);
       if (e.defaultPrevented || document.querySelector('[data-space="flow"]')) {
         e.preventDefault();
         return;
       }
       if (!hasFiles(e.dataTransfer)) return;
       e.preventDefault();
-      dragCounter = 0;
-      setGlobalDragOver(false);
       const dropped = e.dataTransfer?.files?.[0];
       if (dropped) {
         openFileInRouter(dropped, 'drop');
@@ -334,7 +336,7 @@ export default function App() {
       case 'category':
         return <CategoryPage category={route.category} onNavigate={navigate} />;
       case 'recent':
-        return <RecentPage onNavigate={navigate} />;
+        return <RecentPage onNavigate={navigate} open={(file) => openFileInRouter(file, 'pick')} />;
       case 'favorites':
         return <FavoritesPage onNavigate={navigate} />;
       case 'career':

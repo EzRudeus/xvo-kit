@@ -1,4 +1,5 @@
-import {Directory} from '../../flow/Directory'
+import { RecentFiles } from '../../flow/RecentFiles';
+import { Directory } from '../../flow/Directory';
 import Workspace from '../../flow/Workspace';
 import { useRef, useState } from 'react';
 import { ClipboardPaste, Plus, Star } from 'lucide-react';
@@ -160,6 +161,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
 
       {/* Featured Tools (shown as category batches register) */}
       <Workspace navigate={onNavigate} />
+      <RecentFiles open={(file) => onFilePicked(file, 'pick')} />
       {featuredTools.length > 0 && (
         <section aria-labelledby="featured-tools-heading" className="space-y-4">
           <h2 id="featured-tools-heading" className="text-xl font-black uppercase tracking-tight">
@@ -219,7 +221,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
       )}
 
       {/* 12 Categories Overview Grid */}
-      <Directory navigate={onNavigate}/>
+      <Directory navigate={onNavigate} />
     </div>
   );
 }

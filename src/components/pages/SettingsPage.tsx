@@ -1,3 +1,4 @@
+import { HistorySettings } from '../../flow/RecentFiles';
 import Offline from '../../flow/Offline';
 import { useState } from 'react';
 import { Monitor, Moon, Sun, Trash2 } from 'lucide-react';
@@ -20,8 +21,10 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
     { mode: 'system', label: t('pages.settings.themeSystem'), icon: Monitor },
   ];
 
+  const [revision, reset] = useState(0);
   const handleClear = async () => {
     await clearAllLocalData();
+    reset((x) => x + 1);
     setCleared(true);
   };
 
@@ -37,7 +40,7 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
       <label className="flow-row">
         <input
           type="checkbox"
-          key={String(cleared)}
+          key={revision}
           defaultChecked={
             typeof document !== 'undefined' && document.documentElement.dataset.density === 'compact'
           }
@@ -76,7 +79,8 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
                   border: active ? '2px solid #111111' : 'var(--border)',
                 }}
               >
-                <span className={"kit-swatch "+mode} aria-hidden="true"/><Icon className="w-4 h-4" aria-hidden="true" />
+                <span className={'kit-swatch ' + mode} aria-hidden="true" />
+                <Icon className="w-4 h-4" aria-hidden="true" />
                 <span>{label}</span>
               </button>
             );
@@ -104,6 +108,7 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
         </select>
       </section>
 
+      <HistorySettings key={revision} />
       {/* Data Wipe */}
       <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
         <h2 className="text-base font-extrabold uppercase tracking-tight">

@@ -1,3 +1,4 @@
+import { RecentFiles } from '../../flow/RecentFiles';
 import { ArrowRight, Clock, Trash2 } from 'lucide-react';
 import { useT } from '../../i18n';
 import { clearRecents, useRecents } from '../../state/favorites-recents';
@@ -5,10 +6,11 @@ import { getCategoryMeta, getToolBySlug } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface RecentPageProps {
+  open?: (file: File) => void;
   onNavigate: (canonicalPath: string) => void;
 }
 
-export function RecentPage({ onNavigate }: RecentPageProps) {
+export function RecentPage({ onNavigate, open }: RecentPageProps) {
   const { t, toolMeta } = useT();
   const recents = useRecents();
 
@@ -34,6 +36,7 @@ export function RecentPage({ onNavigate }: RecentPageProps) {
           </button>
         )}
       </header>
+      {open && <RecentFiles open={open} />}
 
       {recents.length === 0 ? (
         <div className="p-8 text-center jk-surface space-y-2">
@@ -62,7 +65,7 @@ export function RecentPage({ onNavigate }: RecentPageProps) {
                       backgroundColor: cat.accentVar,
                       color: '#111111',
                       border: '1.5px solid #111111',
-                      borderRadius: '5px'
+                      borderRadius: '5px',
                     }}
                   >
                     <CategoryIcon category={cat.id} className="w-3.5 h-3.5" />

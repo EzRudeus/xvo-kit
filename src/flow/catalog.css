@@ -576,3 +576,19 @@
     grid-template-columns: 1fr;
   }
 }
+.kit-cards .kit-info > span {
+  display: block;
+  overflow: visible;
+}
+.kit-block .kit-chips button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  display: block;
+}
+.kit-block .kit-chips button:disabled {
+  cursor: default;
+}
+.kit-block h3 {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
