@@ -115,19 +115,36 @@ const multi = (id) =>
 const status = (text) => {
   $("#status").textContent = text;
 };
-export const drop = () =>
-  '<div class="drop" id="drop"><label for="files">' +
-  icon(Upload) +
-  "<b>" +
-  (active ? "Choose a file" : "Drop files or browse") +
-  "</b><span>" +
-  (active ? "Drag here or paste from clipboard" : "We’ll suggest a tool") +
-  '</span></label><input id="files" type="file" ' +
-  (current?.key === 370 ? "webkitdirectory " : "") +
-  (multi(active) ? "multiple" : "") +
-  ' accept="' +
-  (choices[active] || (mediaIds.includes(active) ? "video/*" : "")) +
-  '"></div>';
+export const drop = (home = false) =>
+  home
+    ? '<div class="drop universal" id="drop"><small>Universal drop</small><label for="files"><strong>＋</strong><b>Drop anything</b>We’ll suggest tools for your file.</label><input id="files" type="file" multiple><label class="pick" for="files">Choose file</label><button type="button" id="pasteFile">Paste · Ctrl V</button><p role="status"></p></div>'
+    : '<div class="drop" id="drop"><label for="files">' +
+      icon(Upload) +
+      (active
+        ? "<strong>" +
+          (current?.key === 370
+            ? "Select a folder"
+            : multi(active)
+              ? "Drop your files here"
+              : "Drop a file here") +
+          "</strong>"
+        : "") +
+      "<b>" +
+      (active
+        ? current?.key === 370
+          ? "Choose folder"
+          : multi(active)
+            ? "Choose files"
+            : "Choose file"
+        : "Drop files or browse") +
+      "</b><span>" +
+      (active ? "Your files stay on this device" : "We’ll suggest a tool") +
+      '</span></label><input id="files" type="file" ' +
+      (current?.key === 370 ? "webkitdirectory " : "") +
+      (multi(active) ? "multiple" : "") +
+      ' accept="' +
+      (choices[active] || (mediaIds.includes(active) ? "video/*" : "")) +
+      '"></div>';
 function clear() {
   epoch++;
   urls.forEach(URL.revokeObjectURL);
@@ -186,7 +203,7 @@ export function render(t = current) {
         picture: "Create image",
         pdf: "Process PDF",
       }[t.engine] ||
-      "Run tool") +
+      t.name) +
     " " +
     icon(ArrowUpRight) +
     '</button><button id="reset">Reset</button></div>' +
@@ -202,6 +219,7 @@ function queue() {
   editor?.dispose();
   editor = null;
   const box = $("#queue");
+  $("#drop").classList.toggle("loaded", files.length > 0);
   box.innerHTML = files
     .map(
       (f, i) =>
@@ -235,16 +253,22 @@ function queue() {
     )
     .join("");
   if (files.length) {
-    const options = tool.filter(
-      (t) =>
-        !t.engine &&
-        t.id !== active &&
-        ((choices[t.id] && choices[active] === choices[t.id]) ||
-          (t.group === "Video" &&
-            mediaIds.includes(active) &&
-            !choices[active])),
-    );
-    if (!current.engine && options.length)
+    const options =
+      suggestions(files).label === "Video"
+        ? suggestions(files).options.filter((t) => t.id !== active)
+        : tool.filter(
+            (t) =>
+              !t.engine &&
+              t.id !== active &&
+              ((choices[t.id] && choices[active] === choices[t.id]) ||
+                (t.group === "Video" &&
+                  mediaIds.includes(active) &&
+                  !choices[active])),
+          );
+    if (
+      options.length &&
+      (!current.engine || suggestions(files).label === "Video")
+    )
       box.insertAdjacentHTML(
         "beforeend",
         '<div class="row">' +
@@ -290,11 +314,118 @@ function queue() {
   }
   if ($("#text")) $("#text").disabled = !!files.length;
 }
+function suggestions(list) {
+  const first = list[0];
+  const kind =
+    list.length === 1 &&
+    /\.(mkv|avi|m2ts|3gp|mpg|mpeg|ogv|flv|wmv)$/i.test(first.name)
+      ? "trim"
+      : route(list);
+  const menu = {
+    trim: [
+      "Video",
+      "still",
+      "video-to-gif",
+      "video-metadata",
+      "trim",
+      "compress-video",
+      "extract-audio-from-video",
+      "video-converter",
+      "vcrop",
+      "resize-video",
+      "mute",
+      "rotate-flip-video",
+      "change-video-speed",
+      "video-thumbnails",
+    ],
+    image: [
+      "Image",
+      "image",
+      "crop",
+      "passport",
+      "image-compressor",
+      "photo-editor",
+      "album",
+    ],
+    atrim: ["Audio", "atrim", "gain", "wav", "video-converter"],
+    split: ["PDF", "split", "rotate", "merge"],
+    merge: ["PDFs", "merge", "zip"],
+    unzip: ["Archive", "unzip", "hash"],
+    csv: ["CSV", "csv", "hash"],
+    json: ["JSON", "jcsv", "hash"],
+    zip: ["File", "zip", "hash"],
+  };
+  const [label, ...ids] = menu[kind] || menu.zip;
+  return {
+    label,
+    options: ids
+      .map((id) => tool.find((t) => t.id === id))
+      .filter(
+        (t) =>
+          t && fileTools.includes(t.id) && (list.length === 1 || multi(t.id)),
+      ),
+  };
+}
+
+function choose(list) {
+  const box = $("#chooser");
+  if (!box) return;
+  const { label, options } = suggestions(list);
+  const first = list[0];
+  const format = first.name.split(".").pop().toUpperCase().slice(0, 12);
+  const names = {
+    still: "Extract frames",
+    "video-to-gif": "Make GIF",
+    "video-metadata": "Inspect video",
+    trim: "Trim",
+    "compress-video": "Compress",
+    "extract-audio-from-video": "Extract audio",
+  };
+  box.innerHTML =
+    '<div><button aria-label="Clear selection">×</button><b>' +
+    label +
+    " detected</b><h3>" +
+    esc(first.name) +
+    (list.length > 1 ? " +" + (list.length - 1) : "") +
+    "</h3><small>" +
+    esc(format) +
+    " · " +
+    bytes(list.reduce((sum, f) => sum + f.size, 0)) +
+    "</small><p>Only this tab can read these files.</p></div><div><small>Open with</small>" +
+    options
+      .map(
+        (t) =>
+          '<button data-open="' +
+          t.id +
+          '"><strong>' +
+          esc(names[t.id] || t.name) +
+          "</strong><small>" +
+          esc(names[t.id] ? t.name : t.desc) +
+          "</small>" +
+          icon(ArrowUpRight) +
+          "</button>",
+      )
+      .join("") +
+    "</div>";
+  box.hidden = false;
+  $("#drop").parentElement.hidden = true;
+  box.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    box.onclick = null;
+    box.hidden = true;
+    $("#drop").parentElement.hidden = false;
+    if (!b.dataset.open) return $("#files").focus();
+    pending = list;
+    location.hash = b.dataset.open;
+  };
+  box.querySelector("[data-open]")?.focus();
+}
+
 function accept(list) {
   if (!list.length) return;
   if (!active) {
-    pending = list;
-    location.hash = route(list);
+    choose(list);
     return;
   }
   if (!fileTools.includes(active)) return;
@@ -507,6 +638,32 @@ async function execute() {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.id === "pasteFile") {
+    const hint = $("#drop p");
+    navigator.clipboard?.read
+      ? navigator.clipboard
+          .read()
+          .then(async (items) => {
+            const list = await Promise.all(
+              items.map(async (item) => {
+                const type =
+                  item.types.find((t) => t.startsWith("image/")) ||
+                  item.types[0];
+                return new File(
+                  [await item.getType(type)],
+                  "clipboard." + type.split("/")[1],
+                  { type },
+                );
+              }),
+            );
+            if (hint.isConnected && list.length) choose(list);
+          })
+          .catch(
+            () =>
+              (hint.textContent = "Paste a copied file with Ctrl V or ⌘ V."),
+          )
+      : (hint.textContent = "Paste a copied file with Ctrl V or ⌘ V.");
+  }
   const { move, index, send } = b.dataset;
   if (move) {
     const i = Number(index),

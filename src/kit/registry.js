@@ -202,6 +202,12 @@ export async function perform(t, args, files, valid, link, output) {
     .split("|")
     .filter(Boolean)
     .map((_, i) => args["arg" + i]);
+  if (t.key >= 543 && t.key <= 548)
+    values.push({
+      level: args.level ?? 1,
+      meter: args.meter,
+      seconds: args.seconds,
+    });
   const module = await engines[t.engine]();
   if (!valid()) return;
   const result = await module.run(

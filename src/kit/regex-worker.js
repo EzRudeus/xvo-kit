@@ -1,6 +1,6 @@
 self.onmessage = ({ data: { k, s, a, b, c, replacement } }) => {
   try {
-    const regex = new RegExp(a, b.includes("g") ? b : b + "g");
+    const regex = new RegExp(a, k === 176 || b.includes("g") ? b : b + "g");
     if (k === 176 && c === "Replace") {
       if (
         replacement.length > 1000 ||
@@ -15,7 +15,9 @@ self.onmessage = ({ data: { k, s, a, b, c, replacement } }) => {
     }
     const value = k === 257 ? s.split(regex, 10000) : [];
     if (k !== 257)
-      for (const m of s.matchAll(regex)) {
+      for (const m of regex.global
+        ? s.matchAll(regex)
+        : [regex.exec(s)].filter(Boolean)) {
         if (value.length === 10000)
           throw Error("Over 10,000 matches. Narrow your pattern.");
         value.push(

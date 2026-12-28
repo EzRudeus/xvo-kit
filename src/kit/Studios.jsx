@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { RegexLab, SoundLab } from "./Workbench.jsx";
 import { v7 } from "uuid";
 import { nanoid } from "nanoid";
 function Copy({ text }) {
@@ -378,32 +379,37 @@ function Redact() {
           <option>Last four</option>
         </select>
       </label>
-      <label>
-        Input
-        <textarea
-          id="arg0"
-          maxLength={200000}
-          value={text}
-          onChange={(e) => write(e.target.value)}
-        />
-      </label>
-      <label>
-        Extra names or terms, one per line
-        <textarea
-          className="short"
-          maxLength={2000}
-          onChange={(e) => custom(e.target.value)}
-        />
-      </label>
-      <details open>
-        <summary>Highlighted matches · {spans.length}</summary>
-        <pre>
-          {display}
-          {text.slice(cursor)}
-        </pre>
-      </details>
+      <div className="redaction-grid">
+        <label>
+          Input
+          <textarea
+            id="arg0"
+            maxLength={200000}
+            value={text}
+            onChange={(e) => write(e.target.value)}
+          />
+        </label>
+        <label>
+          Extra names or terms, one per line
+          <textarea
+            className="short"
+            maxLength={2000}
+            onChange={(e) => custom(e.target.value)}
+          />
+        </label>
+        <div className="redacted">
+          <strong>Redacted · {spans.length}</strong>
+          <Result text={out + text.slice(cursor)} />
+        </div>
+        <details open>
+          <summary>Highlighted matches · {spans.length}</summary>
+          <pre>
+            {display}
+            {text.slice(cursor)}
+          </pre>
+        </details>
+      </div>
       <p>Check the output before sharing. Patterns may miss sensitive text.</p>
-      <Result text={out + text.slice(cursor)} />
     </>
   );
 }
@@ -610,7 +616,11 @@ export default function Studio({ tool }) {
     <section className="panel">
       <small>{tool.group}</small>
       <h1>{tool.name}</h1>
-      {tool.id === "uuid" ? (
+      {tool.key === 176 ? (
+        <RegexLab />
+      ) : tool.key >= 543 && tool.key <= 548 ? (
+        <SoundLab tool={tool} />
+      ) : tool.id === "uuid" ? (
         <IDs />
       ) : tool.id === "qr" ? (
         <QR />

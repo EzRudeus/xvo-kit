@@ -18,7 +18,6 @@ import {
   Shield,
   Film,
   ArrowUpRight,
-  ArrowLeft,
   Search,
   Moon,
   Sun,
@@ -246,7 +245,11 @@ function App() {
       removeEventListener("keydown", key);
     };
   }, []);
-  const studio = active && [152, 163, 187, 420, 498].includes(active.key);
+  const studio =
+    active &&
+    [152, 163, 176, 187, 420, 498, 543, 544, 545, 546, 547, 548].includes(
+      active.key,
+    );
   const title = active?.name || category || labels[page] || "Not found";
   useLayoutEffect(() => {
     document.title = title + " · XVO Kit";
@@ -453,7 +456,7 @@ function App() {
           )}
         </header>
         <main
-          className={active ? "tool-page" : undefined}
+          className={active ? "tool-page kit-editor" : undefined}
           style={active ? { "--tone": colors[idx] } : undefined}
           id="workspace"
           tabIndex={-1}
@@ -469,11 +472,22 @@ function App() {
             <>
               <div className="trail">
                 <a href={"#category/" + group.toLowerCase()}>
-                  <ArrowLeft size={16} />
-                  <ToolIcon size={18} />
-                  {group}
+                  <ToolIcon size={22} />
+                  <span>
+                    <small>{group}</small>
+                    {active.name}
+                  </span>
                 </a>
                 {favorite(active)}
+                <button
+                  className="related-jump"
+                  onClick={() => document.getElementById("related").focus()}
+                >
+                  <Share2 size={14} /> Related
+                </button>
+                <span className="tool-mode">
+                  {active.key === 227 ? "Network" : "Local"}
+                </span>
               </div>
               <React.Suspense fallback={<p role="status">Loading tool…</p>}>
                 {studio ? (
@@ -486,7 +500,15 @@ function App() {
                   <div id="workbench" />
                 )}
               </React.Suspense>
-              <h2>Related tools</h2>
+              <div className="tool-foot">
+                <span>{active.name}</span>
+                {active.key === 227
+                  ? "Requests go to your selected endpoint"
+                  : "Runs in your browser"}
+              </div>
+              <h2 id="related" tabIndex={-1}>
+                Related tools
+              </h2>
               {cards(groups[group].filter((t) => t.id !== page).slice(0, 3))}
             </>
           ) : page === "about" ? (
@@ -519,10 +541,10 @@ function App() {
                       Explore all tools <ArrowUpRight size={17} />
                     </a>
                   </div>
-                  <div
-                    className="dropArea"
-                    dangerouslySetInnerHTML={{ __html: drop() }}
-                  />
+                  <div className="dropArea">
+                    <div dangerouslySetInnerHTML={{ __html: drop(true) }} />
+                    <div id="chooser" hidden />
+                  </div>
                 </section>
               ) : (
                 <section className="hero banner">

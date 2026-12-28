@@ -1,10 +1,16 @@
 // The filmstrip uses a separate decoder so seeking never interrupts playback.
-export function timeline(video, file, editor, signal) {
+export function timeline(
+  video,
+  file,
+  editor,
+  signal,
+  duration = video.duration,
+) {
   const bar = document.createElement("section");
   bar.className = "timeline";
   bar.innerHTML = `<div class="row"><b>${video.videoWidth} × ${video.videoHeight}</b><small id="sourceRate">Reading frame rate…</small><output id="position"></output></div>
  <div class="reel" aria-label="Video timeline"></div>
- <input type="range" min="0" max="${video.duration}" step="any" value="0" aria-label="Playhead">
+ <input type="range" min="0" max="${duration}" step="any" value="0" aria-label="Playhead">
  <div class="row"><button id="prevFrame">−1 frame</button><button id="playClip">Play selection</button><button id="nextFrame">+1 frame</button>
  <label>Preview speed<select id="speed">${[0.25, 0.5, 1, 1.5, 2].map((n) => "<option " + (n === 1 ? "selected" : "") + ' value="' + n + '">' + n + "×</option>").join("")}</select></label>
  <label>Export FPS<select id="fps">${[12, 15, 23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 90, 120].map((n) => "<option " + (n === 30 ? "selected" : "") + ">" + n + "</option>").join("")}</select></label></div>
@@ -33,11 +39,11 @@ export function timeline(video, file, editor, signal) {
     handles[1].value = end.value;
     range.querySelector("b").textContent =
       Math.max(0, end.value - start.value).toFixed(3) + " s";
-    reel.style.setProperty("--in", (100 * start.value) / video.duration + "%");
-    reel.style.setProperty("--out", (100 * end.value) / video.duration + "%");
+    reel.style.setProperty("--in", (100 * start.value) / duration + "%");
+    reel.style.setProperty("--out", (100 * end.value) / duration + "%");
   }
   handles.forEach((handle, i) => {
-    handle.max = video.duration;
+    handle.max = duration;
     handle.oninput = () => {
       const target = i ? end : start;
       target.value = (
@@ -51,8 +57,7 @@ export function timeline(video, file, editor, signal) {
   editor.addEventListener("input", refresh, { signal });
   editor.addEventListener("click", () => queueMicrotask(refresh), { signal });
   refresh();
-  const duration = video.duration,
-    cuts = [0];
+  const cuts = [0];
   let fps = 30,
     preview = false,
     raf;

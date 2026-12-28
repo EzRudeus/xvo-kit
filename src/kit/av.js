@@ -1,6 +1,6 @@
 import { wav } from "../audio.js";
 import { canvas, encode, gif } from "./picture.js";
-export async function run(k, [a, b, c, d], files, send, valid) {
+export async function run(k, [a, b, c, d, settings], files, send, valid) {
   if (k === 519) {
     const { parseGIF, decompressFrames } = await import("gifuct-js");
     const file = parseGIF(await files[0].arrayBuffer());
@@ -104,6 +104,7 @@ export async function run(k, [a, b, c, d], files, send, valid) {
             (k === 545 ? +b + ((c - b) * i) / p.length : ch ? +c : +b)) /
           44100;
         p[i] =
+          (settings?.level ?? 1) *
           0.12 *
           (k === 544
             ? d === "White"

@@ -685,16 +685,17 @@ export async function run(k, args, files, send, valid) {
     return;
   }
   if (k === 547 || k === 548) {
+    const { level = 1, meter, seconds } = args.at(-1) ?? {};
     const keys = "123A456B789C*0#D",
       n = k === 547 ? a.length : +b,
       step = k === 547 ? 0.25 : 60 / a;
     need(
       k === 547
-        ? /^[0-9A-D*#]{1,100}$/.test(a)
-        : a >= 30 && a <= 260 && n > 0 && n <= 100,
+        ? /^[0-9A-D*# -]{1,100}$/.test(a)
+        : a >= 30 && a <= 260 && n > 0 && n <= 130,
     );
     const audio = new AudioBuffer({
-        length: Math.floor(n * step * 44100),
+        length: Math.floor((k === 548 && seconds ? seconds : n * step) * 44100),
         sampleRate: 44100,
         numberOfChannels: 1,
       }),
@@ -705,9 +706,17 @@ export async function run(k, args, files, send, valid) {
         r = t * Math.PI * 2;
       p[i] =
         k === 548
-          ? 0.14 * Math.sin(1100 * r) * Math.exp(-90 * t)
-          : t < 0.18
-            ? 0.09 *
+          ? level *
+            0.14 *
+            Math.sin(
+              (meter && Math.floor(i / 44100 / step) % meter === 0
+                ? 1600
+                : 1100) * r,
+            ) *
+            Math.exp(-90 * t)
+          : j >= 0 && t < 0.18
+            ? level *
+              0.09 *
               (Math.sin([697, 770, 852, 941][Math.floor(j / 4)] * r) +
                 Math.sin([1209, 1336, 1477, 1633][j % 4] * r))
             : 0;

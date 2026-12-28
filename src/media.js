@@ -157,6 +157,7 @@ export function mount(id, file, fail) {
     context.drawImage(source, ...box, -width / 2, -height / 2, width, height);
     context.restore();
   }
+  let duration;
   function setup() {
     if (signal.aborted) return;
     ready = true;
@@ -172,7 +173,7 @@ export function mount(id, file, fail) {
           Number.isFinite(e.target.valueAsNumber)
         )
           video.currentTime = Math.min(
-            video.duration,
+            duration,
             Math.max(0, e.target.valueAsNumber),
           );
         draw();
@@ -187,10 +188,33 @@ export function mount(id, file, fail) {
       if (!signal.aborted)
         fail("This video cannot be decoded. Try another file or browser.");
     };
-    video.onloadeddata = () => {
-      if (!Number.isFinite(video.duration))
-        return fail("This video has no finite duration. Try an MP4.");
-      if ($("#end")) $("#end").value = Math.floor(video.duration * 1000) / 1000;
+    video.onloadeddata = async () => {
+      duration = video.duration;
+      if (!Number.isFinite(duration) || duration <= 0) {
+        fail("Reading recording timestamps…");
+        try {
+          const { Input, ALL_FORMATS, BlobSource } = await import("mediabunny");
+          if (signal.aborted) return;
+          const input = new Input({
+            formats: ALL_FORMATS,
+            source: new BlobSource(file),
+          });
+          try {
+            duration = await input.computeDuration();
+          } finally {
+            input.dispose();
+          }
+        } catch {
+          duration = video.duration;
+        }
+        if (signal.aborted) return;
+        if (!Number.isFinite(duration) || duration <= 0)
+          return fail(
+            "Cannot read the recording timestamps. Check that recording has finished.",
+          );
+        fail("");
+      }
+      if ($("#end")) $("#end").value = Math.floor(duration * 1000) / 1000;
       canvas.hidden = id !== "vcrop";
       video.onseeked = () => draw();
       video.ontimeupdate = () => {
@@ -204,7 +228,7 @@ export function mount(id, file, fail) {
         $("#container").value = "audio/mpeg";
       setup();
       if (id === "trim" && !signal.aborted)
-        timeline(video, file, editor, signal);
+        timeline(video, file, editor, signal, duration);
     };
     video.src = url;
   } else
@@ -269,7 +293,7 @@ export function mount(id, file, fail) {
       const [start, end] = clipBounds(
         $("#start").value,
         $("#end").value,
-        video.duration,
+        duration,
       );
       video.pause();
       const controls = [...editor.querySelectorAll("input,select,button")];
@@ -301,7 +325,7 @@ export function mount(id, file, fail) {
     const [start, end] = clipBounds(
       $("#start").value,
       $("#end").value,
-      video.duration,
+      duration,
     );
     const mime = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(
       (t) => MediaRecorder.isTypeSupported(t),
