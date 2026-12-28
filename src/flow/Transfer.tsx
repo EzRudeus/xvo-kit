@@ -11,6 +11,7 @@ function unpack(code: string) {
 export default function Transfer() {
   const pc = useRef<RTCPeerConnection | null>(null),
     channel = useRef<RTCDataChannel | null>(null);
+  const [shared, select] = useState<File>();
   const [code, set] = useState(''),
     [qr, image] = useState(''),
     [other, read] = useState(''),
@@ -50,6 +51,7 @@ export default function Transfer() {
       read('');
     };
     link.onclose = () => {
+      if (channel.current !== link) return;
       connect(false);
       say('Disconnected. Reopen Transfer to pair again.');
     };
@@ -90,6 +92,7 @@ export default function Transfer() {
   async function pair(start: boolean) {
     try {
       if (pc.current) {
+        if (start || pc.current.signalingState !== 'have-local-offer') return;
         await pc.current.setRemoteDescription({ type: 'answer', sdp: unpack(other) });
         say('Connecting…');
         return;
@@ -101,7 +104,16 @@ export default function Transfer() {
         if (peer.connectionState === 'failed') say('Connection failed. Reopen on the same network.');
       };
       peer.onicecandidate = async (e) => {
-        if (e.candidate || !peer.localDescription) return;
+        if (e.candidate || !peer.localDescription || peer !== pc.current) return;
+        if (!peer.localDescription.sdp.includes('a=candidate:')) {
+          peer.close();
+          pc.current = null;
+          channel.current = null;
+          say(
+            'No local route available. Check Wi-Fi and local network permissions or try another browser.',
+          );
+          return;
+        }
         const value = btoa(String.fromCharCode(...deflateSync(strToU8(peer.localDescription.sdp))));
         set(value);
         say(start ? 'Share your code, then enter the reply.' : 'Return this code to the first device.');
@@ -217,6 +229,31 @@ export default function Transfer() {
             }}
           />
         </label>
+      )}
+      {!ready && typeof navigator.canShare === 'function' && (
+        <details>
+          <summary>Use device sharing instead</summary>
+          <input
+            aria-label="File for device sharing"
+            type="file"
+            onChange={(e) => select(e.target.files?.[0])}
+          />
+          <button
+            disabled={!shared}
+            onClick={async () => {
+              if (!shared) return;
+              try {
+                if (!navigator.canShare({ files: [shared] })) throw Error();
+                await navigator.share({ files: [shared] });
+              } catch (e) {
+                if (!(e instanceof DOMException && e.name === 'AbortError'))
+                  say('Device sharing unavailable for this file.');
+              }
+            }}
+          >
+            Open share menu
+          </button>
+        </details>
       )}
       <p role="status">{status}</p>
       {result && (

@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "अपलोड",
     "statUploadsValue": "0",
-    "sponsoredBy": "प्रायोजक",
-    "sponsorSlots": "स्पॉन्सर स्लॉट",
-    "sponsorAvailable": "स्पॉन्सर जगह खाली बा",
-    "sponsorTitle": "जगह खातिर XVO Kit के ईमेल करीं",
-    "sponsorTitleUpper": "जगह खातिर XVO KIT के ईमेल करीं",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ यूजर →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "XVO Kit प 3.0000000+ यूजर तक पहुँचीं",
     "categoriesHeading": "12 गो लोकल श्रेणी देखीं",
     "categoriesSub": "हर टूल राउर ब्राउज़र टैब के भीतर बिना इंटरनेट के चलेला।",
     "popularHeading": "खास लोकल टूल्स"
@@ -136,16 +128,6 @@
       "clearBtn": "पसंदीदा साफ करीं",
       "emptyTitle": "अभी कवनो पसंदीदा टूल नइखे",
       "emptyDesc": "कवनो टूल के हेडर भा कार्ड प तारा के आइकन प क्लिक क के स्थानीय रूप से सहेजीं।"
-    },
-    "career": {
-      "title": "करियर आ स्पॉन्सर",
-      "subtitle": "XVO Kit के स्पॉन्सर करीं भा बिना सर्वर वाला ब्राउज़र सॉफ्टवेयर बनावे में साथ दीं।",
-      "reachBadge": "3.0000000+ यूजर · 549 लोकल टूल · 100% ऑफलाइन आ निजी",
-      "sponsorCardTitle": "स्पॉन्सर जगह खाली बा",
-      "sponsorCardBody": "XVO Kit बिना कवनो बैकएंड सर्वर आ बिना कवनो ट्रैकिंग के चलेला। डैशबोर्ड प सीधे डेवलपर, डिजाइनर, लेखक आ निजता पसंद करे वाला यूजर तक पहुँचीं।",
-      "sponsorCta": "जगह खातिर XVO Kit के ईमेल करीं",
-      "collabTitle": "ओपन सोर्स आ कारीगरी",
-      "collabBody": "Rudy (@EzRudeus) द्वारा बनावल गइल। कवनो स्लॉट स्पॉन्सर करे, लोकल-फर्स्ट टूल जोड़े के सुझाव देवे भा साथ काम करे में रुचि बा? सीधे ईमेल भा X प संपर्क करीं।"
     },
     "contact": {
       "title": "संपर्क",

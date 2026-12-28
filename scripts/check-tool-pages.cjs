@@ -1,8 +1,9 @@
 const fs = require('fs'),
   { chromium } = require(process.cwd() + '/node_modules/playwright');
 (async () => {
+  fs.mkdirSync('test-results', { recursive: true });
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
-  const p = await b.newPage({ serviceWorkers: 'block' });
+  const p = await b.newPage();
   let errors = [],
     log = [],
     current = '';
@@ -38,10 +39,10 @@ const fs = require('fs'),
     log.push([url, ...result]);
     if (log.length % 25 === 0) {
       console.log(log.length, errors.length);
-      fs.writeFileSync('tool-check.json', JSON.stringify({ log, errors }));
+      fs.writeFileSync('test-results/tool-check.json', JSON.stringify({ log, errors }));
     }
   }
-  fs.writeFileSync('tool-check.json', JSON.stringify({ log, errors }));
+  fs.writeFileSync('test-results/tool-check.json', JSON.stringify({ log, errors }));
   console.log('done', log.length, errors.length);
   await b.close();
   if (errors.length || log.some((row) => row[1] === 'timeout')) process.exitCode = 1;

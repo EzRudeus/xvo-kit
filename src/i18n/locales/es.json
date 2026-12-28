@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "SUBIDAS",
     "statUploadsValue": "0",
-    "sponsoredBy": "PATROCINADO POR",
-    "sponsorSlots": "ESPACIOS DE PATROCINIO",
-    "sponsorAvailable": "ESPACIO DE PATROCINIO DISPONIBLE",
-    "sponsorTitle": "Escribe a XVO Kit para reservar un espacio",
-    "sponsorTitleUpper": "ESCRIBE A XVO KIT PARA RESERVAR UN ESPACIO",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ usuarios →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "Llega a 3.0000000+ usuarios en XVO Kit",
     "categoriesHeading": "Explora 12 categorías locales",
     "categoriesSub": "Cada herramienta funciona sin conexión dentro de la pestaña de tu navegador.",
     "popularHeading": "Herramientas locales destacadas"
@@ -136,16 +128,6 @@
       "clearBtn": "Borrar favoritos",
       "emptyTitle": "Aún no hay favoritos",
       "emptyDesc": "Haz clic en el icono de estrella en el encabezado o tarjeta de cualquier herramienta para guardarla en local."
-    },
-    "career": {
-      "title": "Carrera y patrocinios",
-      "subtitle": "Patrocina XVO Kit o colabora en software de navegador sin servidor.",
-      "reachBadge": "3.0000000+ usuarios · Más de 548 herramientas locales · 100 % sin conexión y privado",
-      "sponsorCardTitle": "Espacio de patrocinio disponible",
-      "sponsorCardBody": "XVO Kit funciona sin servidores backend y sin rastreo. Llega directamente a desarrolladores, diseñadores, redactores y usuarios centrados en la privacidad desde el panel.",
-      "sponsorCta": "Escribe a XVO Kit para reservar un espacio",
-      "collabTitle": "Código abierto y oficio",
-      "collabBody": "Creado por Rudy (@EzRudeus). ¿Te interesa patrocinar un espacio, proponer una integración local-first o colaborar? Escríbeme directamente por correo o en X."
     },
     "contact": {
       "title": "Contacto",

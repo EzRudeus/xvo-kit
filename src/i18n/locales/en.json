@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
     "statUploadsValue": "0",
-    "sponsoredBy": "SPONSORED BY",
-    "sponsorSlots": "SPONSOR SLOTS",
-    "sponsorAvailable": "SPONSOR SPOT AVAILABLE",
-    "sponsorTitle": "Email XVO Kit for a spot",
-    "sponsorTitleUpper": "EMAIL XVO KIT FOR A SPOT",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ users →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "Reach 3.0000000+ users on XVO Kit",
     "categoriesHeading": "Browse 12 Local Categories",
     "categoriesSub": "Every tool runs offline inside your browser tab.",
     "popularHeading": "Featured Local Tools"
@@ -136,16 +128,6 @@
       "clearBtn": "Clear favorites",
       "emptyTitle": "No favorites yet",
       "emptyDesc": "Click the star icon on any tool header or card to save it locally."
-    },
-    "career": {
-      "title": "Career & Sponsors",
-      "subtitle": "Sponsor XVO Kit or collaborate on zero-server browser software.",
-      "reachBadge": "3.0000000+ users · 549 Local Tools · 100% Offline & Private",
-      "sponsorCardTitle": "Sponsor Spot Available",
-      "sponsorCardBody": "XVO Kit runs with zero backend servers and zero tracking. Reach developers, designers, writers, and privacy-focused users directly on the dashboard.",
-      "sponsorCta": "Email XVO Kit for a spot",
-      "collabTitle": "Open Source & Craft",
-      "collabBody": "Built by Rudy (@EzRudeus). Interested in sponsoring a slot, proposing a local-first tool integration, or collaborating? Reach out directly by email or on X."
     },
     "contact": {
       "title": "Contact",

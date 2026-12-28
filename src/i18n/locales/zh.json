@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "服务器上传",
     "statUploadsValue": "0",
-    "sponsoredBy": "赞助支持",
-    "sponsorSlots": "赞助展位",
-    "sponsorAvailable": "赞助位虚位以待",
-    "sponsorTitle": "发送邮件至 XVO Kit 预订展位",
-    "sponsorTitleUpper": "发送邮件至 XVO KIT 预订展位",
-    "sponsorSub": "avixwz@gmail.com · 覆盖 3.0000000+ 用户 →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "在 XVO Kit 触达 3.0000000+ 用户",
     "categoriesHeading": "浏览 12 个本地工具分类",
     "categoriesSub": "每款工具均在您的浏览器标签页内离线运行。",
     "popularHeading": "精选本地工具"
@@ -136,16 +128,6 @@
       "clearBtn": "清空收藏夹",
       "emptyTitle": "暂无收藏工具",
       "emptyDesc": "点击任意工具页眉或卡片上的星标图标即可将其保存到本地。"
-    },
-    "career": {
-      "title": "合作与赞助",
-      "subtitle": "赞助 XVO Kit 或在零服务器浏览器软件项目上展开合作。",
-      "reachBadge": "3.0000000+ 用户 · 549 本地工具 · 100% 离线与私密",
-      "sponsorCardTitle": "赞助位虚位以待",
-      "sponsorCardBody": "XVO Kit 无需后端服务器，也绝不进行任何追踪。直接在控制台向开发者、设计师、创作者和注重隐私的用户展示您的产品。",
-      "sponsorCta": "发送邮件至 XVO Kit 预订展位",
-      "collabTitle": "开源与匠心",
-      "collabBody": "由 Rudy (@EzRudeus) 构建。有意赞助展位、提议本地优先工具集成或开展合作？欢迎通过电子邮件或在 X 上直接联系。"
     },
     "contact": {
       "title": "联系我们",

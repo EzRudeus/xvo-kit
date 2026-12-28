@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "UNGGAHAN",
     "statUploadsValue": "0",
-    "sponsoredBy": "DISPONSORI OLEH",
-    "sponsorSlots": "SLOT SPONSOR",
-    "sponsorAvailable": "SLOT SPONSOR TERSEDIA",
-    "sponsorTitle": "Kirim email ke XVO Kit untuk slot",
-    "sponsorTitleUpper": "KIRIM EMAIL KE XVO KIT UNTUK SLOT",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ pengguna →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "Jangkau 3.0000000+ pengguna di XVO Kit",
     "categoriesHeading": "Jelajahi 12 Kategori Lokal",
     "categoriesSub": "Setiap alat berjalan offline di dalam tab browser Anda.",
     "popularHeading": "Alat Lokal Unggulan"
@@ -136,16 +128,6 @@
       "clearBtn": "Hapus favorit",
       "emptyTitle": "Belum ada favorit",
       "emptyDesc": "Klik ikon bintang pada header atau kartu alat mana saja untuk menyimpannya secara lokal."
-    },
-    "career": {
-      "title": "Karier & Sponsor",
-      "subtitle": "Sponsori XVO Kit atau berkolaborasi dalam perangkat lunak browser tanpa server.",
-      "reachBadge": "3.0000000+ pengguna · 549 Alat Lokal · 100% Offline & Privat",
-      "sponsorCardTitle": "Slot Sponsor Tersedia",
-      "sponsorCardBody": "XVO Kit berjalan tanpa server backend dan tanpa pelacakan. Jangkau pengembang, desainer, penulis, dan pengguna yang mengutamakan privasi langsung di dasbor.",
-      "sponsorCta": "Kirim email ke XVO Kit untuk slot",
-      "collabTitle": "Sumber Terbuka & Karya",
-      "collabBody": "Dibuat oleh Rudy (@EzRudeus). Tertarik mensponsori slot, mengusulkan integrasi alat local-first, atau berkolaborasi? Hubungi langsung melalui email atau di X."
     },
     "contact": {
       "title": "Kontak",

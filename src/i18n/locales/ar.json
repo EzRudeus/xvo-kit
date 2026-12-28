@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "عمليات رفع",
     "statUploadsValue": "0",
-    "sponsoredBy": "برعاية",
-    "sponsorSlots": "مساحات الرعاية",
-    "sponsorAvailable": "مساحة رعاية متاحة",
-    "sponsorTitle": "راسل XVO Kit عبر البريد لحجز مساحة",
-    "sponsorTitleUpper": "راسل XVO KIT عبر البريد لحجز مساحة",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ مستخدم ←",
-    "sponsorEmailArrow": "avixwz@gmail.com ←",
-    "sponsorReach": "اوصل إلى 3.0000000+ مستخدم على XVO Kit",
     "categoriesHeading": "تصفّح 12 تصنيفاً محلياً",
     "categoriesSub": "تعمل كل أداة دون اتصال بالإنترنت داخل تبويب متصفحك.",
     "popularHeading": "أدوات محلية مميزة"
@@ -136,16 +128,6 @@
       "clearBtn": "مسح المفضلة",
       "emptyTitle": "لا توجد مفضلة بعد",
       "emptyDesc": "انقر على أيقونة النجمة في رأس أي أداة أو بطاقتها لحفظها محلياً."
-    },
-    "career": {
-      "title": "الفرص والرعاية",
-      "subtitle": "ارعَ XVO Kit أو تعاون في بناء برمجيات متصفح بلا خوادم.",
-      "reachBadge": "3.0000000+ مستخدم · 549 أداة محلية · 100% دون إنترنت وبخصوصية تامة",
-      "sponsorCardTitle": "مساحة رعاية متاحة",
-      "sponsorCardBody": "يعمل XVO Kit دون خوادم خلفية ودون أي تتبع. اوصل مباشرة إلى المطورين والمصممين والكتّاب والمستخدمين المهتمين بالخصوصية في لوحة التحكم.",
-      "sponsorCta": "راسل XVO Kit عبر البريد لحجز مساحة",
-      "collabTitle": "المصدر المفتوح والإتقان",
-      "collabBody": "من تطوير Rudy (@EzRudeus). هل تهتم برعاية مساحة إعلانية، أو اقتراح تكامل أداة محلية أولاً، أو التعاون؟ تواصل مباشرة عبر البريد الإلكتروني أو على X."
     },
     "contact": {
       "title": "تواصل معنا",

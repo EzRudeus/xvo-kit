@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "アップロード",
     "statUploadsValue": "0",
-    "sponsoredBy": "スポンサー",
-    "sponsorSlots": "スポンサー枠",
-    "sponsorAvailable": "スポンサー枠 空きあり",
-    "sponsorTitle": "掲載のご相談は XVO Kit までメールでどうぞ",
-    "sponsorTitleUpper": "掲載のご相談は XVO Kit までメールでどうぞ",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ ユーザー →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "XVO Kit の 3.0000000+ ユーザーにリーチ",
     "categoriesHeading": "12 のローカルカテゴリーから探す",
     "categoriesSub": "すべてのツールがブラウザのタブ内でオフライン動作します。",
     "popularHeading": "注目のローカルツール"
@@ -136,16 +128,6 @@
       "clearBtn": "お気に入りをクリア",
       "emptyTitle": "お気に入りはまだありません",
       "emptyDesc": "ツールのヘッダーやカードにあるスターアイコンをクリックしてローカルに保存できます。"
-    },
-    "career": {
-      "title": "キャリア＆スポンサー",
-      "subtitle": "XVO Kit へのスポンサー協賛や、サーバーレスなブラウザソフトウェアでの連携について。",
-      "reachBadge": "3.0000000+ ユーザー · 549 ローカルツール · 100% オフライン＆プライベート",
-      "sponsorCardTitle": "スポンサー枠 空きあり",
-      "sponsorCardBody": "XVO Kit はバックエンドサーバーもトラッキングも一切なしで動作します。開発者、デザイナー、ライター、プライバシー重視のユーザーへダッシュボード上から直接リーチできます。",
-      "sponsorCta": "スポンサー枠について XVO Kit にメールする",
-      "collabTitle": "オープンソース＆クラフト",
-      "collabBody": "Rudy (@EzRudeus) が開発しています。スポンサー枠の掲載、ローカルファーストなツール連携の提案、コラボレーションにご興味がある場合は、メールまたは X からお気軽にご連絡ください。"
     },
     "contact": {
       "title": "お問い合わせ",

@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "اپ لوڈز",
     "statUploadsValue": "0",
-    "sponsoredBy": "اسپانسر کردہ",
-    "sponsorSlots": "اسپانسر سلاٹس",
-    "sponsorAvailable": "اسپانسر جگہ دستیاب ہے",
-    "sponsorTitle": "جگہ کے لیے XVO Kit کو ای میل کریں",
-    "sponsorTitleUpper": "جگہ کے لیے XVO KIT کو ای میل کریں",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ صارفین ←",
-    "sponsorEmailArrow": "avixwz@gmail.com ←",
-    "sponsorReach": "XVO Kit پر 3.0000000+ صارفین تک پہنچیں",
     "categoriesHeading": "12 مقامی زمرے دیکھیں",
     "categoriesSub": "ہر ٹول آپ کے براؤزر ٹیب کے اندر آف لائن چلتا ہے۔",
     "popularHeading": "نمایاں مقامی ٹولز"
@@ -136,16 +128,6 @@
       "clearBtn": "پسندیدہ صاف کریں",
       "emptyTitle": "ابھی کوئی پسندیدہ ٹول نہیں",
       "emptyDesc": "کسی بھی ٹول کے ہیڈر یا کارڈ پر ستارے کے آئیکن پر کلک کر کے اسے مقامی طور پر محفوظ کریں۔"
-    },
-    "career": {
-      "title": "کیرئیر اور اسپانسرز",
-      "subtitle": "XVO Kit کو اسپانسر کریں یا زیرو سرور براؤزر سافٹ ویئر پر تعاون کریں۔",
-      "reachBadge": "3.0000000+ صارفین · 549 مقامی ٹولز · 100% آف لائن اور نجی",
-      "sponsorCardTitle": "اسپانسر جگہ دستیاب ہے",
-      "sponsorCardBody": "XVO Kit بغیر کسی بیک اینڈ سرور اور بغیر کسی ٹریکنگ کے چلتا ہے۔ ڈیش بورڈ پر براہِ راست ڈویلپرز، ڈیزائنرز، مصنفین اور رازداری پسند صارفین تک پہنچیں۔",
-      "sponsorCta": "جگہ کے لیے XVO Kit کو ای میل کریں",
-      "collabTitle": "اوپن سورس اور مہارت",
-      "collabBody": "Rudy (@EzRudeus) کا تیار کردہ۔ اسپانسر سلاٹ لینے، لوکل فرسٹ ٹول انضمام تجویز کرنے، یا تعاون کرنے میں دلچسپی رکھتے ہیں؟ ای میل یا X پر براہِ راست رابطہ کریں۔"
     },
     "contact": {
       "title": "رابطہ",

@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "LƯỢT TẢI LÊN",
     "statUploadsValue": "0",
-    "sponsoredBy": "ĐƯỢC TÀI TRỢ BỞI",
-    "sponsorSlots": "VỊ TRÍ TÀI TRỢ",
-    "sponsorAvailable": "CÒN TRỐNG VỊ TRÍ TÀI TRỢ",
-    "sponsorTitle": "Gửi email cho XVO Kit để đặt vị trí",
-    "sponsorTitleUpper": "GỬI EMAIL CHO XVO KIT ĐỂ ĐẶT VỊ TRÍ",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ người dùng →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "Tiếp cận 3.0000000+ người dùng trên XVO Kit",
     "categoriesHeading": "Khám phá 12 danh mục cục bộ",
     "categoriesSub": "Mọi công cụ đều chạy ngoại tuyến ngay trong tab trình duyệt của bạn.",
     "popularHeading": "Công cụ cục bộ nổi bật"
@@ -136,16 +128,6 @@
       "clearBtn": "Xóa mục yêu thích",
       "emptyTitle": "Chưa có mục yêu thích nào",
       "emptyDesc": "Nhấp vào biểu tượng ngôi sao trên tiêu đề hoặc thẻ công cụ bất kỳ để lưu cục bộ."
-    },
-    "career": {
-      "title": "Hợp tác & Tài trợ",
-      "subtitle": "Tài trợ cho XVO Kit hoặc hợp tác phát triển phần mềm trình duyệt không máy chủ.",
-      "reachBadge": "3.0000000+ người dùng · 549 Công cụ cục bộ · 100% Ngoại tuyến & Riêng tư",
-      "sponsorCardTitle": "Còn trống vị trí tài trợ",
-      "sponsorCardBody": "XVO Kit vận hành không máy chủ phụ trợ và không theo dõi. Tiếp cận trực tiếp các lập trình viên, nhà thiết kế, người viết lách và người dùng đề cao quyền riêng tư ngay trên bảng điều khiển.",
-      "sponsorCta": "Gửi email cho XVO Kit để đặt vị trí",
-      "collabTitle": "Mã nguồn mở & Chế tác",
-      "collabBody": "Được xây dựng bởi Rudy (@EzRudeus). Bạn muốn tài trợ vị trí, đề xuất tích hợp công cụ ưu tiên cục bộ hoặc hợp tác? Hãy liên hệ trực tiếp qua email hoặc trên X."
     },
     "contact": {
       "title": "Liên hệ",

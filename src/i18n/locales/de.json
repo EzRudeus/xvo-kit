@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
     "statUploadsValue": "0",
-    "sponsoredBy": "GESPONSERT VON",
-    "sponsorSlots": "SPONSOR-PLÄTZE",
-    "sponsorAvailable": "SPONSOR-PLATZ VERFÜGBAR",
-    "sponsorTitle": "E-Mail an XVO Kit für einen Platz",
-    "sponsorTitleUpper": "E-MAIL AN XVO KIT FÜR EINEN PLATZ",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ Nutzer →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "Erreiche 3.0000000+ Nutzer auf XVO Kit",
     "categoriesHeading": "12 lokale Kategorien durchsuchen",
     "categoriesSub": "Jedes Tool läuft offline direkt in deinem Browser-Tab.",
     "popularHeading": "Ausgewählte lokale Tools"
@@ -136,16 +128,6 @@
       "clearBtn": "Favoriten löschen",
       "emptyTitle": "Noch keine Favoriten",
       "emptyDesc": "Klicke auf das Sternsymbol in einer Tool-Kopfzeile oder -Karte, um das Tool lokal zu speichern."
-    },
-    "career": {
-      "title": "Karriere & Sponsoren",
-      "subtitle": "Sponsere XVO Kit oder arbeite an serverloser Browser-Software mit.",
-      "reachBadge": "3.0000000+ Nutzer · 549 lokale Tools · 100 % offline & privat",
-      "sponsorCardTitle": "Sponsor-Platz verfügbar",
-      "sponsorCardBody": "XVO Kit läuft ganz ohne Backend-Server und ohne Tracking. Erreiche Entwickler, Designer, Autoren und datenschutzbewusste Nutzer direkt auf dem Dashboard.",
-      "sponsorCta": "E-Mail an XVO Kit für einen Platz",
-      "collabTitle": "Open Source & Handwerk",
-      "collabBody": "Entwickelt von Rudy (@EzRudeus). Interesse an einem Sponsor-Platz, einer Local-First-Tool-Integration oder einer Zusammenarbeit? Melde dich direkt per E-Mail oder auf X."
     },
     "contact": {
       "title": "Kontakt",

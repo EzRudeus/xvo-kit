@@ -104,14 +104,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
     "statUploadsValue": "0",
-    "sponsoredBy": "GESPONSORD DOOR",
-    "sponsorSlots": "SPONSORPLEKKEN",
-    "sponsorAvailable": "SPONSORPLEK BESCHIKBAAR",
-    "sponsorTitle": "Mail XVO Kit voor een plek",
-    "sponsorTitleUpper": "MAIL XVO KIT VOOR EEN PLEK",
-    "sponsorSub": "avixwz@gmail.com · 3.0000000+ gebruikers →",
-    "sponsorEmailArrow": "avixwz@gmail.com →",
-    "sponsorReach": "Bereik 3.0000000+ gebruikers op XVO Kit",
     "categoriesHeading": "Blader door 12 lokale categorieën",
     "categoriesSub": "Elke tool draait offline in je browsertabblad.",
     "popularHeading": "Uitgelichte lokale tools"
@@ -136,16 +128,6 @@
       "clearBtn": "Favorieten wissen",
       "emptyTitle": "Nog geen favorieten",
       "emptyDesc": "Klik op het sterpictogram bij een toolkop of -kaart om deze lokaal op te slaan."
-    },
-    "career": {
-      "title": "Carrière & Sponsors",
-      "subtitle": "Sponsor XVO Kit of werk samen aan browsersoftware zonder servers.",
-      "reachBadge": "3.0000000+ gebruikers · 549 lokale tools · 100% offline & privé",
-      "sponsorCardTitle": "Sponsorplek beschikbaar",
-      "sponsorCardBody": "XVO Kit draait zonder backend-servers en zonder tracking. Bereik ontwikkelaars, ontwerpers, schrijvers en privacybewuste gebruikers rechtstreeks op het dashboard.",
-      "sponsorCta": "Mail XVO Kit voor een plek",
-      "collabTitle": "Open Source & Vakmanschap",
-      "collabBody": "Gebouwd door Rudy (@EzRudeus). Interesse in het sponsoren van een plek, het voorstellen van een lokale tool-integratie of samenwerken? Neem rechtstreeks contact op via e-mail of op X."
     },
     "contact": {
       "title": "Contact",
