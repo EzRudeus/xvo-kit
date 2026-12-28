@@ -50,6 +50,8 @@ export const tools = original.map((t) => {
 // Keys follow the supplied catalog order. Keep indices stable when extending the manifest.
 const fields = new Map();
 const descriptions = {
+  141: "Save an unprotected copy by entering the owner password. Re-saving invalidates existing signatures.",
+  143: "Change the password used to open the PDF. The owner password stays the same. Re-saving invalidates signatures.",
   0: "Adjust brightness, contrast and saturation, then add a caption.",
   1: "Place a screenshot in a colored browser frame.",
   2: "Choose a quality target and output format.",
@@ -61,13 +63,13 @@ const descriptions = {
   46: "Open and preview an image as PNG.",
   73: "Create a square PNG icon.",
   76: "Make a square app icon at a selected size.",
-  89: "Place text on every page using PDF coordinates.",
-  90: "Add a repeated label at a fixed position.",
+  89: "Add styled text to selected pages using PDF coordinates.",
+  90: "Add rotated labels or translucent watermarks to page ranges.",
   91: "Render a selected page at your preferred zoom.",
   92: "Rebuild pages as JPEG images. Text and interactive forms will be lost. File size can increase.",
-  94: "Split a document into fixed-size page groups.",
+  94: "Split by ranges, individual pages or fixed-size groups.",
   102: "Place a text note on every page.",
-  103: "Place a typed signature on every page. This is not a digital certificate.",
+  103: "Place a typed signature on selected pages. This is not a digital certificate.",
   104: "Save a selected page as PNG.",
   107: "Copy pages into a new document. Check embedded metadata separately.",
   110: "Remove stamp and watermark annotations. Flattened marks remain.",
@@ -92,11 +94,11 @@ const descriptions = {
   151: "Filter and sort a CSV column, then export the result.",
   155: "Plot a numeric column as a bar chart.",
   166: "Infer a basic schema using the first entry of each array.",
-  173: "Find mean, range, deviation and a percentile.",
+  173: "Explore quartiles, outliers, modes, variance and percentiles.",
   174: "Find population and sample standard deviation.",
   175: "Interpolate one percentile in a numerical list.",
   176: "Match a JavaScript pattern and inspect captured groups.",
-  179: "Inspect JWT header and claims without verifying the signature.",
+  179: "Inspect claims and optionally verify an HMAC signature locally.",
   180: "Encode UTF-8 text into Base64.",
   181: "Decode Base64 into UTF-8 text.",
   186: "Hash UTF-8 text with a selected SHA algorithm.",
@@ -107,22 +109,22 @@ const descriptions = {
   228: "Convert a basic cURL URL and method to fetch syntax.",
   233: "Search common HTTP request and response headers.",
   234: "Find common commands for a Git working tree.",
-  246: "Create sample user records as JSON.",
+  246: "Generate sample users, orders or products for JSON, CSV, SQL and TypeScript.",
   249: "Format HTML using Prettier.",
   250: "Remove HTML comments and spaces between tags. Review inline spacing.",
   252: "Compact CSS whitespace and comments.",
   269: "Preview LaTeX as MathML.",
   300: "Count repeated groups of consecutive words.",
   315: "Segment sentences using the browser locale engine.",
-  328: "Convert a selected color to RGB and hex.",
+  328: "Compare HEX, RGB, HSL, HSV and CMYK values.",
   338: "Strip metadata and compact SVG markup. Use only trusted SVGs.",
   342: "Generate a CSS text shadow.",
   351: "Approximate three color vision simulations.",
   370: "List relative paths and sizes from a folder.",
   371: "Inspect names inside a ZIP archive.",
   372: "Inspect the first 64 KiB as hexadecimal rows.",
-  375: "Evaluate a scientific operation in radians.",
-  398: "Evaluate a scientific operation in radians.",
+  375: "Calculate with degrees or radians, roots, powers and logarithms.",
+  398: "Calculate with degrees or radians, roots, powers and logarithms.",
   430: "Calculate seconds remaining at the moment you run the tool.",
   446: "Adult BMI screening estimate from kilograms and centimeters.",
   447: "Mifflin–St Jeor estimate for adults aged 19–78. Not a dietary prescription.",
@@ -211,6 +213,7 @@ export async function perform(t, args, files, valid, link, output) {
     );
 }
 const engines = {
+  protection: () => import("./protection.js"),
   advanced: () => import("./advanced.js"),
   extra: () => import("./extra.js"),
   text: () => import("./text.js"),
@@ -224,10 +227,15 @@ const engines = {
 const text = (spec, extra = "", input = "Text") =>
   define(spec, "text", input + "~~area" + (extra ? "|" + extra : ""));
 text(
-  "163-165 179-185 192-195 202-203 210 212-215 217-218 221-223 225 235 238 241 245 249 251 256 267-268 271 273-275 277-282 284-288 292-299 301-314 315-317 319-321 323 326-327 487-490 498 499",
+  "163-165 180-185 192-195 202-203 210 212-215 217-218 221-223 225 235 238 241 245 249 251 256 267-268 271 273-275 277-282 284-288 292-299 301-314 315-317 319-321 323 326-327 487-490 498 499",
 );
 text("204-208", "Mode~Encode;Decode~select");
 text("176 257-258", "Pattern~[0-9]+|Flags~gi");
+text(
+  "179",
+  "HMAC secret (optional)~~password|Expected algorithm~HS256;HS384;HS512~select",
+  "Token",
+);
 text("291", "Find|Replace with");
 text("300", "Words per phrase~2~number");
 text("491", "Characters per post~280~number");
@@ -284,7 +292,7 @@ define(
   "Text~X|Background~#17352c~color|Width~256~number|Height~256~number",
 );
 const pdf = (s, f = "") => define(s, "pdf", f, ".pdf");
-pdf("94", "Pages per file~1~number");
+pdf("94", "Pages per file~1~number|Optional groups (e.g. 1-2 / 3-4)~Auto");
 pdf("96 97 99 101 114", "Pages or ranges~1");
 pdf("100 106-108 118 120 122-124 105 134 135");
 pdf("104 113 137-139", "Page number~1~number|Scale~1.5~number");
@@ -416,7 +424,7 @@ for (const [k, v] of Object.entries(units))
     "Value~~number|Unit~" + Object.keys(v).join(";") + "~select",
   );
 define(
-  "328 329 330 331 332 342 343 344 345 346 347 352 353 354 356",
+  "329 330 331 332 342 343 344 345 346 347 352 353 354 356",
   "design",
   "Color~#337b61~color|Secondary~#a7e5ca~color|Size (px)~16~number|Angle~135~number",
 );
@@ -447,7 +455,12 @@ extra(
   "Type~feat;fix;refactor;test;docs;build;chore~select|Scope|Summary",
 );
 extra("239 240", "Version~1.0.0|Increment~patch;minor;major;prerelease~select");
-extra("246-248", "Records~10~number");
+define("328", "design", "Color~#337b61~color");
+extra(
+  "246",
+  "Records~10~number|Dataset~Users;Orders;Products~select|Output~JSON;CSV;SQL;TypeScript~select",
+);
+extra("247-248", "Records~10~number");
 extra("265", "Octal mode~755");
 extra("266", "Code~~area");
 extra("289", "Paragraph count~3~number");
@@ -495,7 +508,7 @@ img("45", "Simulate~Protanopia;Deuteranopia;Tritanopia~select");
 pdf("91 136", "Page number~1~number|Zoom~1.5~number");
 pdf(
   "89 90 103",
-  "Text or typed signature|Size~18~number|Left~30~number|Bottom~60~number",
+  "Text or typed signature|Size~18~number|Left~30~number|Bottom~60~number|Pages or ranges~All|Color~#172e29~color|Opacity (%)~100~number|Rotation~0~number",
 );
 pdf("121 125 126 127");
 define("115 150", "pdf", "", ".pdf", true);
@@ -514,7 +527,7 @@ advanced("264", "IPv4 address~127.0.0.1");
 advanced("351", "Color~#3ac194~color");
 advanced(
   "375 398",
-  "Operation~sin;cos;tan;asin;acos;atan;sqrt;exp;log;log10;pow;factorial;add;subtract;multiply;divide~select|First value (radians for angles)~1~number|Second value~2~number",
+  "Operation~sin;cos;tan;asin;acos;atan;sqrt;cbrt;exp;log;log10;log2;pow;hypot;factorial;add;subtract;multiply;divide;abs;round;floor;ceil~select|First value~1~number|Second value~2~number|Angle unit~Radians;Degrees~select",
 );
 advanced("446", "Adult weight (kg)~~number|Height (cm)~~number");
 advanced(
@@ -539,3 +552,12 @@ img(
 pdf("92", "Raster quality (%)~75~number");
 pdf("112");
 pdf("116", "Left~0~number|Top~0~number|Width~50~number|Height~50~number");
+
+define("141", "protection", "Current owner password~~password", ".pdf");
+define(
+  "143",
+  "protection",
+  "Current owner password~~password|New open password~~password|Confirm new open password~~password",
+  ".pdf",
+);
+define("227", "interactive");

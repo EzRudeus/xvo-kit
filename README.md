@@ -1,12 +1,12 @@
 # [XVO Kit](https://xvo-kit.vercel.app)
 
-A browser toolbox for images, documents, media, code and everyday tasks. Press Ctrl K to find a tool. Files stay on your device. Keep the tab visible while exporting a video.
+A browser toolbox for images, documents, media, code and everyday tasks. Press Ctrl K to find a tool. Files stay on your device. Only the HTTP Client sends the requests you explicitly submit to your chosen endpoint. Keep the tab visible while exporting a video.
 
 ## Development
 
 Use Node 22.12 or newer. Run `npm ci`, then `npm run dev`. Use `npm test` and `npm run build` before publishing.
 
-Run `npm run preview -- --port 5196` in a separate terminal. With Chrome installed, run `npm run check:browser`, `node studio-check.mjs` and `node catalog-check.mjs`. Set KIT_VIDEO to a local 1.5-second WebM test clip for consistent video checks. KIT_URL overrides the test origin.
+Run `npm run preview -- --port 5196` in a separate terminal. With Chrome installed, run `npm run check:browser`, `node studio-check.mjs` `node interaction-check.mjs` and `node catalog-check.mjs`. The interaction suite uses simulated capture devices. Set KIT_MOBILE=1 for phone emulation in the browser and catalog checks. Set KIT_HEIC to a local HEIC sample for conversion coverage. Set KIT_VIDEO to a local 1.5-second WebM test clip for consistent video checks. KIT_URL overrides the test origin.
 
 ## Structure
 

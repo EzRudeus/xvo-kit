@@ -1,0 +1,155 @@
+.tool-page {
+  --wash: color-mix(in srgb, var(--tone) 15%, var(--panel));
+  --edge: color-mix(in srgb, var(--tone) 46%, var(--line));
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.tool-page .trail,
+.tool-page .panel {
+  max-width: none;
+}
+.tool-page .trail a {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 800;
+}
+.tool-page .trail a svg:nth-child(2) {
+  background: var(--tone);
+  color: #17221f;
+  padding: 5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.tool-page .panel {
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 3px 10px #15271c06;
+  background:
+    linear-gradient(115deg, var(--wash), transparent 64%) top/100% 4px no-repeat,
+    var(--panel);
+  overflow-wrap: anywhere;
+}
+.tool-page .panel > small:first-child {
+  display: none;
+}
+.tool-page .panel h1 {
+  font-size: clamp(25px, 3vw, 36px);
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+  margin: 0 0 8px;
+}
+.tool-page .panel > h1 + p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+.tool-page .drop {
+  border: 1.5px dashed var(--edge);
+  background: var(--wash);
+  border-radius: 14px;
+  margin: 18px 0;
+}
+.tool-page .drop label {
+  padding: clamp(24px, 4vw, 48px) 12px;
+  margin: 0;
+  text-align: center;
+}
+.tool-page .drop:hover,
+.tool-page .drop.over {
+  border-color: var(--lime);
+}
+.tool-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 16px;
+  align-items: end;
+  margin-block: 20px;
+}
+.tool-fields:empty {
+  display: none;
+}
+.tool-fields label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  min-width: 0;
+}
+.tool-fields label:has(textarea),
+.tool-fields label:has(input[type="password"]) {
+  grid-column: 1/-1;
+}
+.tool-page .panel :is(input, textarea, select, button) {
+  max-width: 100%;
+  min-width: 0;
+}
+.tool-fields :is(input, textarea, select),
+.tool-page .panel textarea {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-weight: 500;
+  margin-top: 7px;
+}
+.tool-page .panel :is(input, textarea, select, button):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.tool-page #live + .row {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin: 20px 0 0;
+}
+.tool-page #status:not(:empty) {
+  margin: 16px 0 6px;
+}
+.tool-page #out:not(:empty) {
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 14px;
+  margin-top: 12px;
+  overflow: auto;
+}
+.tool-page pre {
+  overflow: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tool-page .panel :is(img, video, canvas) {
+  max-width: 100%;
+}
+.tool-page .row {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .tool-page
+    .panel
+    :is(
+      button,
+      select,
+      input:not([type="checkbox"], [type="range"], [type="radio"])
+    ) {
+    min-height: 42px;
+  }
+  .tool-page .panel :is(textarea, input, select) {
+    font-size: 16px;
+  }
+  .tool-page #run {
+    flex: 1;
+  }
+  .tool-page .panel {
+    border-radius: 13px;
+  }
+  .tool-fields {
+    gap: 12px;
+  }
+}
+main:not(.tool-page) .grid > .card {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 148px;
+}

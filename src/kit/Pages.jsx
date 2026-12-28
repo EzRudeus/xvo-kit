@@ -69,7 +69,7 @@ export function Privacy() {
       </p>
       <h2>Network and permissions</h2>
       <p>
-        Vercel serves the site and its tool modules. Camera, microphone and
+        Vercel serves the site and its tool modules. The HTTP Client sends your request URL, headers and body directly to the endpoint you choose when you select Send request. Camera, microphone and
         screen capture require your permission. Only run code you trust in the
         playgrounds.
       </p>

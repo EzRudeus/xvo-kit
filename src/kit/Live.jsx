@@ -1,3 +1,4 @@
+import HttpClient from "./HttpClient.jsx";
 import React, { useEffect, useRef, useState } from "react";
 
 function Timer({ kind }) {
@@ -138,6 +139,7 @@ function Capture({ kind }) {
       if (!voice) {
         ref.current.srcObject = stream;
         await ref.current.play();
+        if (!alive.current) return;
       }
       if (photo) {
         set("Camera ready");
@@ -151,6 +153,10 @@ function Capture({ kind }) {
       recorder.onstop = () => {
         close();
         if (alive.current) {
+          if (!parts.length) {
+            set("No frames were recorded. Try a longer capture.");
+            return;
+          }
           save(
             URL.createObjectURL(new Blob(parts, { type: recorder.mimeType })),
           );
@@ -160,7 +166,11 @@ function Capture({ kind }) {
       stream.getTracks()[0].onended = () => {
         if (recorder.state === "recording") recorder.stop();
       };
-      recorder.start(1000);
+      recorder.onerror = () => {
+        close();
+        set("Recording failed. Check your device and try again.");
+      };
+      recorder.start(500);
       set("Recording");
     } catch (e) {
       close();
@@ -170,6 +180,7 @@ function Capture({ kind }) {
   function snap() {
     const v = ref.current,
       c = document.createElement("canvas");
+    if (!v.videoWidth || v.readyState < 2) return;
     c.width = v.videoWidth;
     c.height = v.videoHeight;
     c.getContext("2d").drawImage(v, 0, 0);
@@ -333,7 +344,9 @@ export default function Live({ tool }) {
       <small>{tool.group}</small>
       <h1>{tool.name}</h1>
       <p>{tool.desc}</p>
-      {k === 201 ? (
+      {k === 227 ? (
+        <HttpClient />
+      ) : k === 201 ? (
         <Inspect />
       ) : k >= 530 ? (
         <Capture kind={k} />

@@ -27,6 +27,39 @@ export async function run(k, [a, b, c, d], files, send) {
     return send(await encode(canvas), "code.png", true);
   }
   const rgb = (x) => x.match(/\w\w/g).map((v) => parseInt(v, 16));
+  if (k === 328) {
+    const [r, g, b] = rgb(a).map((v) => v / 255);
+    const hi = Math.max(r, g, b),
+      lo = Math.min(r, g, b),
+      delta = hi - lo,
+      light = (hi + lo) / 2;
+    const hue =
+      delta === 0
+        ? 0
+        : ((hi === r
+            ? (g - b) / delta
+            : hi === g
+              ? (b - r) / delta + 2
+              : (r - g) / delta + 4) *
+            60 +
+            360) %
+          360;
+    const pct = (x) => +(100 * x).toFixed(2) + "%";
+    return {
+      hex: a,
+      rgb: rgb(a),
+      hsl: [
+        +hue.toFixed(2),
+        pct(delta ? delta / (1 - Math.abs(2 * light - 1)) : 0),
+        pct(light),
+      ],
+      hsv: [+hue.toFixed(2), pct(hi ? delta / hi : 0), pct(hi)],
+      approximateCMYK: [
+        ...[r, g, b].map((v) => pct(hi ? 1 - v / hi : 0)),
+        pct(1 - hi),
+      ],
+    };
+  }
   const mix = (p) =>
     "#" +
     rgb(a)
@@ -55,7 +88,6 @@ export async function run(k, [a, b, c, d], files, send) {
     2 * c +
     "px)";
   const css = {
-    328: "color: " + a + "; /* rgb(" + rgb(a).join(", ") + ") */",
     329: Array.from(
       { length: 7 },
       (_, i) => "--tone-" + i + ": " + mix(i / 6) + ";",

@@ -271,6 +271,60 @@ export async function run(k, args, files, send, valid) {
         pick(["Kim", "Rao", "Baker", "Mori", "Diaz"]),
       email: "user" + i + "@example.test",
     }));
+    if (k === 246) {
+      const rows = data.map((user, i) =>
+        b === "Orders"
+          ? {
+              id: user.id,
+              customer: user.email,
+              totalCents: 100 + ((i * 317) % 50000),
+              status: pick(["paid", "pending", "shipped"]),
+            }
+          : b === "Products"
+            ? {
+                id: user.id,
+                sku: "ITEM-" + (1000 + i),
+                priceCents: 500 + ((i * 311) % 9000),
+                stock: i % 73,
+              }
+            : user,
+      );
+      if (c === "CSV") return (await import("papaparse")).default.unparse(rows);
+      const table =
+        b === "Products" ? "products" : b === "Orders" ? "orders" : "users";
+      if (c === "SQL")
+        return (
+          "INSERT INTO " +
+          table +
+          " (" +
+          Object.keys(rows[0]).join(", ") +
+          ") VALUES\n" +
+          rows
+            .map(
+              (row) =>
+                "(" +
+                Object.values(row)
+                  .map((v) =>
+                    typeof v === "string"
+                      ? "'" + v.replaceAll("'", "''") + "'"
+                      : v,
+                  )
+                  .join(", ") +
+                ")",
+            )
+            .join(",\n") +
+          ";"
+        );
+      if (c === "TypeScript")
+        return (
+          "export const " +
+          table +
+          " = " +
+          JSON.stringify(rows, null, 2) +
+          " as const;"
+        );
+      return rows;
+    }
     return k === 436
       ? data.map((x) => x.name).join("\n")
       : k === 248

@@ -164,10 +164,28 @@ export function render(t = current) {
       : media
         ? mediaUI(active)
         : t.engine
-          ? form(t, esc)
+          ? '<div class="tool-fields">' + form(t, esc) + "</div>"
           : controls(active, get, esc)) +
     '<div id="live"></div><div class="row"><button class="primary" id="run">' +
-    (actions[active] || "Run tool") +
+    (actions[active] ||
+      {
+        141: "Unlock PDF",
+        142: "Protect PDF",
+        143: "Change password",
+        144: "Apply permissions",
+        94: "Split PDF",
+        179: "Inspect token",
+        89: "Save PDF",
+        90: "Save PDF",
+        103: "Sign PDF",
+      }[t.key] ||
+      {
+        text: "Process text",
+        calc: "Calculate",
+        picture: "Create image",
+        pdf: "Process PDF",
+      }[t.engine] ||
+      "Run tool") +
     " " +
     icon(ArrowUpRight) +
     '</button><button id="reset">Reset</button></div>' +

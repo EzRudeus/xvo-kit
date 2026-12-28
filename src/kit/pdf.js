@@ -1,7 +1,13 @@
-import { PDFName, PDFDocument, degrees, StandardFonts } from "pdf-lib";
+import { rgb, PDFName, PDFDocument, degrees, StandardFonts } from "pdf-lib";
 import { pageRange } from "../logic.js";
 import { canvas, encode } from "./picture.js";
-export async function run(k, [a, b, x, y], files, send, valid) {
+export async function run(
+  k,
+  [a, b, x, y, range, color, opacity, angle],
+  files,
+  send,
+  valid,
+) {
   async function save(doc, name = "result.pdf") {
     send(new Blob([await doc.save()], { type: "application/pdf" }), name);
   }
@@ -239,6 +245,14 @@ export async function run(k, [a, b, x, y], files, send, valid) {
     await save(target, name);
   }
   if (k === 94) {
+    if (b?.trim() && b.trim().toLowerCase() !== "auto") {
+      const groups = b.split("/").map((r) => pageRange(r.trim(), n));
+      if (groups.length > 300 || groups.some((group) => !group.length))
+        throw Error("Enter up to 300 page groups.");
+      for (const [i, group] of groups.entries())
+        if (valid()) await copy(group, "part-" + (i + 1) + ".pdf");
+      return;
+    }
     if (!Number.isInteger(+a) || a < 1 || Math.ceil(n / a) > 300)
       throw Error("Choose a positive page count for up to 300 files.");
     for (let i = 0; i < n && valid(); i += +a)
@@ -284,6 +298,13 @@ export async function run(k, [a, b, x, y], files, send, valid) {
       keywords: doc.getKeywords(),
     };
   if (k === 107) return copy(ids);
+  const styled = [89, 90, 103].includes(k);
+  const selected =
+    styled && range && range.toLowerCase() !== "all"
+      ? new Set(pageRange(range, n))
+      : null;
+  if (styled && (!a.trim() || !(+b > 0) || !(+opacity > 0 && +opacity <= 100)))
+    throw Error("Enter text, a positive size and 1–100% opacity.");
   if (k === 120) doc.getForm().flatten();
   else
     pages.forEach((p, i) => {
@@ -304,6 +325,7 @@ export async function run(k, [a, b, x, y], files, send, valid) {
         p.translateContent(+a, +a);
         return;
       }
+      if (selected && !selected.has(i)) return;
       const stamp = k === 109,
         txt =
           k === 118
@@ -317,8 +339,16 @@ export async function run(k, [a, b, x, y], files, send, valid) {
         size: +b || 12,
         x: x ? +x : stamp ? w * 0.2 : 20,
         y: y ? +y : stamp ? h * 0.35 : k === 117 ? h - 36 : 20,
-        opacity: stamp ? 0.27 : 1,
-        rotate: degrees(stamp ? 30 : 0),
+        color: styled
+          ? rgb(
+              ...color
+                .slice(1)
+                .match(/../g)
+                .map((v) => parseInt(v, 16) / 255),
+            )
+          : undefined,
+        opacity: styled ? +opacity / 100 : stamp ? 0.27 : 1,
+        rotate: degrees(styled ? +angle : stamp ? 30 : 0),
       });
     });
   return save(doc);

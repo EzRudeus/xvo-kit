@@ -46,12 +46,13 @@ import "@fontsource/manrope/latin-800.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
 import "./kit/shell.css";
+import "./kit/workspace.css";
 import { tools, categories } from "./kit/registry.js";
 import { get, put, drop, render } from "./app.js";
-import Studio from "./kit/Studios.jsx";
+const Studio = React.lazy(() => import("./kit/Studios.jsx"));
 import { FAQ, Settings, Privacy } from "./kit/Pages.jsx";
-import Live from "./kit/Live.jsx";
-import Diff from "./kit/Diff.jsx";
+const Live = React.lazy(() => import("./kit/Live.jsx"));
+const Diff = React.lazy(() => import("./kit/Diff.jsx"));
 const icons = [
   Image,
   FileText,
@@ -94,7 +95,8 @@ const summary = [
   "Generate secrets and check files locally.",
   "Trim clips, grab frames and shape audio.",
 ];
-const byId = (id) => tools.find((t) => t.id === id);
+const toolIndex = new Map(tools.map((t) => [t.id, t]));
+const byId = (id) => toolIndex.get(id);
 const specific = {
   trim: Scissors,
   still: Camera,
@@ -155,6 +157,49 @@ function useStored(key, initial) {
     },
   ];
 }
+const searchIndex = tools.map((t) => ({
+  tool: t,
+  keywords: [t.name, t.group, t.desc].join(" ").toLowerCase(),
+}));
+const ToolSearch = React.memo(function ToolSearch({ dialog }) {
+  const [query, search] = useState("");
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const matches = [];
+  for (const { tool, keywords } of searchIndex) {
+    if (terms.every((term) => keywords.includes(term))) matches.push(tool);
+    if (matches.length === 45) break;
+  }
+  return (
+    <dialog id="search" ref={dialog} onClose={() => search("")}>
+      <button aria-label="Close search" onClick={() => dialog.current.close()}>
+        <X size={16} />
+      </button>
+      <label htmlFor="query">Find a tool</label>
+      <input
+        type="search"
+        id="query"
+        value={query}
+        onChange={(e) => search(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") document.querySelector("#matches a")?.click();
+        }}
+      />
+      <div id="matches">
+        {matches.map((t) => (
+          <a
+            key={t.id}
+            href={"#" + t.id}
+            onClick={() => dialog.current.close()}
+          >
+            {t.name}
+            <small>{t.group}</small>
+          </a>
+        ))}
+        {!matches.length && <p>No matching tools.</p>}
+      </div>
+    </dialog>
+  );
+});
 function App() {
   const [page, go] = useState(route),
     [collapsed, toggle] = useState(false),
@@ -166,26 +211,14 @@ function App() {
   const [remember, rememberChange] = useStored("remember", true);
   const [stars, save] = useStored("favorites", []),
     [recent, history] = useStored("recent", []);
-  const [query, search] = useState(""),
-    dialog = useRef();
+  const dialog = useRef();
   const active = byId(page);
   const category = categories.find(
       (g) => page === "category/" + g.toLowerCase(),
     ),
     group = category || active?.group;
   const idx = categories.indexOf(group);
-  const find = (s) =>
-    tools.filter((t) =>
-      s
-        .trim()
-        .toLowerCase()
-        .split(/\s+/)
-        .every((x) =>
-          [t.name, t.group, t.desc].join(" ").toLowerCase().includes(x),
-        ),
-    );
   const open = () => {
-    search("");
     dialog.current.showModal();
     document.querySelector("#query").focus();
   };
@@ -301,6 +334,7 @@ function App() {
       : page === "recent"
         ? recent.map(byId).filter(Boolean)
         : tools;
+  const ToolIcon = specific[page] || icons[idx] || Shapes;
   const HeroIcon = icons[idx] || Terminal;
   return (
     <div
@@ -402,7 +436,7 @@ function App() {
           </button>
           <span className="local">
             <Shield size={15} />
-            Local
+            {active?.key === 227 ? "Network" : "Local"}
           </span>
           <button
             aria-label="Change theme"
@@ -411,7 +445,13 @@ function App() {
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
         </header>
-        <main id="workspace" tabIndex={-1} key={page}>
+        <main
+          className={active ? "tool-page" : undefined}
+          style={active ? { "--tone": colors[idx] } : undefined}
+          id="workspace"
+          tabIndex={-1}
+          key={page}
+        >
           {page === "settings" ? (
             <Settings
               {...{ theme, change, remember, rememberChange, history, save }}
@@ -423,19 +463,22 @@ function App() {
               <div className="trail">
                 <a href={"#category/" + group.toLowerCase()}>
                   <ArrowLeft size={16} />
+                  <ToolIcon size={18} />
                   {group}
                 </a>
                 {favorite(active)}
               </div>
-              {studio ? (
-                <Studio tool={active} />
-              ) : active.engine === "interactive" ? (
-                <Live tool={active} />
-              ) : page === "diff" ? (
-                <Diff />
-              ) : (
-                <div id="workbench" />
-              )}
+              <React.Suspense fallback={<p role="status">Loading tool…</p>}>
+                {studio ? (
+                  <Studio tool={active} />
+                ) : active.engine === "interactive" ? (
+                  <Live tool={active} />
+                ) : page === "diff" ? (
+                  <Diff />
+                ) : (
+                  <div id="workbench" />
+                )}
+              </React.Suspense>
               <h2>Related tools</h2>
               {cards(groups[group].filter((t) => t.id !== page).slice(0, 3))}
             </>
@@ -531,40 +574,7 @@ function App() {
           )}
         </main>
       </div>
-      <dialog id="search" ref={dialog}>
-        <button
-          aria-label="Close search"
-          onClick={() => dialog.current.close()}
-        >
-          <X size={16} />
-        </button>
-        <label htmlFor="query">Find a tool</label>
-        <input
-          type="search"
-          id="query"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter")
-              document.querySelector("#matches a")?.click();
-          }}
-        />
-        <div id="matches">
-          {find(query)
-            .slice(0, 45)
-            .map((t) => (
-              <a
-                key={t.id}
-                href={"#" + t.id}
-                onClick={() => dialog.current.close()}
-              >
-                {t.name}
-                <small>{t.group}</small>
-              </a>
-            ))}
-          {!find(query).length && <p>No matching tools.</p>}
-        </div>
-      </dialog>
+      <ToolSearch dialog={dialog} />
     </div>
   );
 }

@@ -316,8 +316,23 @@ export async function run(
     };
   }
   if (k === 375 || k === 398) {
-    const x = Number(b),
-      y = Number(c);
+    const binary = [
+      "add",
+      "subtract",
+      "multiply",
+      "divide",
+      "pow",
+      "hypot",
+    ].includes(a);
+    requireInput(
+      b !== "" && (!binary || c !== ""),
+      "Enter the required values.",
+    );
+    const trig = ["sin", "cos", "tan"].includes(a);
+    const x = +b * (d === "Degrees" && trig ? Math.PI / 180 : 1),
+      y = +c;
+    if (a === "tan" && Math.abs(Math.cos(x)) < Number.EPSILON)
+      throw Error("Tangent is undefined here.");
     const result =
       {
         add: () => x + y,
@@ -332,7 +347,9 @@ export async function run(
         },
       }[a]?.() ?? Math[a](x, y);
     requireInput(Number.isFinite(result), "Outside real-number range.");
-    return result;
+    return d === "Degrees" && ["asin", "acos", "atan"].includes(a)
+      ? (result * 180) / Math.PI
+      : result;
   }
   if (k === 446 || k === 447) {
     requireInput(a > 0 && b > 0);

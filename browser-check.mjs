@@ -9,7 +9,15 @@ import { tool } from "./src/tools.js";
 const browser = await chromium.launch({ channel: "chrome" });
 const base = process.env.KIT_URL || "http://localhost:5196/";
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage(
+    process.env.KIT_MOBILE
+      ? {
+          viewport: { width: 375, height: 812 },
+          isMobile: true,
+          hasTouch: true,
+        }
+      : { viewport: { width: 1440, height: 900 } },
+  );
   page.setDefaultTimeout(25000);
   const errors = [];
   page.on("pageerror", (e) => {
@@ -137,6 +145,8 @@ try {
       String(width),
     );
   }
+  if (process.env.KIT_MOBILE)
+    await page.setViewportSize({ width: 375, height: 812 });
   for (const { id, name } of tool) {
     await page.goto(base + "#" + id);
     await page
@@ -174,7 +184,13 @@ try {
       );
     }
     await page.click("#run");
-    if (["json", "qr"].includes(id)) { await page.waitForFunction(() => document.querySelector("#status")?.textContent.startsWith("Done") && document.querySelector("#out a")); }
+    if (["json", "qr"].includes(id)) {
+      await page.waitForFunction(
+        () =>
+          document.querySelector("#status")?.textContent.startsWith("Done") &&
+          document.querySelector("#out a"),
+      );
+    }
     if (id === "diff")
       await page.waitForFunction(() =>
         document.querySelector("#status").textContent.includes("Changes found"),

@@ -113,6 +113,7 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
     return k === 218 ? j : JSON.stringify(k === 214 ? ordered(j) : j, null, 2);
   }
   if ([173, 174, 175, 406].includes(k)) {
+    if (/(^|,)\s*(,|$)/.test(s)) throw Error("Missing number.");
     const arr = s
       .trim()
       .split(/[\s,]+/)
@@ -128,8 +129,38 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
       mean = arr.reduce((x, y) => x + y) / n,
       p = ((n - 1) * a) / 100,
       variance = arr.reduce((t, x) => t + (x - mean) ** 2, 0) / n;
+    const quantile = (q) => {
+      const i = (n - 1) * q;
+      return (
+        arr[Math.floor(i)] + (arr[Math.ceil(i)] - arr[Math.floor(i)]) * (i % 1)
+      );
+    };
+    const q1 = quantile(0.25),
+      q3 = quantile(0.75),
+      iqr = q3 - q1;
+    const counts = new Map();
+    let highest = 0;
+    for (const value of arr) {
+      const count = (counts.get(value) || 0) + 1;
+      counts.set(value, count);
+      highest = Math.max(highest, count);
+    }
     return {
       count: n,
+      median: quantile(0.5),
+      q1,
+      q3,
+      iqr,
+      range: arr.at(-1) - arr[0],
+      modes:
+        highest === 1
+          ? []
+          : [...counts]
+              .filter(([, count]) => count === highest)
+              .map(([v]) => v),
+      outliers: arr.filter((v) => v < q1 - 1.5 * iqr || v > q3 + 1.5 * iqr),
+      populationVariance: variance,
+      sampleVariance: n > 1 ? (variance * n) / (n - 1) : null,
       mean,
       min: arr[0],
       max: arr.at(-1),
@@ -175,7 +206,9 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
     );
   }
   if (k === 179 || k === 499) {
-    const [h, p] = s.trim().split(".");
+    const [h, p, sig, ...rest] = s.trim().split(".");
+    if (!h || !p || sig === undefined || rest.length)
+      throw Error("Expected three JWT segments.");
     const read = (x) =>
       JSON.parse(
         decode(
@@ -184,7 +217,38 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
           ),
         ),
       );
-    return { verified: false, header: read(h), payload: read(p) };
+    const header = read(h),
+      payload = read(p);
+    if (k !== 179 || !a) return { verified: false, header, payload };
+    if (
+      !["HS256", "HS384", "HS512"].includes(b) ||
+      header.alg !== b ||
+      header.crit ||
+      header.b64 === false
+    )
+      throw Error("Unsupported or unexpected JWT algorithm or extension.");
+    const key = await crypto.subtle.importKey(
+      "raw",
+      bytes(a),
+      { name: "HMAC", hash: "SHA-" + b.slice(2) },
+      false,
+      ["verify"],
+    );
+    const signature = Uint8Array.from(
+      atob(sig.replaceAll("-", "+").replaceAll("_", "/")),
+      (v) => v.charCodeAt(0),
+    );
+    return {
+      signatureValid: await crypto.subtle.verify(
+        "HMAC",
+        key,
+        signature,
+        bytes(h + "." + p),
+      ),
+      note: "Check issuer, audience and expiration separately.",
+      header,
+      payload,
+    };
   }
   if (k === 180) return b64(bytes(s));
   if (k === 181) return decode([...atob(s)].map((x) => x.charCodeAt(0)));
@@ -423,6 +487,9 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
   if ([271, 273, 274, 315, 316, 317, 487].includes(k)) {
     const stats = {
       characters: [...s].length,
+      utf8Bytes: bytes(s).length,
+      charactersWithoutSpaces: [...s.replace(/\s/g, "")].length,
+      uniqueWords: new Set(words.map((w) => w.toLowerCase())).size,
       words: words.length,
       lines: s ? lines.length : 0,
       paragraphs: s.trim() ? s.trim().split(/\n\s*\n/).length : 0,
