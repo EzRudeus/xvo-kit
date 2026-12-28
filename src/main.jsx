@@ -1,693 +1,604 @@
-import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Home,
-  Star,
-  History,
-  LayoutGrid,
-  FileText,
-  Image,
-  Table,
-  Code,
-  Type,
-  Palette,
-  Folder,
-  Shapes,
-  Briefcase,
-  Share2,
-  Shield,
-  Film,
+  Aperture,
   ArrowUpRight,
-  Search,
-  Moon,
-  Sun,
-  Grid2X2,
-  ChevronRight,
-  Scissors,
-  Braces,
-  AudioLines,
-  Camera,
+  ArrowLeft,
+  ArrowRight,
+  CloudOff,
+  Download,
   Scan,
-  FilePlus,
-  Columns2,
-  KeyRound,
-  Terminal,
-  Info,
+  Image,
+  Images,
+  FileImage,
+  Maximize2,
+  Minimize2,
+  RefreshCw,
+  Crop,
+  Sun,
+  Moon,
+  Search,
+  SlidersHorizontal,
+  Stamp,
+  ShieldCheck,
+  Upload,
+  Layers,
+  Camera,
+  Paintbrush,
+  Star,
   X,
-  FileArchive,
-  ChartNoAxesColumn,
-  Hash,
-  Clock,
-  Video,
 } from "lucide-react";
 import "@fontsource/manrope/latin-500.css";
+import "@fontsource/manrope/latin-700.css";
 import "@fontsource/manrope/latin-800.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import { featured, tools, groups, studioKey, processFiles } from "./gallery";
+import { bytes } from "./logic";
 import "./style.css";
-import "./kit/shell.css";
-import "./kit/workspace.css";
-import "./kit/navigation.css";
-import "./kit/editor.css";
-import { tools, categories } from "./kit/registry.js";
-import { get, put, drop, render } from "./app.js";
-const Studio = React.lazy(() => import("./kit/Studios.jsx"));
-import { FAQ, Settings, Privacy } from "./kit/Pages.jsx";
-const Live = React.lazy(() => import("./kit/Live.jsx"));
-const Diff = React.lazy(() => import("./kit/Diff.jsx"));
+
 const icons = [
-  Image,
-  FileText,
-  Table,
-  Code,
-  Type,
-  Palette,
-  Folder,
-  Shapes,
-  Briefcase,
-  Share2,
-  Shield,
-  Film,
+  Minimize2,
+  Maximize2,
+  RefreshCw,
+  Crop,
+  SlidersHorizontal,
+  Layers,
+  Camera,
+  ShieldCheck,
 ];
-const colors = [
-  "#93b9ed",
-  "#eba79c",
-  "#b5d78e",
-  "#bfb1ef",
-  "#edd077",
-  "#e8a8c8",
-  "#85c8ac",
-  "#f0b47c",
-  "#d4bd9d",
-  "#f09cad",
-  "#8fd1d6",
-  "#ce9cda",
-];
-const summary = [
-  "Resize, recolor and prepare your images.",
-  "Arrange pages and build documents.",
-  "Inspect tables and transform structured data.",
-  "Compare, encode and validate code.",
-  "Clean up drafts and work with lists.",
-  "Choose colors and generate CSS.",
-  "Inspect, compare and organize files.",
-  "Convert units and calculate everyday numbers.",
-  "Work out costs, margins and rates.",
-  "Prepare assets and captions for sharing.",
-  "Generate secrets and check files locally.",
-  "Trim clips, grab frames and shape audio.",
-];
-const toolIndex = new Map(tools.map((t) => [t.id, t]));
-const byId = (id) => toolIndex.get(id);
-const specific = {
-  trim: Scissors,
-  still: Camera,
-  vcrop: Scan,
-  merge: FilePlus,
-  json: Braces,
-  diff: Columns2,
-  atrim: AudioLines,
-  zip: FileArchive,
-  hash: Hash,
-  date: Clock,
-  mute: Video,
-  uuid: KeyRound,
-  csv: ChartNoAxesColumn,
-};
-const groups = Object.fromEntries(
-  categories.map((g) => [g, tools.filter((t) => t.group === g)]),
-);
-const picks = {
-  Images: ["image", "passport", "image-compressor"],
-  Media: ["audio-inspector", "trim", "still"],
-  PDF: ["merge", "split-pdf", "pdf-viewer"],
-  Developer: ["regex-tester", "diff", "jwt-decoder"],
-  Data: ["csv-studio", "json-formatter", "csv"],
-  Text: ["words", "markdown-editor", "case"],
-  Security: ["password-generator", "text-redactor", "hash"],
-  Utilities: ["qr", "scientific-calculator", "unit-converter"],
-};
-const top = (g) =>
-  (picks[g]?.map(byId).filter(Boolean) ?? groups[g]).slice(0, 3);
-const pages = {
-  home: Home,
-  all: LayoutGrid,
-  favorites: Star,
-  recent: History,
-  about: Info,
-};
-const labels = {
-  home: "Home",
-  all: "All tools",
-  favorites: "Favorites",
-  recent: "Recent",
-  about: "About",
-  settings: "Settings",
-  privacy: "Privacy",
-};
-const route = () => location.hash.slice(1) || "home";
-function useStored(key, initial) {
-  const [value, set] = useState(() => {
-    const v = get(key, initial);
-    return Array.isArray(initial) && !Array.isArray(v) ? initial : v;
-  });
-  return [
-    value,
-    (x) => {
-      set(x);
-      put(key, x);
-    },
-  ];
-}
-const searchIndex = tools.map((t) => ({
-  tool: t,
-  keywords: [t.name, t.group, t.desc].join(" ").toLowerCase(),
-}));
-const ToolSearch = React.memo(function ToolSearch({ dialog }) {
-  const [query, search] = useState("");
-  const [cursor, select] = useState(0);
-  const terms = query.trim().toLowerCase().split(/\s+/);
-  const matches = [];
-  if (!query.trim())
-    categories.forEach((g, i) =>
-      matches.push({
-        id: "category/" + g.toLowerCase(),
-        name: g,
-        group: g,
-        desc: summary[i],
-      }),
-    );
-  else
-    for (const { tool, keywords } of searchIndex) {
-      if (terms.every((term) => keywords.includes(term))) matches.push(tool);
-      if (matches.length === 45) break;
-    }
+function Badge({ tool }) {
+  const i = featured.includes(tool.key)
+    ? featured.indexOf(tool.key)
+    : tool.key % 8;
+  const Icon = featured.includes(tool.key)
+    ? icons[i]
+    : [Image, Images, FileImage, Paintbrush, Aperture, Scan, Stamp, Layers][i];
   return (
-    <dialog
-      id="search"
-      ref={dialog}
-      onClose={() => {
-        search("");
-        select(0);
+    <span className={"badge c" + i}>
+      <Icon size={21} />
+    </span>
+  );
+}
+function Thumb({ blob }) {
+  const [url, set] = useState();
+  useEffect(() => {
+    const src = URL.createObjectURL(blob);
+    set(src);
+    return () => URL.revokeObjectURL(src);
+  }, [blob]);
+  return <img alt="" src={url} />;
+}
+function Result({ item }) {
+  const [url, set] = useState(),
+    [size, dimensions] = useState(""),
+    [copied, copy] = useState("");
+  useEffect(() => {
+    const src = URL.createObjectURL(item.blob);
+    set(src);
+    return () => URL.revokeObjectURL(src);
+  }, [item]);
+  return (
+    <article className="result">
+      {item.blob.type.startsWith("image/") ? (
+        <img
+          src={url}
+          alt={item.name}
+          onLoad={(e) =>
+            dimensions(e.target.naturalWidth + " × " + e.target.naturalHeight)
+          }
+        />
+      ) : item.text ? (
+        <pre>{item.text.slice(0, 4000)}</pre>
+      ) : (
+        <Badge tool={{ key: 16 }} />
+      )}
+      <div className="row">
+        <div className="grow">
+          <b>{item.name}</b>
+          <small>
+            {size} {bytes(item.blob.size)}
+          </small>
+        </div>
+        {item.text && (
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(item.text);
+                copy("Copied");
+              } catch {
+                copy("Use download");
+              }
+            }}
+          >
+            {copied || "Copy"}
+          </button>
+        )}
+        <a className="primary" href={url} download={item.name}>
+          <Download />
+          Save
+        </a>
+      </div>
+    </article>
+  );
+}
+function Desk({ tool, initial, back }) {
+  const [files, choose] = useState(initial),
+    [opts, setOpts] = useState(tool.options.map((o) => o.value)),
+    [results, show] = useState([]),
+    [notice, note] = useState(""),
+    [busy, working] = useState(false);
+  const host = useRef(),
+    studio = useRef(),
+    version = useRef(0);
+  const key = studioKey(tool.key),
+    generator = [74, 86].includes(tool.key),
+    interactive = key !== null && files.length > 0;
+  function clear() {
+    version.current++;
+    show([]);
+    note("");
+    working(false);
+  }
+  async function bundle() {
+    const ticket = version.current;
+    working(true);
+    try {
+      const { default: Zip } = await import("jszip");
+      const zip = new Zip();
+      results.forEach((item, i) =>
+        zip.file(i + 1 + "-" + item.name, item.blob),
+      );
+      const blob = await zip.generateAsync({ type: "blob" });
+      if (ticket !== version.current) return;
+      const el = document.createElement("a");
+      el.href = URL.createObjectURL(blob);
+      el.download = "xvo-images.zip";
+      el.click();
+      setTimeout(() => URL.revokeObjectURL(el.href), 60000);
+    } catch {
+      if (ticket === version.current)
+        note("ZIP failed. Save each file individually.");
+    } finally {
+      if (ticket === version.current) working(false);
+    }
+  }
+  function add(list) {
+    const selected = Array.from(list);
+    if (!selected.length) return;
+    clear();
+    choose(tool.multi ? [...files, ...selected] : selected.slice(0, 1));
+  }
+  useEffect(() => {
+    const controller = new AbortController();
+    if (interactive) {
+      const element = host.current;
+      element.replaceChildren();
+      studio.current = import("./kit/imageStudio.js").then((m) =>
+        m.mount(element, key, files, controller.signal, clear),
+      );
+      studio.current.catch((e) => {
+        if (!controller.signal.aborted) note(e.message);
+      });
+    }
+    return () => {
+      controller.abort();
+      version.current++;
+    };
+  }, [files]);
+  useEffect(() => {
+    const paste = (e) => {
+      if (e.clipboardData.files.length) add(e.clipboardData.files);
+    };
+    document.addEventListener("paste", paste);
+    return () => document.removeEventListener("paste", paste);
+  }, [files]);
+  async function run() {
+    const ticket = ++version.current,
+      valid = () => ticket === version.current;
+    const out = [],
+      send = (blob, name) => {
+        if (!blob?.size) throw Error("Empty output. Try another file.");
+        out.push({ blob, name });
+      };
+    working(true);
+    note("Processing locally…");
+    show([]);
+    try {
+      if (interactive) await (await studio.current).exportFile(send);
+      else {
+        const data = await processFiles(tool, opts, files, send, valid);
+        if (data !== undefined && data !== null) {
+          const text =
+            typeof data === "string" ? data : JSON.stringify(data, null, 2);
+          out.push({
+            blob: new Blob([text], { type: "text/plain" }),
+            text,
+            name: tool.id + ".txt",
+          });
+        }
+      }
+      if (!valid()) return;
+      if (!out.length)
+        throw Error("No output. Check the settings and try again.");
+      show(out);
+      note("Done · " + out.length + " ready");
+      requestAnimationFrame(() => {
+        if (valid())
+          document
+            .getElementById("out")
+            ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+    } catch (e) {
+      if (valid()) note(e.message || "Cannot read that image.");
+    } finally {
+      if (valid()) working(false);
+    }
+  }
+  return (
+    <main
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        if (!generator) add(e.dataTransfer.files);
       }}
     >
-      <button aria-label="Close search" onClick={() => dialog.current.close()}>
-        <X size={16} />
+      <button className="back" onClick={back}>
+        <ArrowLeft />
+        Image tools
       </button>
-      <label htmlFor="query">Find a tool</label>
+      <div className="row title">
+        <Badge tool={tool} />
+        <div className="grow">
+          <h1>{tool.name}</h1>
+          <p>{tool.desc}</p>
+        </div>
+        {!generator && (
+          <button onClick={() => document.getElementById("files").click()}>
+            <Upload />
+            {files.length
+              ? tool.multi
+                ? "Add files"
+                : "Replace"
+              : "Open image"}
+          </button>
+        )}
+      </div>
       <input
-        type="search"
-        id="query"
-        value={query}
-        placeholder="Search tools or categories"
+        hidden
+        id="files"
+        type="file"
+        accept="image/*,.heic,.heif"
+        multiple={tool.multi}
         onChange={(e) => {
-          search(e.target.value);
-          select(0);
-          document.querySelector("#matches").scrollTop = 0;
-        }}
-        onKeyDown={(e) => {
-          if (!matches.length) return;
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            const next =
-              (cursor + (e.key === "ArrowDown" ? 1 : -1) + matches.length) %
-              matches.length;
-            select(next);
-            dialog.current
-              .querySelectorAll("#matches a")
-              [next]?.scrollIntoView({ block: "nearest" });
-          }
-          if (e.key === "Enter")
-            dialog.current.querySelectorAll("#matches a")[cursor]?.click();
+          add(e.target.files);
+          e.target.value = "";
         }}
       />
-      <div id="matches">
-        {matches.map((t, i) => {
-          const index = categories.indexOf(t.group);
-          const Icon = specific[t.id] || icons[index] || Shapes;
-          return (
-            <a
-              key={t.id}
-              data-focused={cursor === i}
-              style={{ "--tone": colors[index] }}
-              href={"#" + t.id}
-              onClick={() => dialog.current.close()}
-            >
-              <Icon size={30} />
-              <strong>{t.name}</strong>
-              <small>{t.desc}</small>
-            </a>
-          );
-        })}
-        {!matches.length && <p>No matching tools.</p>}
-      </div>
-      <div className="key-guide">
-        <span>↑ ↓ Navigate　 Enter Open　 Esc Close</span>
-        <b>{tools.length} tools</b>
-      </div>
-    </dialog>
-  );
-});
-function Related({ render }) {
-  const ref = useRef(null);
-  const [open, set] = useState(false);
-  return (
-    <>
-      <button
-        className="related-jump"
-        aria-label="Related tools"
-        onClick={() => {
-          set(true);
-          ref.current.showModal();
-        }}
-      >
-        <Share2 size={14} />
-        <span>Related</span>
-      </button>
-      <dialog
-        className="related-dialog"
-        ref={ref}
-        aria-labelledby="related-title"
-        onClose={() => set(false)}
-        onClick={(e) => {
-          if (e.target === ref.current || e.target.closest("a"))
-            ref.current.close();
-        }}
-      >
-        <div>
-          <button aria-label="Close" onClick={() => ref.current.close()}>
-            ✕
-          </button>
-          <h2 id="related-title">Related tools</h2>
-          {open && render()}
+      {!files.length && !generator && (
+        <label className="empty" htmlFor="files">
+          <Images size={38} />
+          <strong>Drop {tool.multi ? "images" : "an image"} here</strong>
+          <span>Choose from your device or paste from the clipboard</span>
+        </label>
+      )}
+      {files.length > 0 && (
+        <div className="queue">
+          {files.map((f, i) => (
+            <div className="row file" key={i}>
+              <Thumb blob={f} />
+              <div className="grow">
+                <b>{f.name}</b>
+                <small>{bytes(f.size)}</small>
+              </div>
+              <button
+                aria-label={"Remove " + f.name}
+                onClick={() => {
+                  clear();
+                  choose(files.filter((_, j) => i !== j));
+                }}
+              >
+                <X />
+              </button>
+            </div>
+          ))}
         </div>
-      </dialog>
-    </>
+      )}
+      {interactive ? (
+        <div id="imageStudio" ref={host} />
+      ) : (
+        <div className="settings">
+          {tool.options.map(({ type, label, choices }, i) => {
+            const props = {
+              value: opts[i],
+              onChange: (e) => {
+                clear();
+                setOpts(opts.map((v, j) => (i === j ? e.target.value : v)));
+              },
+            };
+            return (
+              <label key={i}>
+                {label}
+                {type === "select" ? (
+                  <select {...props}>
+                    {choices.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input type={type} {...props} />
+                )}
+              </label>
+            );
+          })}
+        </div>
+      )}
+      <div className="row">
+        <button
+          id="run"
+          className="primary"
+          disabled={busy || (!generator && !files.length)}
+          onClick={run}
+        >
+          {busy ? "Working…" : interactive ? "Export image" : "Create result"}
+          <ArrowRight />
+        </button>
+        <button
+          onClick={() => {
+            clear();
+            choose([]);
+            setOpts(tool.options.map((o) => o.value));
+          }}
+        >
+          Reset
+        </button>
+        <span role="status" id="status">
+          {notice}
+        </span>
+      </div>
+      {results.length > 0 && (
+        <div className="row">
+          <h2 className="grow">
+            Results <small>{results.length}</small>
+          </h2>
+          {results.length > 1 && (
+            <button disabled={busy} onClick={bundle}>
+              <Download />
+              Save all as ZIP
+            </button>
+          )}
+        </div>
+      )}
+      <section id="out">
+        {results.map((r, i) => (
+          <Result key={i} item={r} />
+        ))}
+      </section>
+    </main>
   );
 }
 function App() {
-  const [page, go] = useState(route),
-    [collapsed, toggle] = useState(false),
-    [theme, change] = useStored("theme", "light");
-  const [systemDark, setSystem] = useState(
-    () => matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-  const dark = theme === "system" ? systemDark : theme === "dark";
-  const [remember, rememberChange] = useStored("remember", true);
-  const [stars, save] = useStored("favorites", []),
-    [recent, history] = useStored("recent", []);
-  const dialog = useRef();
-  const active = byId(page);
-  const category = categories.find(
-      (g) => page === "category/" + g.toLowerCase(),
-    ),
-    group = category || active?.group;
-  const idx = categories.indexOf(group);
-  const open = () => {
-    toggle(false);
-    dialog.current.showModal();
-    document.querySelector("#query").focus();
-  };
-  useEffect(() => {
-    const visit = () => {
-      if (location.hash === "#workspace") return;
-      go(route());
-      dialog.current.close();
-      toggle(false);
-      window.scrollTo(0, 0);
-    };
-    const key = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        open();
-      }
-      if (e.key === "Escape") toggle(false);
-    };
-    addEventListener("hashchange", visit);
-    addEventListener("keydown", key);
-    return () => {
-      removeEventListener("hashchange", visit);
-      removeEventListener("keydown", key);
-    };
-  }, []);
-  const studio =
-    page === "percentage-calculator" ||
-    (active &&
-      [152, 163, 176, 187, 420, 498, 543, 544, 545, 546, 547, 548].includes(
-        active.key,
-      ));
-  const title = active?.name || category || labels[page] || "Not found";
-  useLayoutEffect(() => {
-    document.title = title + " · XVO Kit";
-    render(
-      active &&
-        !studio &&
-        active.id !== "diff" &&
-        active.engine !== "interactive"
-        ? active
-        : null,
+  const [id, route] = useState(location.hash.slice(1)),
+    [theme, toggle] = useState(localStorage.theme || "light"),
+    [term, search] = useState(""),
+    [topic, filter] = useState("All"),
+    [initial, set] = useState([]),
+    [favorites, save] = useState(() =>
+      JSON.parse(localStorage.imageStars || "[]"),
     );
-    if (active && remember)
-      history([page, ...recent.filter((x) => x !== page)].slice(0, 24));
-    document.getElementById("workspace").focus({ preventScroll: true });
-  }, [page]);
+  const active = tools.find((t) => t.id === id);
   useEffect(() => {
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => setSystem(system.matches);
-    system.addEventListener("change", sync);
-    return () => system.removeEventListener("change", sync);
+    document.documentElement.dataset.theme = theme;
+    localStorage.theme = theme;
+  }, [theme]);
+  useEffect(() => {
+    const update = () => {
+      route(location.hash.slice(1));
+      scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
   }, []);
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
-  const favorite = (t) => (
-    <button
-      className="star"
-      aria-label={"Favorite " + t.name}
-      aria-pressed={stars.includes(t.id)}
-      onClick={() =>
-        save(
-          stars.includes(t.id)
-            ? stars.filter((x) => x !== t.id)
-            : [t.id, ...stars],
-        )
-      }
-    >
-      <Star size={17} />
-    </button>
+  useEffect(() => {
+    document.title = active
+      ? active.name + " · XVO Kit"
+      : "XVO Kit · Image tools";
+    if (!active) set([]);
+  }, [id]);
+  const matches = tools.filter(
+    (t) =>
+      (topic === "All" ||
+        (topic === "Saved" ? favorites.includes(t.id) : topic === t.topic)) &&
+      (t.name + " " + t.desc).toLowerCase().includes(term.toLowerCase().trim()),
   );
-  function cards(list, featured = false) {
+  const home = () => {
+    location.hash = "home";
+  };
+  function cards(items) {
     return (
-      <div className={featured ? "features" : "grid"}>
-        {list.map((t) => {
-          const i = categories.indexOf(t.group),
-            Icon = specific[t.id] || icons[i] || Shapes;
-          return (
-            <article
-              key={t.id}
-              className={featured ? "feature" : "card"}
-              style={{ "--tone": colors[i] }}
+      <div className="cards">
+        {items.map((t) => (
+          <article key={t.id}>
+            <a href={"#" + t.id}>
+              <Badge tool={t} />
+              <h3>{t.name}</h3>
+              <p>{t.desc}</p>
+              <ArrowUpRight className="go" />
+            </a>
+            <button
+              className="star"
+              aria-label={"Save " + t.name}
+              aria-pressed={favorites.includes(t.id)}
+              onClick={() => {
+                const next = favorites.includes(t.id)
+                  ? favorites.filter((v) => v !== t.id)
+                  : [...favorites, t.id];
+                save(next);
+                localStorage.imageStars = JSON.stringify(next);
+              }}
             >
-              <a href={"#" + t.id}>
-                {featured ? (
-                  <div className="art">
-                    <Icon size={58} strokeWidth={1.4} />
-                    <span>{t.group}</span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="symbol">
-                      <Icon size={20} />
-                    </div>
-                    <small>{t.group}</small>
-                  </>
-                )}
-                <h3>
-                  {t.name}
-                  <ArrowUpRight size={15} />
-                </h3>
-                <p>{t.desc}</p>
-              </a>
-              {favorite(t)}
-            </article>
-          );
-        })}
+              <Star />
+            </button>
+          </article>
+        ))}
       </div>
     );
   }
-  const featured = (
-    category ? top(category) : ["image", "trim", "merge"].map(byId)
-  ).slice(0, 3);
-  const list = category
-    ? groups[category]
-    : page === "favorites"
-      ? stars.map(byId).filter(Boolean)
-      : page === "recent"
-        ? recent.map(byId).filter(Boolean)
-        : tools;
-  const ToolIcon = specific[page] || icons[idx] || Shapes;
-  const HeroIcon = icons[idx] || Terminal;
   return (
-    <div
-      className="shell top-layout"
-      style={{ "--accent": colors[idx] || "var(--lime)" }}
-    >
-      <a
-        className="skip"
-        href="#workspace"
-        onClick={(e) => {
-          e.preventDefault();
-          document.querySelector("#workspace").focus();
-        }}
-      >
-        Skip to tools
-      </a>
-      <div className="body">
-        <header className="topbar">
-          <a href="#home" className="wordmark" onClick={() => toggle(false)}>
-            <img src="/xvo.svg" alt="" width="34" height="34" />
+    <>
+      <header>
+        <nav>
+          <a className="brand" href="#home">
+            <Aperture />
             XVO Kit
           </a>
-          <div className="shortcuts">
-            {Object.entries(pages)
-              .filter(([id]) => !["home", "about"].includes(id))
-              .map(([id, I]) => (
-                <a
-                  key={id}
-                  href={"#" + id}
-                  aria-current={page === id ? "page" : undefined}
-                >
-                  <I size={16} />
-                  {labels[id]}
-                </a>
-              ))}
-          </div>
+          <span className="divider" /> <span className="navtext">Images</span>
+          <span className="grow" />
           <button
-            aria-label="Toggle navigation"
-            aria-expanded={collapsed}
-            aria-controls="directory"
-            onClick={() => toggle(!collapsed)}
-          >
-            <Grid2X2 size={17} />
-            <span>Browse</span>
-          </button>
-          <button
-            id="searchButton"
-            aria-label="Search tools"
             onClick={() => {
-              toggle(false);
-              open();
+              filter("Saved");
+              search("");
+              home();
             }}
           >
-            <Search size={16} />
-            <span>Search tools</span> <kbd>Ctrl K</kbd>
+            <Star />
+            Saved {favorites.length || ""}
           </button>
-          <span className="local">
-            <Shield size={15} />
-            {active?.key === 227 ? "Network" : "Local"}
-          </span>
           <button
-            aria-label="Change theme"
-            onClick={() => change(dark ? "light" : "dark")}
+            aria-label="Toggle theme"
+            onClick={() => toggle(theme === "light" ? "dark" : "light")}
           >
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
+            {theme === "light" ? <Moon /> : <Sun />}
           </button>
-          {collapsed && (
-            <>
-              <button
-                className="veil"
-                aria-label="Close navigation"
-                onClick={() => toggle(false)}
-              />
-              <nav
-                id="directory"
-                aria-label="Tool directory"
-                onClick={(e) => {
-                  if (e.target.closest("a")) toggle(false);
+        </nav>
+      </header>
+      {active ? (
+        <Desk key={id} tool={active} initial={initial} back={home} />
+      ) : (
+        <main>
+          <section className="hero">
+            <div>
+              <small className="kicker">
+                <CloudOff />
+                LOCAL PROCESSING
+              </small>
+              <h1>
+                Image tools<span>.</span>
+              </h1>
+              <p>
+                Edit, resize and convert images in your browser.
+                <br />
+                Your files stay on this device.
+              </p>
+            </div>
+            <label
+              className="drop"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                  set([file]);
+                  location.hash = "photo-editor";
+                }
+              }}
+            >
+              <svg viewBox="0 0 104 88" width="98" aria-hidden="true">
+                <g transform="rotate(-12 46 44)">
+                  <rect
+                    x="9"
+                    y="12"
+                    width="70"
+                    height="56"
+                    rx="8"
+                    fill="#79b99e"
+                    stroke="#225343"
+                    strokeWidth="2"
+                  />
+                </g>
+                <g transform="rotate(8 55 45)">
+                  <rect
+                    x="22"
+                    y="19"
+                    width="72"
+                    height="56"
+                    rx="8"
+                    fill="#fffdf4"
+                    stroke="#225343"
+                    strokeWidth="2"
+                  />
+                  <rect
+                    x="28"
+                    y="25"
+                    width="60"
+                    height="44"
+                    rx="4"
+                    fill="#b7dfed"
+                  />
+                  <circle cx="71" cy="37" r="7" fill="#ffc858" />
+                  <path d="M28 63L46 39L69 69H31Q28 69 28 65" fill="#39856c" />
+                  <path d="M49 69L70 48L88 62V65Q88 69 84 69" fill="#77b893" />
+                </g>
+              </svg>
+              <div>
+                <strong>Open a photo</strong>
+                <p>Drop here or browse files</p>
+              </div>
+              <Upload />
+              <input
+                hidden
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  if (e.target.files.length) {
+                    set([...e.target.files]);
+                    location.hash = "photo-editor";
+                  }
                 }}
+              />
+            </label>
+          </section>
+          <div className="row filters">
+            <label className="search">
+              <Search />
+              <input
+                type="search"
+                placeholder="Search image tools"
+                aria-label="Search image tools"
+                value={term}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            {[...groups, "Saved"].map((g) => (
+              <button
+                key={g}
+                aria-pressed={topic === g}
+                onClick={() => filter(g)}
               >
-                <div>
-                  {Object.entries(pages).map(([id, I]) => (
-                    <a key={id} href={"#" + id}>
-                      <I size={16} />
-                      {labels[id]}
-                    </a>
-                  ))}
-                </div>
-                <div className="sections">
-                  {categories.map((g, i) => {
-                    const I = icons[i];
-                    return (
-                      <a
-                        key={g}
-                        href={"#category/" + g.toLowerCase()}
-                        aria-current={g === group ? "page" : undefined}
-                      >
-                        <I size={22} style={{ background: colors[i] }} />
-                        {g}
-                        <small>{groups[g].length}</small>
-                      </a>
-                    );
-                  })}
-                </div>
-                <div>
-                  <a href="#settings">Settings</a>
-                  <a href="#privacy">Privacy</a>
-                  <a href="mailto:avixwz@gmail.com">
-                    Contact Rudy <ArrowUpRight size={14} />
-                  </a>
-                </div>
-              </nav>
+                {g}
+              </button>
+            ))}
+          </div>
+          {topic === "All" && !term && (
+            <>
+              <h2>Everyday tools</h2>
+              {cards(featured.map((k) => tools.find((t) => t.key === k)))}
             </>
           )}
-        </header>
-        <main
-          className={active ? "tool-page kit-editor" : undefined}
-          style={active ? { "--tone": colors[idx] } : undefined}
-          id="workspace"
-          tabIndex={-1}
-          key={page}
-        >
-          {page === "settings" ? (
-            <Settings
-              {...{ theme, change, remember, rememberChange, history, save }}
-            />
-          ) : page === "privacy" ? (
-            <Privacy />
-          ) : active ? (
-            <>
-              <div className="trail">
-                <a href={"#category/" + group.toLowerCase()}>
-                  <ToolIcon size={22} />
-                  <span>
-                    <small>{group}</small>
-                    {active.name}
-                  </span>
-                </a>
-                {favorite(active)}
-                <Related
-                  render={() =>
-                    cards(
-                      groups[group].filter((t) => t.id !== page).slice(0, 6),
-                    )
-                  }
-                />
-                <div id="tool-actions" />
-                <span className="tool-mode">
-                  {active.key === 227 ? "Network" : "Local"}
-                </span>
-              </div>
-              <React.Suspense fallback={<p role="status">Loading tool…</p>}>
-                {studio ? (
-                  <Studio tool={active} />
-                ) : active.engine === "interactive" ? (
-                  <Live tool={active} />
-                ) : page === "diff" ? (
-                  <Diff />
-                ) : (
-                  <div id="workbench" />
-                )}
-              </React.Suspense>
-              <div className="tool-foot">
-                <span>{active.name}</span>
-                {active.key === 227
-                  ? "Requests go to your selected endpoint"
-                  : "Runs in your browser"}
-              </div>
-            </>
-          ) : page === "about" ? (
-            <section className="panel">
-              <h1>About XVO Kit</h1>
-              <p>
-                Built by Rudy for quick, everyday work. Tools use your browser
-                to process files. Favorites, recent tool names and preferences
-                stay in this browser.
-              </p>
-              <a href="mailto:avixwz@gmail.com">Send feedback ↗</a>
-            </section>
-          ) : (
-            <>
-              {page === "home" ? (
-                <section className="hero">
-                  <div>
-                    <small>● ON DEVICE　/　{tools.length} TOOLS</small>
-                    <h1>
-                      Everyday tools.
-                      <br />
-                      <span>Right here.</span>
-                    </h1>
-                    <p>
-                      Edit a clip, fix a file or clean up code.
-                      <br />
-                      No account. No uploads.
-                    </p>
-                    <a className="browse" href="#all">
-                      Explore all tools <ArrowUpRight size={17} />
-                    </a>
-                  </div>
-                  <div className="dropArea">
-                    <div dangerouslySetInnerHTML={{ __html: drop(true) }} />
-                    <div id="chooser" hidden />
-                  </div>
-                </section>
-              ) : (
-                <section className="hero banner">
-                  <div>
-                    <small>
-                      {category
-                        ? "CATEGORY " + String(idx + 1).padStart(2, "0")
-                        : "LIBRARY"}
-                      　/　{list.length} TOOLS
-                    </small>
-                    <h1>
-                      {title}
-                      {category ? " tools" : ""}
-                    </h1>
-                    <p>{summary[idx] || "Saved locally in this browser."}</p>
-                  </div>
-                  <HeroIcon />
-                </section>
-              )}
-              <div id="status" role="status" />
-              {(page === "home" || category) && (
-                <>
-                  <h2>Featured</h2>
-                  {cards(featured, true)}
-                </>
-              )}
-              {page === "home" ? (
-                categories.map((g) => (
-                  <section className="home-group" key={g}>
-                    <div className="category-title">
-                      <h2>{g}</h2>
-                      <a href={"#category/" + g.toLowerCase()}>
-                        All {groups[g].length} <ArrowUpRight size={14} />
-                      </a>
-                    </div>
-                    {cards(top(g))}
-                  </section>
-                ))
-              ) : (
-                <>
-                  <h2>
-                    {category || "Tools"} <small>{list.length}</small>
-                  </h2>
-                  {cards(list)}
-                </>
-              )}
-              {!list.length && (
-                <p>
-                  {page === "recent"
-                    ? "Open a tool to see it here."
-                    : "Use the star on a tool to pin it here."}
-                </p>
-              )}
-              {page === "home" && <FAQ />}
-            </>
+          <h2>
+            {topic === "All" ? "All image tools" : topic}{" "}
+            <small>{matches.length}</small>
+          </h2>
+          {cards(matches)}
+          {!matches.length && (
+            <p>
+              {topic === "Saved"
+                ? "Use the star on any tool to save it here."
+                : "Try another search or category."}
+            </p>
           )}
         </main>
-      </div>
-      <ToolSearch dialog={dialog} />
-    </div>
+      )}
+    </>
   );
 }
 createRoot(document.getElementById("root")).render(<App />);

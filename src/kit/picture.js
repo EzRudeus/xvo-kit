@@ -30,7 +30,7 @@ export async function gif(frames, delay) {
   return new Blob([out.bytes()], { type: "image/gif" });
 }
 export async function run(k, [a, b, d, e], files, send, valid) {
-  if (k === 7 || k === 496)
+  if (k === 7)
     return (
       (await (await import("exifr")).parse(files[0])) ||
       "No readable EXIF metadata."
@@ -131,7 +131,7 @@ export async function run(k, [a, b, d, e], files, send, valid) {
       }
       return send(await encode(c), "combined.png", true);
     }
-    if (k === 72 || k === 529) {
+    if (k === 72) {
       if (+a < 20 || !a || images.length < 2)
         throw Error("Use at least two frames and a delay of 20 ms or more.");
       const w = Math.min(640, first.width),
@@ -161,29 +161,13 @@ export async function run(k, [a, b, d, e], files, send, valid) {
         w += 2 * margin;
         h += 2 * margin;
       }
-      if (k === 53 || k === 486) w = h = Math.min(w, h);
+      if (k === 53) w = h = Math.min(w, h);
       if (k === 73 || k === 76) w = h = +a;
       if (k === 47 || k === 50) {
         const [x, y] = (k === 47 ? d : a).split(":");
         w = Math.min(w, (h * x) / y);
         h = (w * y) / x;
       }
-      if (k === 475 || k === 476) {
-        w = +a;
-        h = +b;
-      }
-      if (k >= 477 && k <= 485)
-        [w, h] = [
-          [1080, 1080],
-          [1080, 1920],
-          [1600, 900],
-          [1500, 500],
-          [1200, 627],
-          [1584, 396],
-          [1280, 720],
-          [2560, 1440],
-          [1200, 630],
-        ][k - 477];
       if (k === 84) {
         w = 100;
         h = Math.max(1, (50 * im.height) / im.width);
@@ -194,7 +178,7 @@ export async function run(k, [a, b, d, e], files, send, valid) {
       h = c.height;
       const format = [2, 9, 12].includes(k)
         ? b
-        : [3, 11, 361].includes(k)
+        : [3, 11].includes(k)
           ? a
           : [63, 66, 68].includes(k)
             ? "JPEG"
@@ -202,14 +186,14 @@ export async function run(k, [a, b, d, e], files, send, valid) {
               ? "WebP"
               : "PNG";
       const q = Number(
-        [2, 9, 12].includes(k) ? a : [3, 11, 361].includes(k) ? b : 94,
+        [2, 9, 12].includes(k) ? a : [3, 11].includes(k) ? b : 94,
       );
       if (!(q > 0 && q <= 100)) throw Error("Use quality from 1 to 100.");
       if (format === "JPEG" || margin) {
         g.fillStyle = margin ? a : "white";
         g.fillRect(0, 0, w, h);
       }
-      if ([53, 486, 52].includes(k)) {
+      if ([53, 52].includes(k)) {
         g.beginPath();
         g.roundRect(0, 0, w, h, k === 52 ? +a : w / 2);
         g.clip();
@@ -247,7 +231,7 @@ export async function run(k, [a, b, d, e], files, send, valid) {
         tiny.getContext("2d").drawImage(im, 0, 0, tiny.width, tiny.height);
         g.imageSmoothingEnabled = false;
         g.drawImage(tiny, -w / 2, -h / 2, w, h);
-      } else if ([50, 53, 73, 76, 486].includes(k) || (k >= 475 && k <= 485)) {
+      } else if ([50, 53, 73, 76].includes(k)) {
         const scale = Math.max(w / im.width, h / im.height);
         g.drawImage(
           im,
