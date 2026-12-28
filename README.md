@@ -12,6 +12,8 @@ Run `npm run preview -- --port 5196` in a separate terminal. With Chrome install
 
 React renders the shell in `src/main.jsx`. The catalog in `src/kit/catalog.json` uses stable zero-based indices. Append new entries without reordering old ones. Register controls and a processing module in `src/kit/registry.js`. Unregistered entries are hidden. The original editors live in `src/app.js`, `src/audio.js` and `src/media.js`.
 
+
+
 Rust handles pixel filters and integer operations. The compiled module is bundled with the site. Rebuild it after changing the Rust source with `npm run build:wasm` after installing the wasm32-unknown-unknown target.
 
 The production build serves static files from `dist`. It requires no upload endpoint or database. Browser codec support, file size and device memory affect media exports.
