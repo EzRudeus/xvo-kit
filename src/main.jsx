@@ -35,6 +35,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import { featured, tools, groups, studioKey, processFiles } from "./gallery";
 import { bytes } from "./logic";
 import "./style.css";
+import "./kit/workspace.css";
 
 const icons = [
   Minimize2,
@@ -315,6 +316,23 @@ function Desk({ tool, initial, back }) {
                 setOpts(opts.map((v, j) => (i === j ? e.target.value : v)));
               },
             };
+            if (type === "select" && choices.length <= 5)
+              return (
+                <div key={i}>
+                  {label}
+                  <div className="segments">
+                    {choices.map((c) => (
+                      <button
+                        key={c}
+                        aria-pressed={opts[i] === c}
+                        onClick={() => props.onChange({ target: { value: c } })}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
             return (
               <label key={i}>
                 {label}
@@ -385,7 +403,10 @@ function App() {
     [favorites, save] = useState(() =>
       JSON.parse(localStorage.imageStars || "[]"),
     );
-  const active = tools.find((t) => t.id === id);
+  const active = tools.find(
+    (t) =>
+      t.id === (["image-rotator", "image-flipper"].includes(id) ? "crop" : id),
+  );
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.theme = theme;
@@ -406,6 +427,7 @@ function App() {
   }, [id]);
   const matches = tools.filter(
     (t) =>
+      ![6, 48].includes(t.key) &&
       (topic === "All" ||
         (topic === "Saved" ? favorites.includes(t.id) : topic === t.topic)) &&
       (t.name + " " + t.desc).toLowerCase().includes(term.toLowerCase().trim()),

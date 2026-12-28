@@ -1,9 +1,19 @@
+import { setupPanel } from "./workspace.js";
+import "./workspace.css";
 import { drawImage, compress } from "./image-render.js";
 import { bytes } from "../logic.js";
 import "./image-studio.css";
 
 export async function mount(host, key, files, signal, clear) {
   signal.throwIfAborted();
+  if ([5, 6, 48, 89].includes(key))
+    return (await import("./framing.js")).framing(
+      host,
+      key,
+      files,
+      signal,
+      clear,
+    );
   const shot = key === 1,
     photo = key === 0,
     editable = shot || photo,
@@ -112,6 +122,7 @@ export async function mount(host, key, files, signal, clear) {
     }
     const sync = () => {
       input.value = settings[id];
+      if (input.hidden) input.dispatchEvent(new Event("syncChoice"));
       o.textContent = settings[id];
     };
     sync();
@@ -128,6 +139,7 @@ export async function mount(host, key, files, signal, clear) {
   }
   function change(id) {
     if (id === "split" && !compare) {
+      stage.style.setProperty("--cut", 100 - settings.split + "%");
       overlay.style.clipPath = "inset(0 0 0 " + settings.split + "%)";
       return;
     }
@@ -148,6 +160,9 @@ export async function mount(host, key, files, signal, clear) {
       q('[data-setting="quality"]').parentElement.hidden =
         settings.format === "PNG";
     cached = null;
+    if (compressor)
+      for (const el of pane.querySelectorAll(".compression-stats b"))
+        el.textContent = "…";
     revision++;
     clear();
     clearTimeout(timer);
@@ -300,7 +315,7 @@ export async function mount(host, key, files, signal, clear) {
     field("size", "Text size", "range", 8, 90);
     const pen = button(actions, "Draw", () => {
       mode.value = "Pen";
-      mode.oninput();
+      mode.dispatchEvent(new Event("input"));
       mode.scrollIntoView({ block: "nearest" });
     });
     pen.title = "Draw freehand";
@@ -393,6 +408,7 @@ export async function mount(host, key, files, signal, clear) {
     },
   );
   save.className = "primary";
+  setupPanel(host, editable, compressor);
   function render(im, small) {
     const c = drawImage(im, key, settings, layers, small);
     if (compare && settings.view === "Split" && !small) {
@@ -465,6 +481,10 @@ export async function mount(host, key, files, signal, clear) {
         const savings = Math.round(
           100 * (1 - result.blob.size / files[index].size),
         );
+        const stats = pane.querySelectorAll(".compression-stats b");
+        stats[0].textContent = bytes(files[index].size);
+        stats[1].textContent = bytes(result.blob.size);
+        stats[2].textContent = savings + "%";
         info.textContent =
           bytes(files[index].size) +
           " → " +

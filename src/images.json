@@ -17,10 +17,10 @@
   },
   {
     "id": "crop",
-    "name": "Crop & Rotate",
+    "name": "Crop, Rotate & Flip",
     "key": 5,
-    "desc": "Crop to a preset ratio and rotate photos.",
-    "multi": false,
+    "desc": "Crop to a ratio, rotate or mirror your photo live.",
+    "multi": true,
     "options": ""
   },
   {

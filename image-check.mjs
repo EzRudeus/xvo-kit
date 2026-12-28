@@ -51,9 +51,19 @@ try {
       await p.waitForFunction(() =>
         document.querySelector(".image-meta")?.textContent.includes("800"),
       );
-      const opt = (key, v) => p.selectOption('[data-setting="' + key + '"]', v);
+      const opt = async (key, v) => {
+        const field = p.locator('[data-setting="' + key + '"]');
+        if (await field.isVisible()) return field.selectOption(v);
+        return p
+          .locator(".segments:visible")
+          .getByRole("button", { name: v, exact: true })
+          .click();
+      };
       if (id === "photo-editor") {
         await opt("crop", "1:1");
+        await p
+          .getByRole("button", { name: "Annotations", exact: true })
+          .click();
         await opt("mode", "Box");
         const canvas = p.locator(".stage canvas");
         await canvas.scrollIntoViewIfNeeded();
@@ -72,8 +82,18 @@ try {
       if (id === "image-compressor") {
         await opt("format", "JPEG");
         await p.waitForSelector(".stage img:not([hidden])");
+        const range = p.locator(".swipe");
+        await range.scrollIntoViewIfNeeded();
+        const box = await range.boundingBox();
+        await p.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.5);
+        assert.ok(+(await range.inputValue()) > 65);
+        assert.match(
+          await p.locator(".stage img").evaluate((el) => el.style.clipPath),
+          /inset/,
+        );
       }
       if (id === "screenshot-studio") {
+        await p.getByRole("button", { name: "Frame", exact: true }).click();
         await opt("frame", "Windows");
         await opt("aspect", "1:1");
       }

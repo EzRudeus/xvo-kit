@@ -1,0 +1,186 @@
+.segments,
+.panel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--bg);
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  margin-bottom: 14px;
+}
+.segments button,
+.panel-tabs button {
+  flex: 1 0 auto;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+}
+.segments button[aria-pressed="true"],
+.panel-tabs button[aria-pressed="true"],
+.art-actions button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.panel-tabs {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  z-index: 2;
+  margin: 0;
+}
+#imageStudio .panel-tabs button {
+  padding: 6px 8px;
+}
+#imageStudio .inspector h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+#imageStudio .inspector small {
+  display: block;
+  margin-block: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+#imageStudio .inspector input:not([type="range"]),
+#imageStudio .inspector select {
+  width: 100%;
+  margin-top: 6px;
+}
+#imageStudio .swatches button {
+  height: 42px;
+  border-radius: 10px;
+}
+#imageStudio .inspector section .segments {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+#imageStudio .inspector input[type="range"] {
+  cursor: pointer;
+  border: none;
+}
+#imageStudio .stage .swipe,
+.divider-mask {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  touch-action: pan-y;
+}
+#imageStudio .stage .swipe {
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.divider-mask {
+  pointer-events: none;
+  color: white;
+  font: 12px var(--mono);
+}
+.divider-mask span {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  background: #0a171cda;
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+.divider-mask span + span {
+  left: auto;
+  right: 9px;
+}
+.divider-mask:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 4px #0007;
+}
+.divider-mask i {
+  position: absolute;
+  top: 50%;
+  left: var(--split);
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #12382f;
+  color: white;
+  font: 20px Arial;
+  box-shadow: 0 3px 9px #0004;
+}
+.stage:has(.swipe:focus-visible) {
+  outline: 3px solid var(--lime);
+  outline-offset: 4px;
+}
+.stage:has(.swipe) canvas {
+  clip-path: inset(0 var(--cut, 50%) 0 0);
+}
+.stage:has(img[hidden]) canvas {
+  clip-path: none;
+}
+.stage:has(img[hidden]) .divider-mask {
+  visibility: hidden;
+}
+#imageStudio .art-actions button.primary {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  #imageStudio .segments button,
+  #imageStudio .panel-tabs button,
+  #imageStudio .art-actions button {
+    min-height: 42px;
+  }
+  #imageStudio .inspector section .segments {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #imageStudio .inspector {
+    padding: 0 12px 14px;
+  }
+  .divider-mask span {
+    font-size: 10px;
+  }
+}
+
+.compression-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  padding-block: 18px 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.compression-stats b {
+  display: block;
+  margin-top: 4px;
+  font: 12px var(--mono);
+  color: var(--ink);
+}
+.compression-stats span:last-child b {
+  color: var(--lime);
+}
+#imageStudio .segments[aria-label="Format"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#imageStudio .segments[aria-label="Format"] button {
+  padding: 6px 1px;
+  font-size: 11px;
+}
+#imageStudio
+  .inspector
+  section
+  .segments:has(> button:nth-child(4):last-child) {
+  grid-template-columns: 1fr 1fr;
+}

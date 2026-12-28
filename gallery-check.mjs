@@ -49,7 +49,7 @@ try {
         await p.goto(base + "#" + tool.id);
         await p.waitForFunction(
           (name) => document.querySelector("h1")?.textContent === name,
-          tool.name,
+          [6, 48].includes(tool.key) ? "Crop, Rotate & Flip" : tool.name,
         );
         if (![74, 86].includes(tool.key))
           await p.setInputFiles(
@@ -64,11 +64,20 @@ try {
           await p.waitForFunction(() =>
             document.querySelector(".image-meta")?.textContent.includes("320"),
           );
-        if (tool.key === 89)
-          await p
-            .locator(".settings select")
-            .last()
-            .selectOption("10 × 15 cm sheet");
+        if (tool.key === 89) {
+          const size = p.getByLabel("Photo size", { exact: true });
+          await size.selectOption({ label: "Job application · 200 × 230 px" });
+          await p.waitForSelector('.image-meta:has-text("200 × 230")');
+          await size.selectOption("0");
+          await p.getByRole("button", { name: "10 × 15 cm sheet" }).click();
+        }
+        if ([5, 6, 48].includes(tool.key)) {
+          await p.getByRole("button", { name: "↷ Right" }).click();
+          await p.waitForSelector('.image-meta:has-text("240 × 320")');
+          await p.getByRole("button", { name: "Flip horizontal" }).click();
+          await p.getByRole("button", { name: "1:1", exact: true }).click();
+          await p.waitForSelector('.image-meta:has-text("240 × 240")');
+        }
         await p.click("#run");
         await p.waitForFunction(() => !document.querySelector("#run").disabled);
         const result = await p.evaluate(async () => {
@@ -90,6 +99,8 @@ try {
           return "ok";
         });
         assert.equal(result, "ok");
+        if ([5, 6, 48].includes(tool.key))
+          assert.equal(await p.locator("#out a").count(), 2);
         if (tool.key === 89)
           await p.waitForFunction(
             () => document.querySelector("#out img")?.naturalWidth === 1181,
