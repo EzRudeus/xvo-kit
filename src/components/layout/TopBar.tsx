@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useEffect, useState, type ReactNode } from 'react';
 import {
   Globe,
   Search,
@@ -44,6 +44,18 @@ export function TopBar({
   const { t, locale } = useT();
   const { resolvedTheme } = usePreferences();
   const isToolRoute = route.kind === 'tool' && Boolean(toolHeaderSlot);
+  const [focus, setFocus] = useState(false);
+  useEffect(() => {
+    setFocus(false);
+  }, [route.kind]);
+  useEffect(() => {
+    if (!focus) return;
+    const exit = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFocus(false);
+    };
+    window.addEventListener('keydown', exit);
+    return () => window.removeEventListener('keydown', exit);
+  }, [focus]);
 
   return (
     <>
@@ -83,7 +95,7 @@ export function TopBar({
           </div>
         </div>
       </dialog>
-      <header className="xvo-nav">
+      <header className="xvo-nav" style={focus && isToolRoute ? { display: 'none' } : undefined}>
         <button className="xvo-brand" onClick={() => onNavigate('/')} aria-label={t('nav.home')}>
           <img alt="" src="/xvo.svg" width="32" height="32" />
           XVO Kit
@@ -144,6 +156,9 @@ export function TopBar({
           <div className="flex-1 min-w-0">{toolHeaderSlot}</div>
           <div className="flex flex-wrap gap-2 items-center">
             {toolActionsSlot}
+            <button aria-pressed={focus} onClick={() => setFocus(!focus)}>
+              {focus ? 'Exit focus' : 'Focus'}
+            </button>
             <button
               title={t('topBar.openFileHint')}
               aria-label={t('topBar.openFileHint')}

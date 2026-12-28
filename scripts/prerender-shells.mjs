@@ -165,8 +165,10 @@ if (fs.existsSync(assetsDir)) {
   }
 }
 
+const startup = precacheUrls.filter(url => !url.startsWith('/assets/') || template.includes(url));
+fs.writeFileSync(path.join(distDir,'offline-assets.json'), JSON.stringify(precacheUrls))
 const swSource = `const CACHE_NAME = 'xvo-kit-${Date.now()}';
-const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};
+const PRECACHE_URLS = ${JSON.stringify(startup, null, 2)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -174,6 +176,20 @@ self.addEventListener('install', (event) => {
   );
 });
 
+self.addEventListener('message',event=>{
+  if(event.data!=='save-library'||!event.ports.length)return;
+  const port=event.ports[0];
+  event.waitUntil((async()=>{
+    try{
+      const urls=await (await fetch('/offline-assets.json',{cache:'no-store'})).json();
+      const cache=await caches.open(CACHE_NAME);
+      for(let i=0;i<urls.length;i+=3){
+        await Promise.all(urls.slice(i,i+3).map(async url=>{if(!await cache.match(url))await cache.add(url)}));
+        port.postMessage(Math.min(100,Math.floor((i+3)*100/urls.length)));
+      }
+    }catch{port.postMessage(-1)}
+  })());
+});
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>

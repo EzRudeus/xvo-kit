@@ -1,20 +1,15 @@
+import Offline from '../../flow/Offline';
 import { useState } from 'react';
 import { Monitor, Moon, Sun, Trash2 } from 'lucide-react';
 import type { LocaleCode, ThemeMode } from '../../types/tool';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
-import {
-  clearAllLocalData,
-  setTheme,
-  usePreferences
-} from '../../state/preferences';
+import { clearAllLocalData, setTheme, usePreferences } from '../../state/preferences';
 
 export interface SettingsPageProps {
   onChangeLocale: (locale: LocaleCode) => void;
 }
 
-export function SettingsPage({
-  onChangeLocale
-}: SettingsPageProps) {
+export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
   const { t } = useT();
   const { theme, locale } = usePreferences();
   const [cleared, setCleared] = useState(false);
@@ -22,7 +17,7 @@ export function SettingsPage({
   const themes: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
     { mode: 'light', label: t('pages.settings.themeLight'), icon: Sun },
     { mode: 'dark', label: t('pages.settings.themeDark'), icon: Moon },
-    { mode: 'system', label: t('pages.settings.themeSystem'), icon: Monitor }
+    { mode: 'system', label: t('pages.settings.themeSystem'), icon: Monitor },
   ];
 
   const handleClear = async () => {
@@ -36,10 +31,9 @@ export function SettingsPage({
         <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight">
           {t('pages.settings.title')}
         </h1>
-        <p className="text-sm sm:text-base text-[var(--ink-muted)]">
-          {t('pages.settings.subtitle')}
-        </p>
+        <p className="text-sm sm:text-base text-[var(--ink-muted)]">{t('pages.settings.subtitle')}</p>
       </header>
+      <Offline />
 
       {/* Theme */}
       <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
@@ -60,7 +54,7 @@ export function SettingsPage({
                   borderRadius: 'var(--radius-sm)',
                   backgroundColor: active ? 'var(--accent-yellow)' : 'var(--bg-subtle)',
                   color: active ? '#111111' : 'var(--ink)',
-                  border: active ? '2px solid #111111' : 'var(--border)'
+                  border: active ? '2px solid #111111' : 'var(--border)',
                 }}
               >
                 <Icon className="w-4 h-4" aria-hidden="true" />
@@ -107,16 +101,14 @@ export function SettingsPage({
               backgroundColor: 'var(--accent-coral)',
               color: '#111111',
               border: '2px solid #111111',
-              borderRadius: 'var(--radius-sm)'
+              borderRadius: 'var(--radius-sm)',
             }}
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
             <span>{t('pages.settings.clearDataBtn')}</span>
           </button>
 
-          {cleared && (
-            <span className="jk-pill jk-pill-mint">{t('pages.settings.clearedNotice')}</span>
-          )}
+          {cleared && <span className="jk-pill jk-pill-mint">{t('pages.settings.clearedNotice')}</span>}
         </div>
       </section>
     </div>

@@ -1,3 +1,4 @@
+import Workspace from '../../flow/Workspace';
 import { useRef, useState } from 'react';
 import { ClipboardPaste, Plus, Star } from 'lucide-react';
 import { useT } from '../../i18n';
@@ -19,15 +20,19 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
   const [dragOver, setDragOver] = useState(false);
 
   const featuredTools = [
-    'image-compress',
-    'image-resize',
-    'pdf-merge',
-    'pdf-compress',
-    'video-trim',
-    'word-counter',
-    'qr-generator',
-    'password-generator',
+    ...new Set([
+      ...favorites,
+      'image-compress',
+      'image-resize',
+      'pdf-merge',
+      'pdf-compress',
+      'video-trim',
+      'word-counter',
+      'qr-generator',
+      'password-generator',
+    ]),
   ]
+    .slice(0, 8)
     .map(getToolBySlug)
     .filter((tool) => tool !== undefined);
 
@@ -153,6 +158,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
       </section>
 
       {/* Featured Tools (shown as category batches register) */}
+      <Workspace open={(file) => onFilePicked(file, 'pick')} />
       {featuredTools.length > 0 && (
         <section aria-labelledby="featured-tools-heading" className="space-y-4">
           <h2 id="featured-tools-heading" className="text-xl font-black uppercase tracking-tight">

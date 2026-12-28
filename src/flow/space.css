@@ -1,0 +1,165 @@
+.flow-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.space-launch {
+  font:
+    700 0.9rem ui-monospace,
+    monospace;
+  color: var(--ink);
+}
+.space-launch strong,
+.xvo-space h2 {
+  margin-inline-end: auto;
+  text-transform: uppercase;
+  font-weight: 900;
+}
+.space-launch :is(button, a) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.85rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: background 0.15s;
+}
+.space-launch :is(button, a):hover,
+.space-launch [aria-pressed='true'] {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.space-launch button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+dialog.xvo-space {
+  margin: auto;
+  width: min(96vw, 1080px);
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: clamp(12px, 2vw, 26px);
+  border-radius: 18px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  overscroll-behavior: contain;
+  font:
+    500 14px/1.5 ui-monospace,
+    monospace;
+}
+.xvo-space::backdrop {
+  background: #091910aa;
+}
+.xvo-space * {
+  min-width: 0;
+  max-width: 100%;
+}
+.xvo-space section,
+.flow-grid,
+.xvo-space form,
+.flow-list,
+.flow-drop {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.xvo-space section {
+  margin-top: 1rem;
+}
+.flow-grid {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.flow-drop {
+  border: 1px dashed var(--lime);
+  border-radius: 0.8rem;
+  padding: 1.2rem;
+  background: var(--paper);
+}
+.xvo-space :is(input:not([type='color']), textarea, select, progress) {
+  width: 100%;
+  display: block;
+  accent-color: var(--lime);
+  margin-top: 0.4rem;
+}
+.xvo-space :is(input:not([type='range']), textarea, select) {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: inherit;
+  padding: 0.5rem;
+  border-radius: 0.4rem;
+}
+.flow-list {
+  max-height: 25vh;
+  overflow: auto;
+}
+.flow-list button {
+  text-align: left;
+}
+.flow-stage {
+  position: relative;
+  height: min(36vh, 360px);
+  background: #8882;
+}
+.flow-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.flow-stage div {
+  position: absolute;
+  height: 100%;
+  border-left: 2px solid white;
+  box-shadow: 1px 0 #0007;
+}
+.space-launch .flow-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.xvo-space [role='status'] {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .flow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .space-launch strong {
+    width: 100%;
+  }
+}
+@media (pointer: coarse) {
+  .space-launch :is(button, a),
+  .xvo-nav button,
+  .jk-topbar button {
+    min-height: 44px;
+  }
+  input,
+  select,
+  textarea,
+  .xvo-space :is(input, select, textarea) {
+    font-size: max(16px, 1em);
+  }
+}
+@media (horizontal-viewport-segments: 2) {
+  dialog.xvo-space {
+    width: calc(env(viewport-segment-width 0 0) - 24px);
+    margin-left: 12px;
+  }
+  .flow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (prefers-reduced-motion: reduce) {
+  .space-launch * {
+    transition: none !important;
+  }
+}

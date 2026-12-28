@@ -140,6 +140,7 @@ export default function App() {
   // Global keyboard shortcuts: Cmd/Ctrl+K, Cmd/Ctrl+O
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog.xvo-space[open]")) return;
       const isMod = e.metaKey || e.ctrlKey;
       if (!isMod) return;
       const key = e.key.toLowerCase();
@@ -155,6 +156,7 @@ export default function App() {
     };
 
     const onPaste = (e: ClipboardEvent) => {
+      if (document.querySelector("dialog.xvo-space[open]")) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -192,6 +194,7 @@ export default function App() {
       Boolean(dt && Array.from(dt.types || []).includes('Files'));
 
     const onDragEnter = (e: DragEvent) => {
+      if (document.querySelector("dialog.xvo-space[open]")) return;
       if (!hasFiles(e.dataTransfer)) return;
       e.preventDefault();
       dragCounter++;
@@ -199,6 +202,7 @@ export default function App() {
     };
 
     const onDragOver = (e: DragEvent) => {
+      if (document.querySelector("dialog.xvo-space[open]")) return;
       if (!hasFiles(e.dataTransfer)) return;
       e.preventDefault();
     };
@@ -209,6 +213,7 @@ export default function App() {
     };
 
     const onDrop = (e: DragEvent) => {
+      if (document.querySelector("dialog.xvo-space[open]")) return;
       if (!hasFiles(e.dataTransfer)) return;
       e.preventDefault();
       dragCounter = 0;

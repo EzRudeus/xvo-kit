@@ -13,12 +13,10 @@ export const CATEGORY_METAS: readonly CategoryMeta[] = [
   { id: 'media', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 9 },
   { id: 'business', accent: '#ffd84d', accentVar: 'var(--accent-yellow)', order: 10 },
   { id: 'security', accent: '#6ee7b7', accentVar: 'var(--accent-mint)', order: 11 },
-  { id: 'social', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 12 }
+  { id: 'social', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 12 },
 ] as const;
 
-const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(
-  CATEGORY_METAS.map((meta) => [meta.id, meta])
-);
+const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(CATEGORY_METAS.map((meta) => [meta.id, meta]));
 
 const toolMap = new Map<string, ToolDefinition>();
 
@@ -67,7 +65,7 @@ export function getRelatedTools(tool: ToolDefinition, limit = 6): ToolDefinition
   const sameCategory = getToolsByCategory(tool.category).filter((t) => t.slug !== tool.slug);
   const featuredFirst = [
     ...sameCategory.filter((t) => t.featured),
-    ...sameCategory.filter((t) => !t.featured)
+    ...sameCategory.filter((t) => !t.featured),
   ];
   if (featuredFirst.length >= limit) {
     return featuredFirst.slice(0, limit);
@@ -92,6 +90,18 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
   }
 
   const extQuery = q.startsWith('.') ? q.slice(1) : q;
+  const intent = [
+    [
+      /smaller|shrink|reduce size|compress/,
+      /pdf/.test(q) ? 'pdf-compress' : /video/.test(q) ? 'video-compress' : 'image-compress',
+    ],
+    [/join.*pdf|combine.*pdf|pdf.*together/, 'pdf-merge'],
+    [/cut.*video|shorten.*clip/, 'video-trim'],
+    [/count.*words|how many words/, 'word-counter'],
+    [/change.*dimensions|resize.*photo/, 'image-resize'],
+    [/make.*qr|create.*qr/, 'qr-generator'],
+  ] as const;
+  const suggested = intent.find(([pattern]) => pattern.test(q))?.[1];
   const scored: Array<{ tool: ToolDefinition; score: number }> = [];
 
   for (const tool of all) {
@@ -101,7 +111,7 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
     const keywordsLower = tool.keywords.map((k) => k.toLowerCase());
     const extsLower = (tool.accepts?.extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase());
 
-    let score = 0;
+    let score = suggested === tool.slug ? 85 : 0;
     if (slugLower === q || nameLower === q) score += 100;
     else if (slugLower.startsWith(q) || nameLower.startsWith(q)) score += 60;
     else if (nameLower.includes(q) || slugLower.includes(q)) score += 35;
