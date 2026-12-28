@@ -444,10 +444,10 @@
   border: 1px solid var(--line);
 }
 .kit-swatch.dark {
-  background: #101513;
+  background: #000000;
 }
 .kit-swatch.system {
-  background: linear-gradient(90deg, #fafaf6 50%, #101513 50%);
+  background: linear-gradient(90deg, #fafaf6 50%, #000000 50%);
 }
 .jk-main-column > main:has(> .kit-page + .kit-status) {
   display: flex;

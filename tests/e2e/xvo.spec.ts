@@ -127,3 +127,24 @@ test('workspace routes survive reload and status follows the last tool section',
       await expect(footer).not.toContainText('nothing uploaded');
   }
 });
+
+test('Related menu fits mobile and links to other tools in the category', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/tools/photo-editor/');
+  const trigger = page.locator('.xvo-related-toggle');
+  const menu = page.locator('.xvo-related-list');
+  await trigger.click();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(menu.locator('strong')).toHaveCount(6);
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await menu.locator('button').first().click();
+  await expect(page).toHaveURL(/\/tools\/image-crop\/$/);
+  await expect(menu).toBeHidden();
+  await page.goto('/contact/');
+  await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
+  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+});

@@ -71,7 +71,7 @@ export function getTheme(): ThemeMode {
   if (saved === 'light' || saved === 'dark' || saved === 'system') {
     return saved;
   }
-  return 'light';
+  return 'dark';
 }
 
 export function getSavedLocale(): LocaleCode {
@@ -263,7 +263,7 @@ export async function clearAllLocalData(): Promise<void> {
     });
   }
 
-  applyThemeToDom('light');
+  applyThemeToDom('dark');
   applyLocaleToDom('en');
   notifyListeners();
   if (typeof window !== 'undefined') {

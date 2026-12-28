@@ -11,7 +11,7 @@
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --bg: #101513;
+  --bg: #000000;
   --paper: #19221f;
   --line: #31403b;
   --ink: #edf6ee;
@@ -289,4 +289,89 @@ dialog.xvo-categories {
 [dir='rtl'] :is(h1, h2, h3, button) {
   letter-spacing: normal;
   line-height: 1.4;
+}
+
+.xvo-related {
+  flex: none;
+}
+.xvo-related-toggle,
+.xvo-related-list button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: start;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ink);
+}
+.xvo-related-toggle:is(:hover, [aria-expanded='true']) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.xvo-related-list {
+  position: fixed;
+  z-index: 50;
+  width: min(340px, calc(100vw - 16px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 14px 36px #0003;
+}
+.xvo-related-list p {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 8px 10px 10px;
+}
+.xvo-related-list button {
+  width: 100%;
+  gap: 12px;
+  line-height: 1.35;
+}
+.xvo-related-list button:is(:hover, :focus-visible) {
+  background: var(--bg);
+}
+.xvo-related-list i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #132220;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+.xvo-related-list span {
+  min-width: 0;
+}
+.xvo-related-list strong,
+.xvo-related-list small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xvo-related-list strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+.xvo-related-list small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.xvo-related-list .xvo-related-all {
+  gap: 6px;
+  margin-top: 4px;
+}
+@media (max-width: 540px) {
+  .xvo-related-toggle {
+    padding-inline: 5px;
+    gap: 4px;
+  }
 }

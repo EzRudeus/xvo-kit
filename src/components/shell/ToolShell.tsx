@@ -10,7 +10,8 @@ import {
   type ErrorInfo,
   type ReactNode
 } from 'react';
-import { GitFork, Star } from 'lucide-react';
+import { RelatedTools } from './RelatedTools';
+import { Star } from 'lucide-react';
 import type { ToolDefinition } from '../../types/tool';
 import { useT } from '../../i18n';
 import { recordRecentTool, toggleFavorite, useFavorites } from '../../state/favorites-recents';
@@ -125,16 +126,7 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
         />
       </button>
 
-      <button
-        type="button"
-        onClick={() => {
-          document.getElementById('related-tools')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-        className="hidden sm:inline-flex items-center gap-1 px-2 py-1 font-mono-jk text-[11px] font-bold uppercase hover:bg-[var(--bg-subtle)] rounded cursor-pointer shrink-0"
-      >
-        <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{t('toolShell.relatedBtn')}</span>
-      </button>
+      <RelatedTools key={tool.slug} tool={tool} onNavigate={onNavigate} />
     </div>
   );
 }

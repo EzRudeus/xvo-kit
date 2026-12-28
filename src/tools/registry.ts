@@ -63,6 +63,21 @@ export function getToolsByCategory(category: CategoryId): ToolDefinition[] {
 
 export function getRelatedTools(tool: ToolDefinition, limit = 6): ToolDefinition[] {
   const sameCategory = getToolsByCategory(tool.category).filter((t) => t.slug !== tool.slug);
+  const imageOrder = [
+    'image-crop',
+    'image-rotate',
+    'image-filters',
+    'screenshot-studio',
+    'image-compress',
+    'image-convert',
+    'image-resize',
+  ];
+  if (tool.category === 'images') {
+    const preferred = imageOrder
+      .map((slug) => sameCategory.find((item) => item.slug === slug))
+      .filter((item) => item !== undefined);
+    return [...new Set([...preferred, ...sameCategory])].slice(0, limit);
+  }
   const featuredFirst = [
     ...sameCategory.filter((t) => t.featured),
     ...sameCategory.filter((t) => !t.featured),
