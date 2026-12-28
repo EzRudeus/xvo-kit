@@ -156,6 +156,19 @@ try {
             bad.push([t.id, "overflow", document.documentElement.scrollWidth]);
           if (!t.engine) continue;
           const k = t.key;
+          if (k === 384) {
+            while (!$(".percentages output")) {
+              if (performance.now() > timeout) throw Error("missing calculator");
+              await wait(25);
+            }
+            const field = $("#arg0");
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "25");
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+            await wait(30);
+            if ($(".percentages output").textContent !== "60") throw Error("expected 25% of 240 to equal 60");
+            tested++;
+            continue;
+          }
           if (k === 176) {
             while (!$(".regex-lab article")) {
               if (performance.now() > timeout) throw Error("missing live regex matches");
@@ -167,7 +180,11 @@ try {
             continue;
           }
           if (k >= 543 && k <= 548) {
-            const play = $(".sound-lab .primary");
+            while (!$(".sound-lab") || !$("#tool-actions .primary")) {
+              if (performance.now() > timeout) throw Error("missing sound toolbar");
+              await wait(25);
+            }
+            const play = $("#tool-actions .primary");
             if (!play) throw Error("missing playback control");
             play.click();
             while (play.textContent !== "Stop") {
