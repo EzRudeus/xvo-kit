@@ -185,7 +185,7 @@
   --ink-on-accent: #172b26;
   --border-on-accent: 1px solid var(--line);
 }
-:is(h1, h2, h3, button, summary, .xvo-language, .jk-pill, .jk-keycap, .xvo-link) {
+:is(h1, h2, h3, button, summary, .xvo-language, .jk-pill, .jk-keycap) {
   font-family: var(--font-mono), 'Noto Sans Variable', monospace;
   font-weight: 700;
 }
@@ -199,7 +199,6 @@ h2 {
 }
 .jk-topbar h1,
 .jk-browser-highlight,
-.xvo-link,
 button[aria-current='page'],
 button[aria-pressed='true']:not(:has(svg)) {
   text-decoration: underline;

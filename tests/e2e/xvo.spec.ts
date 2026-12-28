@@ -69,8 +69,6 @@ test('image compressor exports a decodable image of the same size', async ({ pag
 test('open threshold image and reference photo editor', async ({ page }) => {
   await page.goto('/tools/threshold-image/');
   await expect(page.locator('main section[aria-label] input[type=file]').first()).toBeAttached();
-  await page.goto('/hi/');
-  await page.locator('a.xvo-link').click();
-  await expect(page).toHaveURL(/\/hi\/tools\/photo-editor\/$/);
+  await page.goto('/hi/tools/photo-editor/');
   await expect(page.locator('main input[type=file]').first()).toBeAttached();
 });

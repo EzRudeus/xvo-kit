@@ -1,17 +1,1 @@
-{
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist-web",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/studio/:path*",
-      "destination": "/tools/photo-editor/",
-      "permanent": false
-    }
-  ]
-}
+{"buildCommand":"npm run build","outputDirectory":"dist-web","rewrites":[{"source":"/(.*)","destination":"/index.html"}]}
