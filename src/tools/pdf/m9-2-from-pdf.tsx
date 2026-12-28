@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Archive, Camera, Check, Copy, Download, Image as ImageIcon, RefreshCw } from 'lucide-react';
 import {
@@ -193,7 +194,7 @@ export function PdfRenderImagesTool({
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Download {activeFormat.toUpperCase()}</span>
+                  <span><ControlLabel name="Download"/> {activeFormat.toUpperCase()}</span>
                 </button>
               )}
               <button
@@ -227,7 +228,7 @@ export function PdfRenderImagesTool({
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             {!fixedFormat && (
               <label className="space-y-1 text-xs font-bold">
-                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Format</span>
+                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]"><ControlLabel name="Format"/></span>
                 <select value={format} onChange={(e) => setFormat(e.target.value as RenderImageFormat)} className="jk-select">
                   <option value="png">PNG (Lossless)</option>
                   <option value="jpg">JPG (Compressed)</option>
@@ -264,7 +265,7 @@ export function PdfRenderImagesTool({
 
             {activeFormat !== 'jpg' && (
               <label className="space-y-1 text-xs font-bold">
-                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Background</span>
+                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]"><ControlLabel name="Background"/></span>
                 <select
                   value={background}
                   onChange={(e) => setBackground(e.target.value as 'white' | 'transparent')}
@@ -335,7 +336,7 @@ export function PdfRenderImagesTool({
                       style={{ borderRadius: 'var(--radius-sm)' }}
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download</span>
+                      <span><ControlLabel name="Download"/></span>
                     </button>
                     {mode === 'screenshot' && (
                       <button
@@ -514,7 +515,7 @@ export function PdfExtractImagesTool({
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Download PNG</span>
+                    <span><ControlLabel name="Download"/> PNG</span>
                   </button>
                 </div>
               ))}

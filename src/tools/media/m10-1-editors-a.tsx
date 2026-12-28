@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useRef, useState } from 'react';
 import {
   analyzeAudioMetrics,
@@ -252,7 +253,7 @@ export function AudioJoinerTool({ initialFile, onClearInitialFile }: Props) {
                     onClick={() => setTracks((prev) => prev.filter((item) => item.id !== t.id))}
                     className="px-2 py-1 bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
                   >
-                    Remove
+                    <ControlLabel name="Remove"/>
                   </button>
                 </div>
               </div>

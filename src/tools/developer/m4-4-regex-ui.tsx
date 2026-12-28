@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileUp, Play, RotateCcw, ShieldAlert } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -107,11 +108,11 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
             }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Load Sample</span>
+            <span><ControlLabel name="Load Sample"/></span>
           </ActionBtn>
           <ActionBtn onClick={() => fileRef.current?.click()}>
             <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Upload File</span>
+            <span><ControlLabel name="Upload File"/></span>
           </ActionBtn>
           <ActionBtn
             onClick={() => {
@@ -120,7 +121,7 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
             }}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Clear</span>
+            <span><ControlLabel name="Clear"/></span>
           </ActionBtn>
           <label className="inline-flex items-center gap-1.5 text-xs font-bold ms-auto cursor-pointer">
             <input type="checkbox" checked={showReplace} onChange={(e) => setShowReplace(e.target.checked)} />
@@ -310,7 +311,7 @@ export function RegexMatchExtractorView({ initialFile, onClearInitialFile }: Too
             }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Load Sample</span>
+            <span><ControlLabel name="Load Sample"/></span>
           </ActionBtn>
           <label className="inline-flex items-center gap-1.5 text-xs font-bold">
             <span>Capture Group:</span>
@@ -325,7 +326,7 @@ export function RegexMatchExtractorView({ initialFile, onClearInitialFile }: Too
             />
           </label>
           <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Format:</span>
+            <span><ControlLabel name="Format"/>:</span>
             <select aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as 'lines' | 'json' | 'csv')} className="jk-select py-1 text-xs">
               <option value="lines">Lines</option>
               <option value="json">JSON Array</option>

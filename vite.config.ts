@@ -89,7 +89,9 @@ export default defineConfig({
   define: {
     __BUILD_TARGET__: JSON.stringify(buildTarget)
   },
+  worker: {format: 'es'},
   build: {
+    rollupOptions: buildTarget === 'web' ? {input: {main:'index.html',studio:'studio/index.html'}} : {},
     outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',
     emptyOutDir: false,
     target: 'es2022'

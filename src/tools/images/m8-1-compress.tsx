@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import {
@@ -103,7 +104,7 @@ export function ImageCompressTool({
 
       <div className="p-4 jk-surface flex flex-wrap items-center gap-4">
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Format:</span>
+          <span><ControlLabel name="Format"/>:</span>
           <select
             aria-label="Compression format"
             value={format}
@@ -134,7 +135,7 @@ export function ImageCompressTool({
           </label>
         ) : (
           <label className="inline-flex items-center gap-2 text-xs font-bold">
-            <span>Quality: {Math.round(quality * 100)}%</span>
+            <span><ControlLabel name="Quality"/>: {Math.round(quality * 100)}%</span>
             <input
               type="range"
               aria-label="Compression quality"

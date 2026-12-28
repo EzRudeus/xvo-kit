@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileUp, Play } from 'lucide-react';
 import {
@@ -174,7 +175,7 @@ export function FromPdfToolbar({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample PDF</span>
+          <span><ControlLabel name="Load Sample"/> PDF</span>
         </button>
 
         {doc && (
@@ -267,7 +268,7 @@ export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null 
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Download PDF</span>
+          <span><ControlLabel name="Download"/> PDF</span>
         </button>
       </div>
 

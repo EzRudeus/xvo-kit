@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import {
   canvasToBlob,
@@ -52,7 +53,7 @@ export function ImageMetadataTool({
               className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Export JSON
+              <ControlLabel name="Export"/> JSON
             </button>
           )
         }
@@ -69,10 +70,10 @@ export function ImageMetadataTool({
           <div className="p-4 bg-[var(--surface)] jk-surface space-y-3">
             <img src={imgState.dataUrl} alt="Inspected preview" className="w-full max-h-56 object-contain border-2 border-[#111111]" />
             <div className="font-mono-jk text-xs space-y-1">
-              <div><strong>Format:</strong> {meta.format}</div>
+              <div><strong><ControlLabel name="Format"/>:</strong> {meta.format}</div>
               <div><strong>Dimensions:</strong> {meta.width ?? '—'} × {meta.height ?? '—'}</div>
               <div><strong>Aspect:</strong> {meta.aspectRatio ?? '—'}</div>
-              <div><strong>Size:</strong> {(meta.byteSize / 1024).toFixed(1)} KB</div>
+              <div><strong><ControlLabel name="Size"/>:</strong> {(meta.byteSize / 1024).toFixed(1)} KB</div>
             </div>
           </div>
 
@@ -359,7 +360,7 @@ export function PlaceholderImageTool() {
             className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Download SVG
+            <ControlLabel name="Download"/> SVG
           </button>
           <button
             type="button"
@@ -367,7 +368,7 @@ export function PlaceholderImageTool() {
             className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Download PNG
+            <ControlLabel name="Download"/> PNG
           </button>
           <button
             type="button"
@@ -375,7 +376,7 @@ export function PlaceholderImageTool() {
             className="px-3.5 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Copy SVG
+            <ControlLabel name="Copy"/> SVG
           </button>
         </div>
       </div>
@@ -383,7 +384,7 @@ export function PlaceholderImageTool() {
       <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
         <div className="grid grid-cols-2 gap-2">
           <label className="block space-y-1">
-            <span className="font-bold">Width</span>
+            <span className="font-bold"><ControlLabel name="Width"/></span>
             <input
               aria-label="Placeholder width"
               type="number"
@@ -395,7 +396,7 @@ export function PlaceholderImageTool() {
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-bold">Height</span>
+            <span className="font-bold"><ControlLabel name="Height"/></span>
             <input
               aria-label="Placeholder height"
               type="number"
@@ -433,11 +434,11 @@ export function PlaceholderImageTool() {
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="flex items-center justify-between font-bold">
-            <span>Background</span>
+            <span><ControlLabel name="Background"/></span>
             <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
           </label>
           <label className="flex items-center justify-between font-bold">
-            <span>Text</span>
+            <span><ControlLabel name="Text"/></span>
             <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} />
           </label>
         </div>

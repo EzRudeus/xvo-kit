@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Copy, Crop, Download, Film, Gauge, Grid, Image as ImageIcon,
@@ -84,7 +85,7 @@ function VideoSummaryStrip({ videoState }: { videoState: LoadedVideoState }) {
       <span><strong>Resolution:</strong> {videoState.width}×{videoState.height}</span>
       <span><strong>Aspect:</strong> {videoState.aspectRatio}</span>
       <span><strong>Duration:</strong> {videoState.duration.toFixed(2)}s</span>
-      <span><strong>Size:</strong> {formatBytes(videoState.file.size)}</span>
+      <span><strong><ControlLabel name="Size"/>:</strong> {formatBytes(videoState.file.size)}</span>
       {!videoState.playable && (
         <span className="px-2 py-0.5 bg-[var(--accent-yellow)] text-[#111111] font-bold rounded border border-[#111111]">
           Header-only / non-playable in browser
@@ -198,7 +199,7 @@ function VideoTransformWorkspace({
                       onChange={(n) => setCropRect((p) => computeVideoCropRect(videoState.width, videoState.height, { ...p, [key]: n || 0 }))}
                     />
                   ))}
-                  <span className="font-mono-jk text-xs text-[var(--ink-muted)]">Output: {projectedSize.width}×{projectedSize.height}</span>
+                  <span className="font-mono-jk text-xs text-[var(--ink-muted)]"><ControlLabel name="Output"/>: {projectedSize.width}×{projectedSize.height}</span>
                 </div>
               </div>
             )}
@@ -211,7 +212,7 @@ function VideoTransformWorkspace({
                 <NumField label="Width:" value={targetWidth} min={32} max={3840} onChange={(n) => setTargetWidth(Math.max(32, n || 320))} />
                 {!keepAspect && <NumField label="Height:" value={targetHeight} min={32} max={2160} onChange={(n) => setTargetHeight(Math.max(32, n || 180))} />}
                 <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={keepAspect} onChange={(e) => setKeepAspect(e.target.checked)} /><span>Keep aspect</span></label>
-                <span className="font-mono-jk text-xs text-[var(--ink-muted)]">Output: {projectedSize.width}×{projectedSize.height}</span>
+                <span className="font-mono-jk text-xs text-[var(--ink-muted)]"><ControlLabel name="Output"/>: {projectedSize.width}×{projectedSize.height}</span>
               </div>
             )}
 
@@ -222,7 +223,7 @@ function VideoTransformWorkspace({
                 ))}
                 <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={flipH} onChange={(e) => setFlipH(e.target.checked)} /><span>Flip Horizontal</span></label>
                 <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={flipV} onChange={(e) => setFlipV(e.target.checked)} /><span>Flip Vertical</span></label>
-                <span className="font-mono-jk text-xs text-[var(--ink-muted)]">Output: {projectedSize.width}×{projectedSize.height}</span>
+                <span className="font-mono-jk text-xs text-[var(--ink-muted)]"><ControlLabel name="Output"/>: {projectedSize.width}×{projectedSize.height}</span>
               </div>
             )}
 
@@ -254,7 +255,7 @@ function VideoTransformWorkspace({
               <div className="flex flex-wrap items-center gap-4">
                 {mode === 'converter' && (
                   <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-                    <span>Format:</span>
+                    <span><ControlLabel name="Format"/>:</span>
                     <select value={format} onChange={(e) => setFormat(e.target.value as typeof format)} className="jk-select py-1 text-xs">
                       <option value="auto">Auto (Best Supported)</option>
                       <option value="webm-vp9">WebM (VP9)</option>
@@ -286,7 +287,7 @@ function VideoTransformWorkspace({
               {runner.result && (
                 <button type="button" onClick={() => triggerDownloadBlob(runner.result!.blob, replaceExt(`${mode}-${videoState.file.name}`, runner.result!.extension))} className="ms-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm rounded cursor-pointer">
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Download {runner.result.extension.toUpperCase()} ({formatBytes(runner.result.bytes.length)})</span>
+                  <span><ControlLabel name="Download"/> {runner.result.extension.toUpperCase()} ({formatBytes(runner.result.bytes.length)})</span>
                 </button>
               )}
             </div>
@@ -476,7 +477,7 @@ function VideoFrameExtractorBase({ mode, initialFile, onClearInitialFile }: Vide
             <NumField label={mode === 'thumbnails' ? 'Thumbnails:' : 'Frames:'} value={count} min={1} max={48} widthClass="w-16" onChange={(n) => setCount(Math.max(1, Math.min(48, n || 6)))} />
             <NumField label="Width (px):" value={targetWidth} min={64} max={1280} onChange={(n) => setTargetWidth(Math.max(64, Math.min(1280, n || 320)))} />
             <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-              <span>Format:</span>
+              <span><ControlLabel name="Format"/>:</span>
               <select value={format} onChange={(e) => setFormat(e.target.value as 'png' | 'jpg')} className="jk-select py-1 text-xs"><option value="png">PNG</option><option value="jpg">JPEG</option></select>
             </label>
             {mode === 'thumbnails' && (
@@ -495,7 +496,7 @@ function VideoFrameExtractorBase({ mode, initialFile, onClearInitialFile }: Vide
                 onClick={() => triggerDownloadBytes(createMediaZip(frames.map((f) => ({ path: f.filename, data: f.bytes }))), replaceExt(videoState.file.name, 'zip'), 'application/zip')}
                 className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm rounded cursor-pointer"
               >
-                <Package className="w-3.5 h-3.5" aria-hidden="true" /><span>Download ZIP</span>
+                <Package className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Download"/> ZIP</span>
               </button>
             )}
           </div>

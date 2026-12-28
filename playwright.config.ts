@@ -9,6 +9,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4179',
     trace: 'on-first-retry',
     launchOptions: {
+      executablePath: process.env.CHROMIUM_PATH,
       args: ['--no-proxy-server']
     }
   },

@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Copy, Download, FileUp, Play, RotateCcw, Sparkles } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -179,7 +180,7 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
 
         <button
@@ -189,7 +190,7 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Upload File</span>
+          <span><ControlLabel name="Upload File"/></span>
         </button>
 
         <button
@@ -200,7 +201,7 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </button>
 
         {has('indent') && (
@@ -414,7 +415,7 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
               </button>
               <button type="button" onClick={handleDownload} disabled={!result.output} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download</span>
+                <span><ControlLabel name="Download"/></span>
               </button>
             </div>
           </div>

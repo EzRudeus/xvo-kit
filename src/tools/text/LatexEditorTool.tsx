@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import 'katex/dist/katex.min.css';
 import {
@@ -247,7 +248,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
           <Upload className="w-3.5 h-3.5" aria-hidden="true" /><span>Import</span>
         </button>
         <button type="button" onClick={handleExportZip} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer rounded">
-          <Download className="w-3.5 h-3.5" aria-hidden="true" /><span>Export ZIP</span>
+          <Download className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Export"/> ZIP</span>
         </button>
       </div>
     );
@@ -506,7 +507,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
                   <div className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{Object.keys(p.files).length} files · main: {p.mainFile}</div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onClick={() => { setActiveProjectId(p.id); setActiveFile(p.mainFile); setPdfBytes(null); try { localStorage.setItem(ACTIVE_PROJECT_KEY, p.id); } catch { /* ignore */ } setProjectsModalOpen(false); }} className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer">Open</button>
+                  <button type="button" onClick={() => { setActiveProjectId(p.id); setActiveFile(p.mainFile); setPdfBytes(null); try { localStorage.setItem(ACTIVE_PROJECT_KEY, p.id); } catch { /* ignore */ } setProjectsModalOpen(false); }} className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"><ControlLabel name="Open"/></button>
                   {projects.length > 1 && (
                     <button type="button" aria-label={`Delete project ${p.name}`} onClick={() => { void idbDeleteLatexProject(p.id); const rem = projects.filter((x) => x.id !== p.id); setProjects(rem); if (activeProjectId === p.id && rem[0]) { setActiveProjectId(rem[0].id); setActiveFile(rem[0].mainFile); } }} className="p-1.5 text-[var(--accent-coral)] cursor-pointer">
                       <Trash2 className="w-4 h-4" />

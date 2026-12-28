@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileUp, Lock, RotateCcw, ShieldCheck, Unlock } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -122,7 +123,7 @@ export function EncryptTextView({ initialFile, onClearInitialFile }: ToolCompone
           }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </ActionBtn>
       </div>
 
@@ -246,7 +247,7 @@ export function DecryptTextView({ initialFile, onClearInitialFile }: ToolCompone
           }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </ActionBtn>
       </div>
 
@@ -370,7 +371,7 @@ export function EncryptFileView({ initialFile, onClearInitialFile }: ToolCompone
         <div className="flex flex-wrap items-center gap-3">
           <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-yellow)]">
             <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Choose File</span>
+            <span><ControlLabel name="Choose File"/></span>
           </ActionBtn>
           <div className="flex items-center gap-2 flex-1 min-w-[220px]">
             <span className="text-xs font-extrabold uppercase whitespace-nowrap">Password:</span>
@@ -416,7 +417,7 @@ export function EncryptFileView({ initialFile, onClearInitialFile }: ToolCompone
               bg="bg-[var(--accent-mint)]"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Download {result.suggestedName}</span>
+              <span><ControlLabel name="Download"/> {result.suggestedName}</span>
             </ActionBtn>
           </div>
           <EnvelopeBadges envelope={result.envelope} />
@@ -539,7 +540,7 @@ export function DecryptFileView({ initialFile, onClearInitialFile }: ToolCompone
               bg="bg-[var(--accent-mint)]"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Download {result.fileName}</span>
+              <span><ControlLabel name="Download"/> {result.fileName}</span>
             </ActionBtn>
           </div>
         </div>

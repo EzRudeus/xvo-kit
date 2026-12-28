@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   SAMPLE_SVG,
@@ -159,7 +160,7 @@ export function SvgSuite({
             className="px-3 py-1.5 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Load Sample
+            <ControlLabel name="Load Sample"/>
           </button>
           <button
             type="button"
@@ -167,7 +168,7 @@ export function SvgSuite({
             className="px-3 py-1.5 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Clear
+            <ControlLabel name="Clear"/>
           </button>
         </div>
         <span className="font-mono-jk text-[11px] font-bold text-[var(--ink-muted)]">

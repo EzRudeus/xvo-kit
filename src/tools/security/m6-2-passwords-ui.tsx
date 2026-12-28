@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -118,7 +119,7 @@ export function PasswordGeneratorView() {
           </label>
           <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Regenerate</span>
+            <span><ControlLabel name="Regenerate"/></span>
           </ActionBtn>
         </div>
 
@@ -242,7 +243,7 @@ export function PassphraseGeneratorView() {
         </label>
         <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Regenerate</span>
+          <span><ControlLabel name="Regenerate"/></span>
         </ActionBtn>
       </div>
 
@@ -311,7 +312,7 @@ export function PinGeneratorView() {
         </label>
         <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Regenerate</span>
+          <span><ControlLabel name="Regenerate"/></span>
         </ActionBtn>
       </div>
 

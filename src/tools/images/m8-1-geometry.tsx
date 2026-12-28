@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useState } from 'react';
 import {
   Crop,
@@ -459,7 +460,7 @@ export function ImageGeometryTool({
         )}
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Format:</span>
+          <span><ControlLabel name="Format"/>:</span>
           <select
             aria-label="Export format"
             value={outFormat}

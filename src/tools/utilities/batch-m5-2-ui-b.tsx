@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -175,7 +176,7 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="m52-avg-input" className="font-mono-jk text-xs font-extrabold uppercase">Numbers (comma, space, or newline separated)</label>
-            <button type="button" onClick={() => setAvgText('12, 18, 24, 24, 30, 42')} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}><RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />Sample</button>
+            <button type="button" onClick={() => setAvgText('12, 18, 24, 24, 30, 42')} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}><RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /><ControlLabel name="Sample"/></button>
           </div>
           <textarea id="m52-avg-input" rows={3} value={avgText} onChange={(e) => setAvgText(e.target.value)} className="jk-input font-mono-jk font-bold" placeholder="e.g. 10, 20, 30, 40" />
           {avgState?.error && <M52ErrorBox message={avgState.error} />}

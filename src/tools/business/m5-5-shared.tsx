@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import type { ReactNode } from 'react';
 
 export interface M55ResultMeta {
@@ -140,7 +141,7 @@ export function ScenarioTable({
             className="px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Export CSV
+            <ControlLabel name="Export"/> CSV
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -357,7 +358,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Export</span>
+          <span><ControlLabel name="Export"/></span>
         </button>
       </div>
     );
@@ -475,7 +476,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reset</span>
+                  <span><ControlLabel name="Reset"/></span>
                 </button>
               </div>
             </div>
@@ -595,7 +596,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Export CSV</span>
+                    <span><ControlLabel name="Export"/> CSV</span>
                   </button>
                 </div>
               </div>
@@ -860,7 +861,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Export JSON</span>
+                    <span><ControlLabel name="Export"/> JSON</span>
                   </button>
                 </div>
               </div>
@@ -1082,7 +1083,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Export JSON</span>
+                    <span><ControlLabel name="Export"/> JSON</span>
                   </button>
                 </div>
                 <div className="overflow-x-auto">

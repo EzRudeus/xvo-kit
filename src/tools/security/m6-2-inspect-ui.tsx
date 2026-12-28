@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -211,7 +212,7 @@ export function JwtInspectView() {
           }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </ActionBtn>
         <input
           type="text"

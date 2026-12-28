@@ -1,5 +1,5 @@
 {
-  "name": "jellykit-site",
+  "name": "xvo-kit",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -15,12 +15,17 @@
     "check:i18n": "node scripts/generate-i18n-check.mjs",
     "verify:milestone": "node scripts/verify-milestone.mjs",
     "test:unit": "vitest run",
-    "test:e2e": "HTTP_PROXY= HTTPS_PROXY= http_proxy= https_proxy= NO_PROXY=127.0.0.1,localhost playwright test"
+    "test:e2e": "HTTP_PROXY= HTTPS_PROXY= http_proxy= https_proxy= NO_PROXY=127.0.0.1,localhost playwright test",
+    "build": "npm run build:web",
+    "test": "vitest run --maxWorkers=2 --minWorkers=1 --testTimeout=30000"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "latest",
     "@fontsource-variable/noto-sans": "latest",
     "@fontsource-variable/space-grotesk": "latest",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/manrope": "^6.0.0",
+    "@jsquash/avif": "^2.1.1",
     "@pdfsmaller/pdf-encrypt-lite": "latest",
     "@siglum/engine": "latest",
     "dompurify": "latest",
@@ -29,9 +34,11 @@
     "fast-xml-parser": "latest",
     "fflate": "latest",
     "gifenc": "latest",
+    "heic-to": "^1.6.7",
     "js-yaml": "latest",
     "jsbarcode": "latest",
     "jsqr": "latest",
+    "jszip": "^3.10.2",
     "katex": "latest",
     "lucide-react": "latest",
     "mammoth": "latest",

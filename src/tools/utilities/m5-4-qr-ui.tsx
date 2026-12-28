@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Camera, CameraOff, Download, QrCode, Upload } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -422,7 +423,7 @@ export function M54QrUi({
           </div>
           <div className="space-y-1">
             <label htmlFor="m54-qr-light" className="block font-mono-jk text-[10px] font-bold uppercase">
-              Background
+              <ControlLabel name="Background"/>
             </label>
             <input
               id="m54-qr-light"
@@ -457,7 +458,7 @@ export function M54QrUi({
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
+                <span><ControlLabel name="Download"/> SVG</span>
               </button>
               <button
                 type="button"
@@ -473,7 +474,7 @@ export function M54QrUi({
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download PNG</span>
+                <span><ControlLabel name="Download"/> PNG</span>
               </button>
             </div>
           </>

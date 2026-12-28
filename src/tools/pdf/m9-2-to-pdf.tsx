@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Copy, FilePlus2, FileUp, Play, RefreshCw, Trash2 } from 'lucide-react';
 import {
@@ -454,7 +455,7 @@ export function MarkupTextToPdfTool({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Upload File</span>
+          <span><ControlLabel name="Upload File"/></span>
         </button>
 
         <button
@@ -464,7 +465,7 @@ export function MarkupTextToPdfTool({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
 
         <button
@@ -542,7 +543,7 @@ export function MarkupTextToPdfTool({
       <div className={renderedHtml ? 'grid grid-cols-1 lg:grid-cols-2 gap-4' : 'space-y-4'}>
         <div className="p-4 jk-surface space-y-2">
           <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
-            <span className="uppercase">{mode} Input</span>
+            <span className="uppercase">{mode} <ControlLabel name="Input"/></span>
             <span className="text-[var(--ink-muted)]">{sourceText.length} chars</span>
           </div>
           <textarea

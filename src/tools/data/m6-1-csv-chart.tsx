@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Download, FileUp, Play, RotateCcw } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -162,7 +163,7 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Load Sample</span>
+            <span><ControlLabel name="Load Sample"/></span>
           </button>
           <button
             type="button"
@@ -181,7 +182,7 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Clear</span>
+            <span><ControlLabel name="Clear"/></span>
           </button>
 
           <div className="flex items-center gap-1 ms-auto">

@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Calendar, Check, Copy, Download } from 'lucide-react';
 import { formatMoney, scheduleToCsv, type ScheduleRow } from '../../engines/finance-calculators';
@@ -193,7 +194,7 @@ export function ScheduleTableCard({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Export CSV</span>
+            <span><ControlLabel name="Export"/> CSV</span>
           </button>
         </div>
       </div>

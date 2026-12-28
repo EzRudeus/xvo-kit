@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Image as ImageIcon, Play, RefreshCw } from 'lucide-react';
 import {
@@ -164,7 +165,7 @@ export function BatchImagesTool({ initialFile, onClearInitialFile }: { initialFi
         </button>
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Format:</span>
+          <span><ControlLabel name="Format"/>:</span>
           <select aria-label="Output image format" value={format} onChange={(e) => setFormat(e.target.value as typeof format)} className="jk-select py-1 text-xs">
             <option value="image/webp">WebP</option>
             <option value="image/png">PNG</option>
@@ -199,7 +200,7 @@ export function BatchImagesTool({ initialFile, onClearInitialFile }: { initialFi
         )}
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Quality: {Math.round(quality * 100)}%</span>
+          <span><ControlLabel name="Quality"/>: {Math.round(quality * 100)}%</span>
           <input type="range" min={0.1} max={1} step={0.05} value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
         </label>
 
@@ -222,7 +223,7 @@ export function BatchImagesTool({ initialFile, onClearInitialFile }: { initialFi
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download ZIP</span>
+            <span><ControlLabel name="Download"/> ZIP</span>
           </button>
         )}
       </div>
@@ -246,7 +247,7 @@ export function BatchImagesTool({ initialFile, onClearInitialFile }: { initialFi
                   className="px-2.5 py-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer font-bold"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  Download
+                  <ControlLabel name="Download"/>
                 </button>
               </div>
             ))}

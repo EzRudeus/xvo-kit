@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Download, FileUp, Folder, FolderUp, Play } from 'lucide-react';
 import {
@@ -76,7 +77,7 @@ export function FileSizeAnalyzerTool({ initialFile, onClearInitialFile }: { init
 
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button type="button" onClick={() => filesRef.current?.click()} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-          <FileUp className="w-3.5 h-3.5" aria-hidden="true" /><span>Add Files</span>
+          <FileUp className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Add Files"/></span>
         </button>
         <button type="button" onClick={() => folderRef.current?.click()} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
           <FolderUp className="w-3.5 h-3.5" aria-hidden="true" /><span>Scan Folder</span>
@@ -86,7 +87,7 @@ export function FileSizeAnalyzerTool({ initialFile, onClearInitialFile }: { init
         </button>
         {items.length > 0 && (
           <button type="button" onClick={() => triggerDownload(JSON.stringify(report, null, 2), 'size-analysis.json', 'application/json')} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer ms-auto" style={{ borderRadius: 'var(--radius-sm)' }}>
-            <Download className="w-3.5 h-3.5" aria-hidden="true" /><span>Export JSON</span>
+            <Download className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Export"/> JSON</span>
           </button>
         )}
       </div>
@@ -232,7 +233,7 @@ export function FolderInspectorTool({ initialFile, onClearInitialFile }: { initi
           <FolderUp className="w-3.5 h-3.5" aria-hidden="true" /><span>Choose Folder</span>
         </button>
         <button type="button" onClick={() => filesRef.current?.click()} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-          <FileUp className="w-3.5 h-3.5" aria-hidden="true" /><span>Add Files</span>
+          <FileUp className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Add Files"/></span>
         </button>
         <button type="button" onClick={loadSampleTree} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
           <Play className="w-3.5 h-3.5" aria-hidden="true" /><span>Load Sample Tree</span>
@@ -241,10 +242,10 @@ export function FolderInspectorTool({ initialFile, onClearInitialFile }: { initi
         {inspection.totalFiles > 0 && (
           <div className="ms-auto flex items-center gap-2">
             <button type="button" onClick={() => triggerDownload(exportFolderReportCsv(inspection), 'folder-report.csv', 'text/csv')} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-              <Download className="w-3.5 h-3.5" aria-hidden="true" /><span>Export CSV</span>
+              <Download className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Export"/> CSV</span>
             </button>
             <button type="button" onClick={() => triggerDownload(JSON.stringify(inspection, null, 2), 'folder-report.json', 'application/json')} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-              <Download className="w-3.5 h-3.5" aria-hidden="true" /><span>Export JSON</span>
+              <Download className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Export"/> JSON</span>
             </button>
           </div>
         )}

@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useState, type ReactNode } from 'react';
 import { ArrowUpDown, Copy, FileOutput, FileSearch, ListFilter, Sparkles, Trash2 } from 'lucide-react';
 import {
@@ -161,10 +162,10 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
               Select All
             </button>
             <button type="button" onClick={() => syncSelection([])} className="px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={btnStyle}>
-              Clear
+              <ControlLabel name="Clear"/>
             </button>
             <span className="jk-pill bg-[var(--accent-yellow)] text-[#111111]">
-              Output: {outCount} {outCount === 1 ? 'page' : 'pages'}
+              <ControlLabel name="Output"/>: {outCount} {outCount === 1 ? 'page' : 'pages'}
             </span>
           </div>
           <div data-testid={isDelete ? 'pdf-delete-grid' : 'pdf-extract-grid'} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -385,7 +386,7 @@ export function PdfDuplicateTool(props: ToolProps) {
                 />
               </label>
             )}
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">Output: {totalOut} pages</span>
+            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto"><ControlLabel name="Output"/>: {totalOut} pages</span>
           </div>
           {mode === 'per-page-counts' && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -470,7 +471,7 @@ export function PdfDeleteBlankTool(props: ToolProps) {
             style={btnStyle}
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Remove {deleteIndices.length} Blank Page(s)</span>
+            <span><ControlLabel name="Remove"/> {deleteIndices.length} Blank Page(s)</span>
           </button>
         )
       }

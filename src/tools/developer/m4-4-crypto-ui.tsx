@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, FileUp, KeyRound, Play, RotateCcw, ShieldCheck, ShieldX } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -120,7 +121,7 @@ export function HashGeneratorView({ initialFile, onClearInitialFile }: ToolCompo
           }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </ActionBtn>
         <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer ms-1">
           <input type="checkbox" checked={uppercase} onChange={(e) => setUppercase(e.target.checked)} />
@@ -263,7 +264,7 @@ export function JwtDecoderView() {
           }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </ActionBtn>
         <div className="flex items-center gap-2 flex-1 min-w-[240px]">
           <KeyRound className="w-4 h-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />

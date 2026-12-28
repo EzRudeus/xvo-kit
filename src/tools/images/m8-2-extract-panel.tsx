@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useState } from 'react';
 import { Copy, Check, Download } from 'lucide-react';
 import {
@@ -120,7 +121,7 @@ export function M82ExtractPanel(props: {
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {copiedKey === 'json' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            Copy JSON
+            <ControlLabel name="Copy"/> JSON
           </button>
           <button
             type="button"

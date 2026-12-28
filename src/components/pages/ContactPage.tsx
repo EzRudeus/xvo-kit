@@ -1,6 +1,6 @@
 import { Code2, Mail } from 'lucide-react';
 import { useT } from '../../i18n';
-import { XLogoIcon } from '../layout/Icons';
+
 
 export function ContactPage() {
   const { t } = useT();
@@ -18,7 +18,7 @@ export function ContactPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <a
-          href="mailto:wickedcroc@gmail.com"
+          href="mailto:avixwz@gmail.com"
           className="p-5 bg-[var(--surface)] jk-tactile space-y-3"
           style={{ borderRadius: 'var(--radius-md)' }}
         >
@@ -37,36 +37,11 @@ export function ContactPage() {
           <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
             {t('pages.contact.emailDesc')}
           </p>
-          <div className="font-mono-jk text-xs font-bold underline">wickedcroc@gmail.com</div>
+          <div className="font-mono-jk text-xs font-bold underline">avixwz@gmail.com</div>
         </a>
 
         <a
-          href="https://x.com/arorabuilds"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-5 bg-[var(--surface)] jk-tactile space-y-3"
-          style={{ borderRadius: 'var(--radius-md)' }}
-        >
-          <span
-            className="w-10 h-10 inline-flex items-center justify-center"
-            style={{
-              backgroundColor: 'var(--accent-sky)',
-              color: '#111111',
-              border: '2px solid #111111',
-              borderRadius: 'var(--radius-sm)'
-            }}
-          >
-            <XLogoIcon className="w-5 h-5" />
-          </span>
-          <h2 className="text-base font-extrabold">{t('pages.contact.xTitle')}</h2>
-          <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-            {t('pages.contact.xDesc')}
-          </p>
-          <div className="font-mono-jk text-xs font-bold underline">@arorabuilds</div>
-        </a>
-
-        <a
-          href="https://github.com/jellykitsite/jellykitsite.github.io"
+          href="https://github.com/EzRudeus/xvo-kit"
           target="_blank"
           rel="noopener noreferrer"
           className="p-5 bg-[var(--surface)] jk-tactile space-y-3"
@@ -88,7 +63,7 @@ export function ContactPage() {
             {t('pages.contact.githubDesc')}
           </p>
           <div className="font-mono-jk text-xs font-bold underline truncate">
-            jellykitsite/jellykitsite.github.io
+            EzRudeus/xvo-kit
           </div>
         </a>
       </div>

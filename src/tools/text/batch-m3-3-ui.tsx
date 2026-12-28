@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, FileUp, RefreshCw, Shuffle, Trash2 } from 'lucide-react';
 import 'katex/dist/katex.min.css';
@@ -39,14 +40,14 @@ function ActionBar({ onCopy, copied, onDownload, onSample, onClear, onUpload }: 
           <input type="file" accept=".txt,.md,.html,.htm,.tex,.csv,.log" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUpload(f); e.target.value = ''; }} />
         </label>
       )}
-      {onSample && <button type="button" onClick={onSample} className="px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded">Sample</button>}
-      {onClear && <button type="button" onClick={onClear} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded"><Trash2 className="w-3.5 h-3.5" /> Clear</button>}
+      {onSample && <button type="button" onClick={onSample} className="px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded"><ControlLabel name="Sample"/></button>}
+      {onClear && <button type="button" onClick={onClear} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded"><Trash2 className="w-3.5 h-3.5" /> <ControlLabel name="Clear"/></button>}
       {onCopy && (
         <button type="button" onClick={onCopy} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer rounded">
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}<span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       )}
-      {onDownload && <button type="button" onClick={onDownload} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer rounded"><Download className="w-3.5 h-3.5" /> Download</button>}
+      {onDownload && <button type="button" onClick={onDownload} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer rounded"><Download className="w-3.5 h-3.5" /> <ControlLabel name="Download"/></button>}
     </div>
   );
 }
@@ -77,7 +78,7 @@ function LoremTool() {
           </select>
           <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(Math.max(1, Math.min(200, Number(e.target.value) || 1)))} className="jk-input w-24 font-mono-jk" aria-label="Count" />
           <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={classic} onChange={(e) => setClassic(e.target.checked)} /><span>Start with "Lorem ipsum"</span></label>
-          <button type="button" onClick={() => setNonce((n) => n + 1)} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded"><RefreshCw className="w-3.5 h-3.5" /> Regenerate</button>
+          <button type="button" onClick={() => setNonce((n) => n + 1)} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded"><RefreshCw className="w-3.5 h-3.5" /> <ControlLabel name="Regenerate"/></button>
         </div>
         <ActionBar copied={copied} onCopy={() => void copy(output)} onDownload={() => downloadTextOrBytes('lorem-ipsum.txt', output)} />
       </div>
@@ -266,7 +267,7 @@ function MarkdownSuiteTool({ slug, initialFile, onClearInitialFile }: { slug: st
               <table className="w-full text-xs font-mono-jk border-collapse">
                 <thead>
                   <tr className="border-b-2 border-[var(--ink)] text-start">
-                    <th className="py-1 px-2 text-start">Type</th><th className="py-1 px-2 text-start">Text</th><th className="py-1 px-2 text-start">URL</th><th className="py-1 px-2 text-start">Line</th>
+                    <th className="py-1 px-2 text-start"><ControlLabel name="Type"/></th><th className="py-1 px-2 text-start"><ControlLabel name="Text"/></th><th className="py-1 px-2 text-start">URL</th><th className="py-1 px-2 text-start">Line</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -426,11 +427,11 @@ function LineOpsTool({ slug, initialFile, onClearInitialFile }: { slug: string; 
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="jk-surface p-3 space-y-1.5">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">Input</div>
+          <div className="font-mono-jk text-xs font-extrabold uppercase"><ControlLabel name="Input"/></div>
           <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={14} aria-label="Text input" className="jk-input font-mono-jk text-xs leading-relaxed" />
         </div>
         <div className="jk-surface p-3 space-y-1.5">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">Output</div>
+          <div className="font-mono-jk text-xs font-extrabold uppercase"><ControlLabel name="Output"/></div>
           <textarea readOnly value={computed.output} rows={14} aria-label="Text output" className="jk-input font-mono-jk text-xs leading-relaxed" />
         </div>
       </div>

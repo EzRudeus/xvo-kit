@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { Clock, RefreshCw } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -44,7 +45,7 @@ export function UuidGeneratorView() {
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
         <ActionBtn bg="bg-[var(--accent-yellow)]" onClick={() => setNonce((n) => n + 1)}>
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Regenerate</span>
+          <span><ControlLabel name="Regenerate"/></span>
         </ActionBtn>
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
@@ -57,7 +58,7 @@ export function UuidGeneratorView() {
         </label>
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Format:</span>
+          <span><ControlLabel name="Format"/>:</span>
           <select aria-label="UUID format" value={format} onChange={(e) => setFormat(e.target.value as UuidFormat)} className="jk-select py-1 text-xs">
             <option value="standard">lowercase</option>
             <option value="uppercase">UPPERCASE</option>
@@ -172,7 +173,7 @@ export function NanoidGeneratorView() {
         <div className="flex flex-wrap items-center gap-3">
           <ActionBtn bg="bg-[var(--accent-yellow)]" onClick={() => setNonce((n) => n + 1)}>
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Regenerate</span>
+            <span><ControlLabel name="Regenerate"/></span>
           </ActionBtn>
 
           <label className="inline-flex items-center gap-1.5 text-xs font-bold">

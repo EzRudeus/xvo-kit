@@ -1,0 +1,74 @@
+import { test, expect } from '@playwright/test';
+
+test.use({ serviceWorkers: 'block' });
+test('switch locale on an open editor and preserve the input', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/tools/word-counter/');
+  const text = page.locator('main textarea').first();
+  await text.fill('three small words');
+  for (const [i, code] of [
+    'hi',
+    'ar',
+    'ur',
+    'de',
+    'es',
+    'fr',
+    'pt',
+    'bn',
+    'zh',
+    'ja',
+    'ru',
+    'en',
+  ].entries()) {
+    const width = [390, 768, 1366][i % 3];
+    await page.setViewportSize({ width, height: 855 });
+    await page.locator('.xvo-language select').selectOption(code);
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    await expect(page.locator('html')).toHaveAttribute(
+      'dir',
+      ['ar', 'ur'].includes(code) ? 'rtl' : 'ltr',
+    );
+    await expect(text).toHaveValue('three small words');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width + 1,
+    );
+  }
+  expect(errors).toEqual([]);
+});
+test('image compressor exports a decodable image of the same size', async ({ page }) => {
+  await page.goto('/tools/image-compress/');
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 80;
+    c.height = 40;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#23684e';
+    ctx.fillRect(0, 0, 80, 40);
+    return c.toDataURL().split(',')[1];
+  });
+  await page
+    .locator('main input[type=file]')
+    .first()
+    .setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  const downloaded = page.waitForEvent('download');
+  await page
+    .getByRole('button', { name: /Download \(/ })
+    .first()
+    .click();
+  const file = await downloaded;
+  const bytes = await (await import('node:fs/promises')).readFile(await file.path());
+  expect(
+    await page.evaluate(async (arr) => {
+      const img = await createImageBitmap(new Blob([new Uint8Array(arr)]));
+      return [img.width, img.height];
+    }, Array.from(bytes)),
+  ).toEqual([80, 40]);
+});
+test('open threshold image and original studio', async ({ page }) => {
+  await page.goto('/tools/threshold-image/');
+  await expect(page.locator('main section[aria-label] input[type=file]').first()).toBeAttached();
+  await page.goto('/studio/');
+  await expect(page.locator('.brand')).toBeVisible();
+});

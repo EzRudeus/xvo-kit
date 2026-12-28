@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import {
   generateBlobSvg,
@@ -101,7 +102,7 @@ function BorderRadiusPanel() {
               borderRadius: result.value
             }}
           >
-            Preview
+            <ControlLabel name="Preview"/>
           </div>
         </div>
       </div>
@@ -160,7 +161,7 @@ function BoxShadowPanel() {
                   </label>
                   {layers.length > 1 && (
                     <button type="button" onClick={() => setLayers((p) => p.filter((_, i) => i !== idx))} className="text-xs font-bold text-[var(--accent-coral)] cursor-pointer">
-                      Remove
+                      <ControlLabel name="Remove"/>
                     </button>
                   )}
                 </div>

@@ -4,23 +4,19 @@ import type { LocaleCode, ThemeMode } from '../../types/tool';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
 import {
   clearAllLocalData,
-  resetSupportDismissed,
-  setSidebarCollapsed,
   setTheme,
   usePreferences
 } from '../../state/preferences';
 
 export interface SettingsPageProps {
   onChangeLocale: (locale: LocaleCode) => void;
-  onOpenSupportDialog: () => void;
 }
 
 export function SettingsPage({
-  onChangeLocale,
-  onOpenSupportDialog
+  onChangeLocale
 }: SettingsPageProps) {
   const { t } = useT();
-  const { theme, locale, sidebarCollapsed } = usePreferences();
+  const { theme, locale } = usePreferences();
   const [cleared, setCleared] = useState(false);
 
   const themes: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
@@ -93,38 +89,6 @@ export function SettingsPage({
             </option>
           ))}
         </select>
-      </section>
-
-      {/* Workspace */}
-      <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-4">
-        <h2 className="text-base font-extrabold uppercase tracking-tight">
-          {t('pages.settings.workspaceTitle')}
-        </h2>
-
-        <label className="flex items-center justify-between gap-4 cursor-pointer">
-          <span className="text-sm font-semibold">{t('pages.settings.sidebarLabel')}</span>
-          <input
-            type="checkbox"
-            checked={sidebarCollapsed}
-            onChange={(e) => setSidebarCollapsed(e.target.checked)}
-            className="w-5 h-5 accent-[#111111] cursor-pointer"
-          />
-        </label>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <span className="text-sm font-semibold">{t('pages.settings.supportResetLabel')}</span>
-          <button
-            type="button"
-            onClick={() => {
-              resetSupportDismissed();
-              onOpenSupportDialog();
-            }}
-            className="px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ border: '2px solid #111111', borderRadius: 'var(--radius-sm)' }}
-          >
-            {t('pages.settings.supportResetBtn')}
-          </button>
-        </div>
       </section>
 
       {/* Data Wipe */}

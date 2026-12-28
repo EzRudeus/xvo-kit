@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Download, Globe, Play, Plus, RotateCcw, Send, ShieldAlert, Trash2 } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -56,7 +57,7 @@ export function CopyDownloadBar({
       </button>
       <button type="button" onClick={handleDownload} disabled={!text} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
         <Download className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>Export</span>
+        <span><ControlLabel name="Export"/></span>
       </button>
     </div>
   );
@@ -401,10 +402,10 @@ export function CurlConverterTool({ initialText }: { initialText?: string }) {
       <div className="p-3 jk-surface flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setCurlInput(SAMPLE_CURL)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-            <Play className="w-3.5 h-3.5" aria-hidden="true" /><span>Load Sample</span>
+            <Play className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Load Sample"/></span>
           </button>
           <button type="button" onClick={() => setCurlInput('')} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /><span>Clear</span>
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /><span><ControlLabel name="Clear"/></span>
           </button>
         </div>
         <div className="flex items-center gap-1.5" role="tablist" aria-label="Target output format">
@@ -425,7 +426,7 @@ export function CurlConverterTool({ initialText }: { initialText?: string }) {
         </div>
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">{target} Output</span>
+            <span className="font-mono-jk text-xs font-extrabold uppercase">{target} <ControlLabel name="Output"/></span>
             <CopyDownloadBar text={activeCode} filename={`request-${target}.${target === 'httpie' ? 'sh' : 'js'}`} />
           </div>
           {outcome.error ? <div className="p-3"><ErrorCard message={outcome.error} /></div> : <pre data-testid="m43-output" className="flex-1 min-h-[300px] p-3 font-mono-jk text-xs leading-6 overflow-auto whitespace-pre-wrap break-words">{activeCode}</pre>}

@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Archive, Download, FilePlus2, FileUp, Play, Trash2 } from 'lucide-react';
 import {
@@ -172,7 +173,7 @@ export function ZipCreateTool({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Add Files</span>
+          <span><ControlLabel name="Add Files"/></span>
         </button>
 
         {allowOpenExisting && (

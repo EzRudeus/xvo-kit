@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Download, ImagePlus, RotateCcw, Sparkles, Upload } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -266,7 +267,7 @@ export default function BatchM82Ui({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Upload className="w-3.5 h-3.5" />
-            Choose Image
+            <ControlLabel name="Choose Image"/>
           </button>
           <button
             type="button"
@@ -285,7 +286,7 @@ export default function BatchM82Ui({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset
+            <ControlLabel name="Reset"/>
           </button>
         </div>
 
@@ -322,7 +323,7 @@ export default function BatchM82Ui({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Copy className="w-3.5 h-3.5" />
-              Copy PNG
+              <ControlLabel name="Copy"/> PNG
             </button>
             <button
               type="button"
@@ -333,7 +334,7 @@ export default function BatchM82Ui({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Download className="w-3.5 h-3.5" />
-              Download {exportFormat.toUpperCase()}
+              <ControlLabel name="Download"/> {exportFormat.toUpperCase()}
             </button>
           </div>
         )}
@@ -382,7 +383,7 @@ export default function BatchM82Ui({
                   onClick={() => fileInputRef.current?.click()}
                   className="px-4 py-2 text-xs font-extrabold bg-[#111111] text-white border-2 border-[#111111] rounded cursor-pointer"
                 >
-                  Choose Image
+                  <ControlLabel name="Choose Image"/>
                 </button>
                 <button
                   type="button"

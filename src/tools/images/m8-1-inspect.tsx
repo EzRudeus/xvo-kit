@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState, type PointerEvent } from 'react';
 import {
   Check,
@@ -253,7 +254,7 @@ export function ImageDimensionsTool({
       {info && image ? (
         <div data-testid="dimensions-report" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="jk-surface p-4 flex flex-col gap-3">
-            <div className="font-mono-jk text-xs font-bold uppercase">Preview</div>
+            <div className="font-mono-jk text-xs font-bold uppercase"><ControlLabel name="Preview"/></div>
             <div className="flex-1 min-h-[200px] flex items-center justify-center rounded border-2 border-[var(--ink)] p-2" style={CHECKERBOARD_STYLE}>
               <img src={image.previewUrl} alt={info.filename} className="max-h-56 max-w-full object-contain" />
             </div>

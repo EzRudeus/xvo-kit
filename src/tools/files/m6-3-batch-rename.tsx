@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileUp, Play, Trash2 } from 'lucide-react';
 import {
@@ -101,7 +102,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Add Files</span>
+          <span><ControlLabel name="Add Files"/></span>
         </button>
 
         <button
@@ -122,7 +123,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </button>
 
         <button
@@ -207,7 +208,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
           {rule.numberingEnabled && (
             <div className="grid grid-cols-3 gap-2">
               <label className="text-xs font-bold space-y-1">
-                <span>Start</span>
+                <span><ControlLabel name="Start"/></span>
                 <input type="number" value={rule.startNumber} onChange={(e) => setRule((r) => ({ ...r, startNumber: Number(e.target.value) || 0 }))} className="jk-input py-1 px-2 text-xs font-mono-jk" />
               </label>
               <label className="text-xs font-bold space-y-1">

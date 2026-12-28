@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Download, Package } from 'lucide-react';
 import {
@@ -206,7 +207,7 @@ export function IconPackGeneratorTool({
                 <input type="color" value={themeColor} onChange={(e) => setThemeColor(e.target.value)} />
               </label>
               <label className="flex items-center justify-between font-bold">
-                <span>Background</span>
+                <span><ControlLabel name="Background"/></span>
                 <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
               </label>
             </div>
@@ -288,7 +289,7 @@ export function TextFaviconTool() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" /> Download SVG
+            <Download className="w-3.5 h-3.5" aria-hidden="true" /> <ControlLabel name="Download"/> SVG
           </button>
           <button
             type="button"
@@ -346,7 +347,7 @@ export function TextFaviconTool() {
             />
           </label>
           <label className="flex items-center justify-between font-bold">
-            <span>Text</span>
+            <span><ControlLabel name="Text"/></span>
             <input
               type="color"
               value={opts.textColor}

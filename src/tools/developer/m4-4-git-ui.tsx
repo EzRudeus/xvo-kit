@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, GitBranch, Search } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -76,7 +77,7 @@ export function ConventionalCommitView() {
           <div className="p-4 jk-surface space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block space-y-1 text-xs font-bold">
-                <span>Type</span>
+                <span><ControlLabel name="Type"/></span>
                 <select aria-label="Commit type" value={type} onChange={(e) => setType(e.target.value)} className="jk-select w-full text-xs">
                   {CONVENTIONAL_COMMIT_TYPES.map((t) => (
                     <option key={t.type} value={t.type}>{t.type} — {t.label}</option>
@@ -161,7 +162,7 @@ export function ConventionalCommitView() {
             {parsed.errors.map((e) => <ErrorBanner key={e} message={e} />)}
             {parsed.valid && (
               <div className="font-mono-jk text-xs space-y-1">
-                <div><strong>Type:</strong> {parsed.type}</div>
+                <div><strong><ControlLabel name="Type"/>:</strong> {parsed.type}</div>
                 <div><strong>Scope:</strong> {parsed.scope ?? 'none'}</div>
                 <div><strong>Breaking:</strong> {parsed.breaking ? 'Yes' : 'No'}</div>
                 <div><strong>Description:</strong> {parsed.description}</div>

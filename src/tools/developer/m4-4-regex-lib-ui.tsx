@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Search } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -64,7 +65,7 @@ export function RegexEscapeView() {
         </div>
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Output</span>
+            <span className="font-mono-jk text-xs font-extrabold uppercase"><ControlLabel name="Output"/></span>
             <CopyButton text={output} />
           </div>
           <textarea

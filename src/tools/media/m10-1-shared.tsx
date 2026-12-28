@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   analyzeAudioMetrics,
@@ -161,7 +162,7 @@ export function AudioInputPanel({
             className="px-3 py-1.5 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Choose File
+            <ControlLabel name="Choose File"/>
           </button>
           <button
             type="button"
@@ -178,7 +179,7 @@ export function AudioInputPanel({
               className="px-2.5 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Clear
+              <ControlLabel name="Clear"/>
             </button>
           )}
         </div>

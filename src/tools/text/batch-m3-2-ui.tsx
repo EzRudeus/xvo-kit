@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, Download, FileUp, Sparkles, Trash2 } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -262,7 +263,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
         <div className="flex flex-wrap items-center gap-2">
           <ActionButton accent="var(--accent-yellow)" onClick={() => setText(M32_SAMPLE_TEXTS[slug] ?? M32_SAMPLE_TEXTS['word-counter'])}>
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Sample</span>
+            <span><ControlLabel name="Sample"/></span>
           </ActionButton>
           <ActionButton onClick={() => fileInputRef.current?.click()}>
             <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -270,7 +271,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
           </ActionButton>
           <ActionButton onClick={() => { setText(''); setLoadedFileName(null); }} disabled={!text}>
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Clear</span>
+            <span><ControlLabel name="Clear"/></span>
           </ActionButton>
           {loadedFileName && <span className="jk-pill jk-pill-mint text-[11px]">{loadedFileName}</span>}
         </div>

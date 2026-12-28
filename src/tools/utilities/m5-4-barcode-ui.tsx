@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Download } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -206,7 +207,7 @@ export function M54BarcodeUi({
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
+                <span><ControlLabel name="Download"/> SVG</span>
               </button>
               <button
                 type="button"
@@ -215,7 +216,7 @@ export function M54BarcodeUi({
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download PNG</span>
+                <span><ControlLabel name="Download"/> PNG</span>
               </button>
             </div>
           </>

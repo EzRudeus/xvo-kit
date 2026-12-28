@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   ChevronDown,
@@ -250,7 +251,7 @@ export function ZipBrowserTool({ initialFile, onClearInitialFile }: { initialFil
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample ZIP</span>
+          <span><ControlLabel name="Load Sample"/> ZIP</span>
         </button>
 
         {parsed && (

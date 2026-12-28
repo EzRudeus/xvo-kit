@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { Check, Copy, Download, Sparkles } from 'lucide-react';
 import {
   encodeDelimiterLabel,
@@ -244,7 +245,7 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Format</span>
+                <span><ControlLabel name="Format"/></span>
               </button>
               <button
                 type="button"
@@ -277,7 +278,7 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Export</span>
+            <span><ControlLabel name="Export"/></span>
           </button>
         </div>
       </section>

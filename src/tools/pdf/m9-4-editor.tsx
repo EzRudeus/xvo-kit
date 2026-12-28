@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -674,7 +675,7 @@ export function PdfOverlayStudioTool({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label htmlFor="editor-color" className="block text-[11px] font-bold mb-1">
-                  Color
+                  <ControlLabel name="Color"/>
                 </label>
                 <input
                   id="editor-color"

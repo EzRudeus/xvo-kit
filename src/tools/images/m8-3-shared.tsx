@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Download, ImagePlus, Sparkles } from 'lucide-react';
 import {
@@ -162,7 +163,7 @@ export function ImageUploadBar({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <ImagePlus className="w-4 h-4" aria-hidden="true" />
-          <span>Choose Image</span>
+          <span><ControlLabel name="Choose Image"/></span>
         </button>
 
         <button

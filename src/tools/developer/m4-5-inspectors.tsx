@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, Keyboard, RefreshCw, RotateCcw } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -226,7 +227,7 @@ export function BrowserInfoWorkspace() {
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download JSON</span>
+            <span><ControlLabel name="Download"/> JSON</span>
           </button>
         </div>
       </div>
@@ -383,7 +384,7 @@ export function UserAgentWorkspace({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download JSON</span>
+            <span><ControlLabel name="Download"/> JSON</span>
           </button>
         </div>
       </div>

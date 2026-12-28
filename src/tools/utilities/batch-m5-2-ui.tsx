@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Check, Copy, Download } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -70,7 +71,7 @@ export function useM52HeaderActions(slug: string, copyText: string, exportObj: u
         </button>
         <button type="button" onClick={handleExport} disabled={!exportObj} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Export</span>
+          <span><ControlLabel name="Export"/></span>
         </button>
       </div>
     );

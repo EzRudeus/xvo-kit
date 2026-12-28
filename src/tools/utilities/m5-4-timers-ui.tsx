@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Flag, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -361,7 +362,7 @@ export function M54TimersUi({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Reset</span>
+              <span><ControlLabel name="Reset"/></span>
             </button>
           </div>
         </div>
@@ -449,7 +450,7 @@ export function M54TimersUi({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Reset</span>
+              <span><ControlLabel name="Reset"/></span>
             </button>
           </div>
 
@@ -551,7 +552,7 @@ export function M54TimersUi({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Reset</span>
+              <span><ControlLabel name="Reset"/></span>
             </button>
           </div>
         </div>

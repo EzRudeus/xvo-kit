@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, Download, Layers, Play, RefreshCw } from 'lucide-react';
 import {
@@ -383,7 +384,7 @@ export function BatchImagePipelineTool({
         )}
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Output:</span>
+          <span><ControlLabel name="Output"/>:</span>
           <select aria-label="Batch output format" value={format} onChange={(e) => setFormat(e.target.value as typeof format)} className="jk-select py-1 text-xs">
             <option value="webp">WebP</option>
             <option value="png">PNG</option>
@@ -402,7 +403,7 @@ export function BatchImagePipelineTool({
           </label>
         ) : (
           <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Quality: {Math.round(quality * 100)}%</span>
+            <span><ControlLabel name="Quality"/>: {Math.round(quality * 100)}%</span>
             <input type="range" aria-label="Batch quality" min={0.1} max={1} step={0.05} value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
           </label>
         )}
@@ -456,7 +457,7 @@ export function BatchImagePipelineTool({
                   className="px-2.5 py-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer font-bold"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  Download
+                  <ControlLabel name="Download"/>
                 </button>
               </div>
             ))}

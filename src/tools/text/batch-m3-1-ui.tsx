@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
@@ -203,7 +204,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
           className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm rounded-[var(--radius-sm)] cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Sample</span>
+          <span className="hidden sm:inline"><ControlLabel name="Sample"/></span>
         </button>
       </div>
     );
@@ -459,7 +460,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
         <div className="p-4 jk-surface flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-mono-jk text-xs font-extrabold uppercase">Input</span>
+              <span className="font-mono-jk text-xs font-extrabold uppercase"><ControlLabel name="Input"/></span>
               <span className="jk-pill bg-[var(--bg-subtle)]">
                 {inStats.chars} chars · {inStats.words} words
               </span>
@@ -474,7 +475,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
               className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold bg-[var(--surface)] text-[var(--ink)] jk-tactile-sm rounded-[var(--radius-sm)] cursor-pointer disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Clear</span>
+              <span><ControlLabel name="Clear"/></span>
             </button>
           </div>
           <textarea
@@ -490,7 +491,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
         <div className="p-4 jk-surface flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-mono-jk text-xs font-extrabold uppercase">Output</span>
+              <span className="font-mono-jk text-xs font-extrabold uppercase"><ControlLabel name="Output"/></span>
               <span className="jk-pill jk-pill-mint">
                 {outStats.chars} chars · {outStats.words} words
               </span>

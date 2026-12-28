@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import {
@@ -245,7 +246,7 @@ export function ImageWatermarkTool({
               <input type="range" min={-60} max={60} value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full" />
             </label>
             <label className="flex items-center justify-between font-bold">
-              <span>Color</span>
+              <span><ControlLabel name="Color"/></span>
               <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
             </label>
           </aside>
@@ -466,7 +467,7 @@ export function MultiImageStitchTool({
               <input type="range" min={0} max={64} value={padding} onChange={(e) => setPadding(Number(e.target.value))} className="w-full" />
             </label>
             <label className="flex items-center justify-between font-bold">
-              <span>Background</span>
+              <span><ControlLabel name="Background"/></span>
               <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
             </label>
             {direction !== 'grid' && (

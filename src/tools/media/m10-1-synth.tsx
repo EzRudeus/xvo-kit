@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   DTMF_FREQUENCIES,
@@ -269,7 +270,7 @@ export function DtmfGeneratorTool() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setSequence('')} className="px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={RADIUS_SM}>Clear</button>
+            <button type="button" onClick={() => setSequence('')} className="px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={RADIUS_SM}><ControlLabel name="Clear"/></button>
             <ActionBtn tone="var(--accent-mint)" onClick={() => { const buf = renderSequence(); stopPlayRef.current?.(); stopPlayRef.current = playBufferOnce(buf); }}>Play &amp; Render WAV</ActionBtn>
             <ActionBtn onClick={() => void renderSequence()}>Render WAV</ActionBtn>
           </div>

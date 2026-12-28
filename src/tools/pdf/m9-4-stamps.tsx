@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, Hash, ListOrdered, PanelTop, Stamp } from 'lucide-react';
 import {
@@ -351,7 +352,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="pn-format" className="block text-[11px] font-bold mb-1">Format</label>
+                    <label htmlFor="pn-format" className="block text-[11px] font-bold mb-1"><ControlLabel name="Format"/></label>
                     <select id="pn-format" value={pnFormat} onChange={(e) => setPnFormat(e.target.value as typeof pnFormat)} className="jk-select w-full text-xs">
                       <option value="page-of-total">Page N of Total</option>
                       <option value="n-only">Number Only</option>
@@ -461,7 +462,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                     <input id="date-val" type="date" value={dateValue} onChange={(e) => setDateValue(e.target.value)} className="jk-input text-xs py-1" />
                   </div>
                   <div>
-                    <label htmlFor="date-fmt" className="block text-[11px] font-bold mb-1">Format</label>
+                    <label htmlFor="date-fmt" className="block text-[11px] font-bold mb-1"><ControlLabel name="Format"/></label>
                     <select id="date-fmt" value={dateFormat} onChange={(e) => setDateFormat(e.target.value as DateStampFormat)} className="jk-select w-full text-xs">
                       <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                       <option value="MM/DD/YYYY">MM/DD/YYYY</option>
@@ -499,7 +500,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                 <input id="stamp-size" type="number" min={variant === 'watermark' ? 10 : 7} max={variant === 'watermark' ? 140 : 36} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value) || meta.defaultSize)} className="jk-input text-xs py-1" />
               </div>
               <div>
-                <label htmlFor="stamp-color" className="block text-[11px] font-bold mb-1">Color</label>
+                <label htmlFor="stamp-color" className="block text-[11px] font-bold mb-1"><ControlLabel name="Color"/></label>
                 <input id="stamp-color" type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-full h-8 border-2 border-[var(--ink)] rounded cursor-pointer bg-transparent" />
               </div>
             </div>

@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, CheckSquare, Download, ImagePlus, Sparkles, Square } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -289,7 +290,7 @@ export function SocialImageResizerWorkspace({
         )}
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Format:</span>
+          <span><ControlLabel name="Format"/>:</span>
           <select
             aria-label="Output format"
             value={format}
@@ -304,7 +305,7 @@ export function SocialImageResizerWorkspace({
 
         {format !== 'png' && (
           <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Quality {Math.round(quality * 100)}%</span>
+            <span><ControlLabel name="Quality"/> {Math.round(quality * 100)}%</span>
             <input
               type="range"
               min={0.5}
@@ -409,7 +410,7 @@ export function SocialImageResizerWorkspace({
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Save</span>
+                  <span><ControlLabel name="Save"/></span>
                 </button>
               </div>
               <div className="p-2 bg-[var(--bg-subtle)] rounded flex items-center justify-center min-h-[150px]">

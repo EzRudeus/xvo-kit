@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -65,7 +66,7 @@ export function SocialCharacterCounterWorkspace({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Sample</span>
+            <span><ControlLabel name="Sample"/></span>
           </button>
           <button
             type="button"
@@ -73,7 +74,7 @@ export function SocialCharacterCounterWorkspace({
             className="px-2.5 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Clear
+            <ControlLabel name="Clear"/>
           </button>
         </div>
       </div>
@@ -254,7 +255,7 @@ export function ThreadSplitterWorkspace({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Sample</span>
+            <span><ControlLabel name="Sample"/></span>
           </button>
           <button
             type="button"

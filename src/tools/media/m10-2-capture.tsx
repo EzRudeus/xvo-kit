@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Download, Monitor, Package, Pause, Play, Square, Trash2, Video } from 'lucide-react';
 import {
@@ -243,7 +244,7 @@ function FormatBitrateSelects({ disabled, format, onFormat, kbps, onKbps }: { di
   return (
     <>
       <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-        <span>Format:</span>
+        <span><ControlLabel name="Format"/>:</span>
         <select disabled={disabled} value={format} onChange={(e) => onFormat(e.target.value as RecorderFormat)} className="jk-select py-1 text-xs">
           <option value="auto">Auto ({mimeInfo.label})</option>
           <option value="webm-vp9">WebM (VP9)</option>
@@ -275,7 +276,7 @@ function ActiveRecordingButtons({ recState, elapsedSec, onTogglePause, onStop }:
       </button>
       <button type="button" onClick={onStop} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm rounded cursor-pointer">
         <Square className="w-3.5 h-3.5" />
-        <span>Stop</span>
+        <span><ControlLabel name="Stop"/></span>
       </button>
     </>
   );
@@ -492,7 +493,7 @@ export function WebcamPhotoTool() {
         <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} /><span>Mirror</span></label>
         <label className="inline-flex items-center gap-1.5 text-xs font-bold"><span>Filter:</span><select value={filter} onChange={(e) => setFilter(e.target.value as PhotoFilter)} className="jk-select py-1 text-xs">{(Object.keys(PHOTO_FILTERS) as PhotoFilter[]).map((k) => <option key={k} value={k}>{PHOTO_FILTERS[k].label}</option>)}</select></label>
         <label className="inline-flex items-center gap-1.5 text-xs font-bold"><span>Timer:</span><select value={countdownSec} onChange={(e) => setCountdownSec(Number(e.target.value))} className="jk-select py-1 text-xs"><option value={0}>Off</option><option value={3}>3s</option><option value={5}>5s</option></select></label>
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold"><span>Format:</span><select value={format} onChange={(e) => setFormat(e.target.value as 'png' | 'jpg')} className="jk-select py-1 text-xs"><option value="png">PNG</option><option value="jpg">JPEG</option></select></label>
+        <label className="inline-flex items-center gap-1.5 text-xs font-bold"><span><ControlLabel name="Format"/>:</span><select value={format} onChange={(e) => setFormat(e.target.value as 'png' | 'jpg')} className="jk-select py-1 text-xs"><option value="png">PNG</option><option value="jpg">JPEG</option></select></label>
         <div className="ms-auto flex flex-wrap gap-2">
           {!cam.active ? (
             <button type="button" disabled={!caps.hasGetUserMedia} onClick={() => void cam.start(false)} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm rounded cursor-pointer disabled:opacity-50">

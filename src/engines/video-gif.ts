@@ -1224,44 +1224,45 @@ export async function loadVideoElement(source: File | Blob): Promise<{
   video.crossOrigin = 'anonymous';
   video.src = objectUrl;
 
-  await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      reject(new Error('Timed out loading video metadata'));
-    }, 10_000);
-
-    const onReady = () => {
+  // Recorders can omit the WebM duration. Seek to the last frame and
+  // wait for the seek back to zero before giving the element to the editor.
+  const duration = await new Promise<number>((resolve, reject) => {
+    const timer = setTimeout(() => fail('Timed out reading video duration'), 15000);
+    let end = 0;
+    function cleanup() {
       clearTimeout(timer);
-      // Handle WebM files whose duration starts as Infinity until seeked
-      if (!Number.isFinite(video.duration) || video.duration === 0) {
-        const onSeeked = () => {
-          video.removeEventListener('seeked', onSeeked);
-          video.currentTime = 0;
-          resolve();
-        };
-        video.addEventListener('seeked', onSeeked, { once: true });
-        try {
-          video.currentTime = 1e6;
-        } catch {
-          resolve();
-        }
-      } else {
-        resolve();
-      }
+      video.onloadeddata = video.onerror = video.onseeked = null;
+    }
+    function fail(message: string) {
+      cleanup();
+      video.removeAttribute('src');
+      video.load();
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error(message));
+    }
+    function finish(seconds: number) {
+      if (!video.videoWidth || !video.videoHeight) return fail('No decodable video track');
+      cleanup();
+      resolve(seconds);
+    }
+    video.onerror = () => fail('Browser could not decode this video file');
+    video.onloadeddata = () => {
+      video.onloadeddata = null;
+      if (Number.isFinite(video.duration) && video.duration > 0) return finish(video.duration);
+      video.onseeked = () => {
+        if (end) return finish(end);
+        end = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : video.currentTime;
+        if (!Number.isFinite(end) || end <= 0 || end >= 1e6) return fail('Cannot determine this recording’s duration');
+        if (video.currentTime === 0) return finish(end);
+        video.currentTime = 0;
+      };
+      try { video.currentTime = 1e6; }
+      catch { fail('Cannot seek in this recording'); }
     };
-
-    const onError = () => {
-      clearTimeout(timer);
-      reject(new Error('Browser could not decode this video file'));
-    };
-
-    video.addEventListener('loadeddata', onReady, { once: true });
-    video.addEventListener('error', onError, { once: true });
     video.load();
   });
-
-  const width = video.videoWidth || 320;
-  const height = video.videoHeight || 180;
-  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1.0;
+  const width = video.videoWidth;
+  const height = video.videoHeight;
 
   return {
     video,

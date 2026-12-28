@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, FileUp, RotateCcw } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -137,7 +138,7 @@ export function CodeToImageWorkspace({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
 
         <button
@@ -202,7 +203,7 @@ export function CodeToImageWorkspace({
         </label>
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Size:</span>
+          <span><ControlLabel name="Size"/>:</span>
           <select aria-label="Font size" value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="jk-select py-1 text-xs">
             {[12, 14, 16, 18].map((sz) => (
               <option key={sz} value={sz}>{sz}px</option>
@@ -243,7 +244,7 @@ export function CodeToImageWorkspace({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download PNG</span>
+            <span><ControlLabel name="Download"/> PNG</span>
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, CheckCircle2, Copy, Download, FileSearch, Play } from 'lucide-react';
 import { inspectFileDetails, type FileInspectorReport } from '../../engines/zip-binary-engine';
@@ -75,7 +76,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
 
         {report && (
@@ -86,7 +87,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Export JSON</span>
+            <span><ControlLabel name="Export"/> JSON</span>
           </button>
         )}
       </div>
@@ -97,7 +98,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
             <h2 className="font-mono-jk text-xs font-extrabold uppercase pb-2" style={{ borderBlockEnd: 'var(--border)' }}>File Summary</h2>
             <dl className="grid grid-cols-2 gap-2 text-xs font-mono-jk">
               <dt className="text-[var(--ink-muted)]">Filename</dt><dd className="font-bold text-end break-all">{report.name}</dd>
-              <dt className="text-[var(--ink-muted)]">Size</dt><dd className="font-bold text-end">{report.sizeFormatted} ({report.size} B)</dd>
+              <dt className="text-[var(--ink-muted)]"><ControlLabel name="Size"/></dt><dd className="font-bold text-end">{report.sizeFormatted} ({report.size} B)</dd>
               <dt className="text-[var(--ink-muted)]">Declared MIME</dt><dd className="font-bold text-end">{report.declaredMime}</dd>
               <dt className="text-[var(--ink-muted)]">Detected Type</dt><dd className="font-bold text-end">{report.magic.formatName}</dd>
               <dt className="text-[var(--ink-muted)]">Modified</dt><dd className="font-bold text-end">{report.lastModifiedIso}</dd>

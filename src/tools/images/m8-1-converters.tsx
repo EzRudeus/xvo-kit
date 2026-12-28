@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, RefreshCw } from 'lucide-react';
 import {
@@ -145,7 +146,7 @@ export function ImageConvertTool({
 
         {targetFormat !== 'png' && (
           <label className="inline-flex items-center gap-2 text-xs font-bold">
-            <span>Quality: {Math.round(quality * 100)}%</span>
+            <span><ControlLabel name="Quality"/>: {Math.round(quality * 100)}%</span>
             <input
               type="range"
               aria-label="Output quality"
@@ -190,7 +191,7 @@ export function ImageConvertTool({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download {result.actualFormat.toUpperCase()}</span>
+            <span><ControlLabel name="Download"/> {result.actualFormat.toUpperCase()}</span>
           </button>
         )}
       </div>
@@ -348,7 +349,7 @@ export function ImageToBase64Tool({
                     ) : (
                       <>
                         <Copy className="w-3 h-3" aria-hidden="true" />
-                        <span>Copy</span>
+                        <span><ControlLabel name="Copy"/></span>
                       </>
                     )}
                   </button>

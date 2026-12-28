@@ -1,26 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LocaleCode, ParsedRoute } from './types/tool';
 import { loadLocaleBundle, setLocale, useT } from './i18n';
-import {
-  consumePendingHandoff,
-  createFileFromPastedText
-} from './state/file-handoff';
-import {
-  isSupportDismissed,
-  setSavedLocale,
-  usePreferences
-} from './state/preferences';
-import {
-  ensureAllBatchesRegistered,
-  getToolBySlug
-} from './tools/registry';
+import { consumePendingHandoff, createFileFromPastedText } from './state/file-handoff';
+import { setSavedLocale, usePreferences } from './state/preferences';
+import { ensureAllBatchesRegistered, getToolBySlug } from './tools/registry';
 import { isExtensionRuntime } from './utils/assets';
 import { buildHref, buildRoutePath, parseRoutePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
-import { SupportDialog } from './components/modals/SupportDialog';
+
 import { UniversalFileDialog } from './components/modals/UniversalFileDialog';
-import { CareerSponsorsPage } from './components/pages/CareerSponsorsPage';
+
 import { CategoryPage } from './components/pages/CategoryPage';
 import { ContactPage } from './components/pages/ContactPage';
 import { FavoritesPage } from './components/pages/FavoritesPage';
@@ -32,10 +22,7 @@ import { SettingsPage } from './components/pages/SettingsPage';
 import { ToolShell, ToolTopBarHeader } from './components/shell/ToolShell';
 
 function useHashMode(): boolean {
-  return (
-    (typeof __BUILD_TARGET__ !== 'undefined' && __BUILD_TARGET__ === 'ext') ||
-    isExtensionRuntime()
-  );
+  return (typeof __BUILD_TARGET__ !== 'undefined' && __BUILD_TARGET__ === 'ext') || isExtensionRuntime();
 }
 
 function readCurrentRawPath(hashMode: boolean): string {
@@ -47,18 +34,6 @@ function readCurrentRawPath(hashMode: boolean): string {
   return window.location.pathname || '/';
 }
 
-function hasSupportQueryParam(): boolean {
-  if (typeof window === 'undefined') return false;
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('support') === '1') return true;
-  const hashQueryIdx = window.location.hash.indexOf('?');
-  if (hashQueryIdx !== -1) {
-    const hashParams = new URLSearchParams(window.location.hash.slice(hashQueryIdx));
-    return hashParams.get('support') === '1';
-  }
-  return false;
-}
-
 export default function App() {
   const hashMode = useHashMode();
   const { locale: savedLocale } = usePreferences();
@@ -67,10 +42,7 @@ export default function App() {
   const [rawPath, setRawPath] = useState<string>(() => readCurrentRawPath(hashMode));
   const [batchesVersion, setBatchesVersion] = useState(0);
 
-  const route: ParsedRoute = useMemo(
-    () => parseRoutePath(rawPath, savedLocale),
-    [rawPath, savedLocale]
-  );
+  const route: ParsedRoute = useMemo(() => parseRoutePath(rawPath, savedLocale), [rawPath, savedLocale]);
 
   // Sync explicit URL locale into preferences & DOM
   useEffect(() => {
@@ -118,7 +90,7 @@ export default function App() {
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [hashMode, route.locale]
+    [hashMode, route.locale],
   );
 
   const handleChangeLocale = useCallback(
@@ -127,7 +99,7 @@ export default function App() {
       setSavedLocale(nextLocale);
       navigate(rawPath, nextLocale);
     },
-    [navigate, rawPath]
+    [navigate, rawPath],
   );
 
   // Modals & Universal File Router state
@@ -136,38 +108,17 @@ export default function App() {
   const [routedFile, setRoutedFile] = useState<File | null>(null);
   const [routedSource, setRoutedSource] = useState<'drop' | 'pick' | 'paste'>('pick');
   const [fileNotice, setFileNotice] = useState<string | null>(null);
-  const [supportOpen, setSupportOpen] = useState<boolean>(() => {
-    return hasSupportQueryParam() && !isSupportDismissed();
-  });
   const [globalDragOver, setGlobalDragOver] = useState(false);
   const [toolHeaderActions, setToolHeaderActions] = useState<ReactNode>(null);
 
   const hiddenFileInputRef = useRef<HTMLInputElement>(null);
 
-  // 60-second SupportDialog timer
-  useEffect(() => {
-    if (isSupportDismissed()) return;
-    if (hasSupportQueryParam()) {
-      setSupportOpen(true);
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      if (!isSupportDismissed()) {
-        setSupportOpen(true);
-      }
-    }, 60_000);
-    return () => window.clearTimeout(timer);
+  const openFileInRouter = useCallback((file: File, source: 'drop' | 'pick' | 'paste') => {
+    setFileNotice(null);
+    setRoutedFile(file);
+    setRoutedSource(source);
+    setFileDialogOpen(true);
   }, []);
-
-  const openFileInRouter = useCallback(
-    (file: File, source: 'drop' | 'pick' | 'paste') => {
-      setFileNotice(null);
-      setRoutedFile(file);
-      setRoutedSource(source);
-      setFileDialogOpen(true);
-    },
-    []
-  );
 
   const triggerClipboardPaste = useCallback(async () => {
     try {
@@ -207,9 +158,7 @@ export default function App() {
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
       ) {
         return;
       }
@@ -331,13 +280,13 @@ export default function App() {
     if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
-      document.title = `${toolMeta(route.slug).name} — ToolBox`;
+      document.title = `${toolMeta(route.slug).name} — XVO Kit`;
     } else if (route.kind === 'category') {
-      document.title = `${t(`categories.${route.category}.name`)} — ToolBox`;
+      document.title = `${t(`categories.${route.category}.name`)} — XVO Kit`;
     } else if (route.kind !== 'not-found') {
-      document.title = `${t(`nav.${route.kind}`)} — ToolBox`;
+      document.title = `${t(`nav.${route.kind}`)} — XVO Kit`;
     } else {
-      document.title = `404 — ToolBox`;
+      document.title = `404 — XVO Kit`;
     }
   }, [route, t, toolMeta]);
 
@@ -358,22 +307,18 @@ export default function App() {
       case 'favorites':
         return <FavoritesPage onNavigate={navigate} />;
       case 'career':
-        return <CareerSponsorsPage />;
+        return <ContactPage />;
       case 'contact':
         return <ContactPage />;
       case 'privacy':
         return <PrivacyPage onNavigate={navigate} />;
       case 'settings':
-        return (
-          <SettingsPage
-            onChangeLocale={(loc) => void handleChangeLocale(loc)}
-            onOpenSupportDialog={() => setSupportOpen(true)}
-          />
-        );
+        return <SettingsPage onChangeLocale={(loc) => void handleChangeLocale(loc)} />;
       case 'tool':
         if (activeTool) {
           return (
             <ToolShell
+              key={activeTool.slug}
               tool={activeTool}
               initialFile={handoffFile}
               onClearInitialFile={() => setHandoffFile(null)}
@@ -423,9 +368,7 @@ export default function App() {
             <ToolTopBarHeader tool={activeTool} onNavigate={navigate} />
           ) : undefined
         }
-        toolActionsSlot={
-          route.kind === 'tool' && activeTool ? toolHeaderActions : undefined
-        }
+        toolActionsSlot={route.kind === 'tool' && activeTool ? toolHeaderActions : undefined}
         hideFooter={route.kind === 'tool' && Boolean(activeTool)}
         onNavigate={navigate}
         onChangeLocale={(loc) => void handleChangeLocale(loc)}
@@ -450,11 +393,6 @@ export default function App() {
         onClose={() => setFileDialogOpen(false)}
         onSelectFile={openFileInRouter}
         onNavigate={navigate}
-      />
-
-      <SupportDialog
-        open={supportOpen}
-        onClose={() => setSupportOpen(false)}
       />
 
       {globalDragOver && (

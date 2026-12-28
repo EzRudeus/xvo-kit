@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   AlertTriangle,
@@ -168,7 +169,7 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Choose File</span>
+          <span><ControlLabel name="Choose File"/></span>
         </button>
 
         <button
@@ -182,7 +183,7 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
@@ -423,7 +424,7 @@ export function FileTypeDetectorTool({ initialFile, onClearInitialFile }: { init
             className="px-2.5 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer uppercase font-mono-jk"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Sample: {kind}
+            <ControlLabel name="Sample"/>: {kind}
           </button>
         ))}
       </div>

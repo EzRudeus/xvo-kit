@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
@@ -116,7 +117,7 @@ export function AddCaptionTool({
                 <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
               </label>
               <label className="flex items-center justify-between font-bold">
-                <span>Text</span>
+                <span><ControlLabel name="Text"/></span>
                 <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} />
               </label>
             </div>
@@ -260,7 +261,7 @@ export function AddTextToImageTool({
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <label className="flex items-center gap-1 font-bold">
-                      <span>Text</span>
+                      <span><ControlLabel name="Text"/></span>
                       <input
                         type="color"
                         value={layer.color}

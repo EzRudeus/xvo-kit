@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useState } from 'react';
 import {
   ArrowLeft,
@@ -151,7 +152,7 @@ export function PdfRotateTool({
               className="px-3 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Reset
+              <ControlLabel name="Reset"/>
             </button>
           </div>
 

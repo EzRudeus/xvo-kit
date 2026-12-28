@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
 import { Film, Play, Trash2, Upload } from 'lucide-react';
 import {
@@ -278,7 +279,7 @@ export function MediaDropBar({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </button>
       )}
     </div>

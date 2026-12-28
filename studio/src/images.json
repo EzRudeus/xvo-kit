@@ -1,0 +1,722 @@
+[
+  {
+    "id": "image",
+    "name": "Image Studio",
+    "key": 88,
+    "desc": "Resize and convert a batch with quality and file name controls.",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "passport",
+    "name": "Passport Photo",
+    "key": 89,
+    "desc": "Crop a portrait or prepare a 10 × 15 cm print sheet.",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "crop",
+    "name": "Crop, Rotate & Flip",
+    "key": 5,
+    "desc": "Crop to a ratio, rotate or mirror your photo live.",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "image-compressor",
+    "name": "Image Compressor",
+    "key": 2,
+    "desc": "Compare original and compressed images before saving.",
+    "multi": true,
+    "options": "Quality (%)~82~number|Output~WebP;JPEG~select"
+  },
+  {
+    "id": "image-optimizer",
+    "name": "Image Optimizer",
+    "key": 9,
+    "desc": "One-click WebP optimization for the web",
+    "multi": true,
+    "options": "Quality (%)~82~number|Output~WebP;JPEG~select"
+  },
+  {
+    "id": "batch-compressor",
+    "name": "Batch Compressor",
+    "key": 12,
+    "desc": "Compress a whole folder of images",
+    "multi": true,
+    "options": "Quality (%)~82~number|Output~WebP;JPEG~select"
+  },
+  {
+    "id": "image-converter",
+    "name": "Image Converter",
+    "key": 3,
+    "desc": "Convert images to PNG, JPEG, WebP or AVIF.",
+    "multi": true,
+    "options": "Output~PNG;JPEG;WebP;AVIF~select|Quality (%)~90~number"
+  },
+  {
+    "id": "batch-converter",
+    "name": "Batch Converter",
+    "key": 11,
+    "desc": "Convert many images to one format",
+    "multi": true,
+    "options": "Output~PNG;JPEG;WebP~select|Quality (%)~90~number"
+  },
+  {
+    "id": "image-resizer",
+    "name": "Image Resizer",
+    "key": 4,
+    "desc": "Set the width and leave height blank to keep proportions.",
+    "multi": true,
+    "options": "Width (px)~1280~number|Height (optional)~~number"
+  },
+  {
+    "id": "batch-resize",
+    "name": "Batch Resize",
+    "key": 10,
+    "desc": "Resize dozens of images at once",
+    "multi": true,
+    "options": "Width (px)~1280~number|Height (optional)~~number"
+  },
+  {
+    "id": "image-rotator",
+    "name": "Image Rotator",
+    "key": 6,
+    "desc": "Rotate, flip and straighten images",
+    "multi": true,
+    "options": "Clockwise~90;180;270~select"
+  },
+  {
+    "id": "batch-rotate",
+    "name": "Batch Rotate",
+    "key": 49,
+    "desc": "Rotate or flip many images at once",
+    "multi": true,
+    "options": "Clockwise~90;180;270~select"
+  },
+  {
+    "id": "image-viewer",
+    "name": "Image Viewer",
+    "key": 46,
+    "desc": "Browse images with arrow keys and zoom in to check details.",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "image-metadata",
+    "name": "Image Metadata",
+    "key": 7,
+    "desc": "Inspect EXIF, camera, GPS and dimensions",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "remove-metadata",
+    "name": "Remove Metadata",
+    "key": 8,
+    "desc": "Save a fresh PNG without embedded camera metadata.",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "color-extractor",
+    "name": "Color Extractor",
+    "key": 18,
+    "desc": "Pull the dominant colors out of an image",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "palette-from-image",
+    "name": "Palette from Image",
+    "key": 19,
+    "desc": "Turn a photo into a CSS-ready palette",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "image-dimensions",
+    "name": "Image Dimensions",
+    "key": 20,
+    "desc": "Width, height, aspect ratio and megapixels",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "grayscale-image",
+    "name": "Grayscale Image",
+    "key": 26,
+    "desc": "Convert a photo to black and white",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "sepia-filter",
+    "name": "Sepia Filter",
+    "key": 27,
+    "desc": "Warm vintage brown tones",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "invert-colors",
+    "name": "Invert Colors",
+    "key": 28,
+    "desc": "Negative of an image",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "vignette",
+    "name": "Vignette",
+    "key": 38,
+    "desc": "Darken the edges to focus attention",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "circle-crop",
+    "name": "Circle Crop",
+    "key": 53,
+    "desc": "Crop to a circle, for avatars and profile photos",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "jpg-to-png",
+    "name": "JPG to PNG",
+    "key": 61,
+    "desc": "Convert JPG images to PNG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "png-to-jpg",
+    "name": "PNG to JPG",
+    "key": 63,
+    "desc": "Convert PNG images to JPG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "jpg-to-webp",
+    "name": "JPG to WebP",
+    "key": 64,
+    "desc": "Convert JPG images to WebP, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "png-to-webp",
+    "name": "PNG to WebP",
+    "key": 65,
+    "desc": "Convert PNG images to WebP, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "webp-to-jpg",
+    "name": "WebP to JPG",
+    "key": 66,
+    "desc": "Convert WebP images to JPG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "webp-to-png",
+    "name": "WebP to PNG",
+    "key": 67,
+    "desc": "Convert WebP images to PNG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "avif-to-jpg",
+    "name": "AVIF to JPG",
+    "key": 68,
+    "desc": "Convert AVIF images to JPG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "avif-to-png",
+    "name": "AVIF to PNG",
+    "key": 69,
+    "desc": "Convert AVIF images to PNG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "bmp-to-png",
+    "name": "BMP to PNG",
+    "key": 70,
+    "desc": "Convert BMP images to PNG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "gif-to-png",
+    "name": "GIF to PNG",
+    "key": 71,
+    "desc": "Convert GIF images to PNG, one or many",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "remove-white-background",
+    "name": "Remove White Background",
+    "key": 78,
+    "desc": "Turn white pixels transparent, including inside letters",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "signature-extractor",
+    "name": "Signature Extractor",
+    "key": 79,
+    "desc": "Lift a handwritten signature off paper as a transparent PNG",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "image-to-ascii-art",
+    "name": "Image to ASCII Art",
+    "key": 84,
+    "desc": "Text art from an image, plain, Unicode blocks or coloured HTML",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "image-to-base64",
+    "name": "Image to Base64",
+    "key": 87,
+    "desc": "Encode an image as a Base64 data URI for HTML or CSS",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "pixelate",
+    "name": "Pixelate",
+    "key": 14,
+    "desc": "Pixelate selected areas of an image",
+    "multi": false,
+    "options": "Block size~12~number"
+  },
+  {
+    "id": "pixelate-image",
+    "name": "Pixelate Image",
+    "key": 36,
+    "desc": "Blocky pixel-art look for the whole image",
+    "multi": false,
+    "options": "Block size~12~number"
+  },
+  {
+    "id": "image-combiner",
+    "name": "Image Combiner",
+    "key": 16,
+    "desc": "Join images side by side or stacked",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "stitch-screenshots-vertical",
+    "name": "Stitch Screenshots (Vertical)",
+    "key": 54,
+    "desc": "Combine screenshots into one long image",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "stitch-images-side-by-side",
+    "name": "Stitch Images (Side by Side)",
+    "key": 55,
+    "desc": "Join images left to right",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "image-watermark",
+    "name": "Image Watermark",
+    "key": 22,
+    "desc": "Stamp text across one or many images",
+    "multi": true,
+    "options": "Text~XVO Kit|Ink~#ffffff~color|Font size~48~number"
+  },
+  {
+    "id": "meme-generator",
+    "name": "Meme Generator",
+    "key": 81,
+    "desc": "Classic top and bottom text on any image",
+    "multi": false,
+    "options": "Text~XVO Kit|Ink~#ffffff~color|Font size~48~number"
+  },
+  {
+    "id": "add-caption-to-image",
+    "name": "Add Caption to Image",
+    "key": 82,
+    "desc": "A clean caption bar above or below an image",
+    "multi": false,
+    "options": "Text~XVO Kit|Ink~#ffffff~color|Font size~48~number"
+  },
+  {
+    "id": "add-text-to-image",
+    "name": "Add Text to Image",
+    "key": 83,
+    "desc": "Place text with outline, font and position on a photo",
+    "multi": false,
+    "options": "Text~XVO Kit|Ink~#ffffff~color|Font size~48~number"
+  },
+  {
+    "id": "duotone-effect",
+    "name": "Duotone Effect",
+    "key": 29,
+    "desc": "Map shadows and highlights to two colors",
+    "multi": false,
+    "options": "Shadow~#13261e~color|Highlight~#a2dec1~color"
+  },
+  {
+    "id": "posterize-image",
+    "name": "Posterize Image",
+    "key": 30,
+    "desc": "Reduce to a few color levels",
+    "multi": false,
+    "options": "Levels~5~number"
+  },
+  {
+    "id": "black-white-threshold",
+    "name": "Black & White Threshold",
+    "key": 31,
+    "desc": "Pure black and white, adjustable cutoff",
+    "multi": false,
+    "options": "Threshold~128~number"
+  },
+  {
+    "id": "solarize",
+    "name": "Solarize",
+    "key": 44,
+    "desc": "Partially inverted, surreal tones",
+    "multi": false,
+    "options": "Threshold~128~number"
+  },
+  {
+    "id": "colorize-image",
+    "name": "Colorize Image",
+    "key": 37,
+    "desc": "Tint a whole image with one color",
+    "multi": false,
+    "options": "Color~#50ad81~color|Width or tolerance~20~number"
+  },
+  {
+    "id": "add-border-frame",
+    "name": "Add Border & Frame",
+    "key": 51,
+    "desc": "Borders, padding, shadows and a background around photos",
+    "multi": false,
+    "options": "Color~#50ad81~color|Width or tolerance~20~number"
+  },
+  {
+    "id": "remove-solid-background",
+    "name": "Remove Solid Background",
+    "key": 77,
+    "desc": "Make plain or white backgrounds transparent, logos, products, signatures",
+    "multi": false,
+    "options": "Color~#50ad81~color|Width or tolerance~20~number"
+  },
+  {
+    "id": "film-grain",
+    "name": "Film Grain",
+    "key": 39,
+    "desc": "Add analog grain and noise",
+    "multi": false,
+    "options": "Strength (grain %, blur px, gamma, degrees or tolerance)~2~number"
+  },
+  {
+    "id": "blur-image",
+    "name": "Blur Image",
+    "key": 40,
+    "desc": "Blur a whole image (for backgrounds)",
+    "multi": false,
+    "options": "Strength (grain %, blur px, gamma, degrees or tolerance)~2~number"
+  },
+  {
+    "id": "gamma-correction",
+    "name": "Gamma Correction",
+    "key": 42,
+    "desc": "Brighten or darken midtones",
+    "multi": false,
+    "options": "Strength (grain %, blur px, gamma, degrees or tolerance)~2~number"
+  },
+  {
+    "id": "hue-shift",
+    "name": "Hue Shift",
+    "key": 43,
+    "desc": "Rotate every color around the color wheel",
+    "multi": false,
+    "options": "Strength (grain %, blur px, gamma, degrees or tolerance)~2~number"
+  },
+  {
+    "id": "green-screen-remover",
+    "name": "Green Screen Remover",
+    "key": 80,
+    "desc": "Chroma-key green or blue backgrounds with spill suppression",
+    "multi": false,
+    "options": "Strength (grain %, blur px, gamma, degrees or tolerance)~2~number"
+  },
+  {
+    "id": "image-flipper",
+    "name": "Image Flipper",
+    "key": 48,
+    "desc": "Mirror an image horizontally or vertically",
+    "multi": true,
+    "options": "Direction~Horizontal;Vertical~select"
+  },
+  {
+    "id": "batch-crop-to-ratio",
+    "name": "Batch Crop to Ratio",
+    "key": 50,
+    "desc": "Crop many images to 1:1, 4:5, 16:9 and more",
+    "multi": true,
+    "options": "Aspect ratio~1:1;16:9;4:5;9:16~select"
+  },
+  {
+    "id": "rounded-corners",
+    "name": "Rounded Corners",
+    "key": 52,
+    "desc": "Round the corners of any image (transparent PNG)",
+    "multi": false,
+    "options": "Radius~45~number"
+  },
+  {
+    "id": "favicon-generator",
+    "name": "Favicon Generator",
+    "key": 73,
+    "desc": "Save a PNG or a ZIP with favicon.ico, touch and web app icons.",
+    "multi": false,
+    "options": "Icon size~64;16;32;128;180;192;256;512;1024;ZIP bundle~select"
+  },
+  {
+    "id": "app-icon-generator",
+    "name": "App Icon Generator",
+    "key": 76,
+    "desc": "Export a single size or a ZIP of mobile launcher PNGs.",
+    "multi": false,
+    "options": "Icon size~64;16;32;128;180;192;256;512;1024;ZIP bundle~select"
+  },
+  {
+    "id": "gif-maker",
+    "name": "GIF Maker",
+    "key": 72,
+    "desc": "Animated GIFs from a sequence of images",
+    "multi": true,
+    "options": "Milliseconds per frame~200~number"
+  },
+  {
+    "id": "letter-emoji-favicon",
+    "name": "Letter / Emoji Favicon",
+    "key": 74,
+    "desc": "A favicon from a letter, initials or an emoji",
+    "multi": false,
+    "options": "Text~X|Background~#17352c~color|Width~256~number|Height~256~number"
+  },
+  {
+    "id": "placeholder-image-generator",
+    "name": "Placeholder Image Generator",
+    "key": 86,
+    "desc": "Dummy images of any size as PNG, JPG, WebP or SVG",
+    "multi": false,
+    "options": "Text~X|Background~#17352c~color|Width~256~number|Height~256~number"
+  },
+  {
+    "id": "photo-editor",
+    "name": "Photo Editor",
+    "key": 0,
+    "desc": "Crop, adjust light and color, and add layers on a live canvas.",
+    "multi": false,
+    "options": "Brightness (%)~100~number|Contrast (%)~100~number|Saturation (%)~100~number|Caption"
+  },
+  {
+    "id": "image-filters",
+    "name": "Image Filters",
+    "key": 24,
+    "desc": "Tune brightness, contrast and saturation.",
+    "multi": false,
+    "options": "Brightness (%)~100~number|Contrast (%)~100~number|Saturation (%)~100~number|Caption"
+  },
+  {
+    "id": "image-effects",
+    "name": "Image Effects",
+    "key": 25,
+    "desc": "Adjust the image and add a caption.",
+    "multi": false,
+    "options": "Brightness (%)~100~number|Contrast (%)~100~number|Saturation (%)~100~number|Caption"
+  },
+  {
+    "id": "screenshot-studio",
+    "name": "Screenshot Studio",
+    "key": 1,
+    "desc": "Design a frame, background, shadow and annotations.",
+    "multi": false,
+    "options": "Background~#86cba9~color"
+  },
+  {
+    "id": "browser-mockup",
+    "name": "Browser Mockup",
+    "key": 56,
+    "desc": "Put a screenshot in a browser window",
+    "multi": false,
+    "options": "Background~#86cba9~color"
+  },
+  {
+    "id": "macos-window-frame",
+    "name": "macOS Window Frame",
+    "key": 57,
+    "desc": "Screenshot in a macOS window with traffic lights",
+    "multi": false,
+    "options": "Background~#86cba9~color"
+  },
+  {
+    "id": "windows-window-frame",
+    "name": "Windows Window Frame",
+    "key": 58,
+    "desc": "Screenshot in a Windows-style title bar",
+    "multi": false,
+    "options": "Background~#86cba9~color"
+  },
+  {
+    "id": "phone-mockup",
+    "name": "Phone Mockup",
+    "key": 59,
+    "desc": "Screenshot inside a modern phone frame",
+    "multi": false,
+    "options": "Background~#86cba9~color"
+  },
+  {
+    "id": "laptop-mockup",
+    "name": "Laptop Mockup",
+    "key": 60,
+    "desc": "Screenshot on a laptop screen",
+    "multi": false,
+    "options": "Background~#86cba9~color"
+  },
+  {
+    "id": "blur-redact",
+    "name": "Blur & Redact",
+    "key": 13,
+    "desc": "Cover a rectangle with solid black before exporting.",
+    "multi": false,
+    "options": "Left~0~number|Top~0~number|Width~100~number|Height~50~number"
+  },
+  {
+    "id": "contact-sheet",
+    "name": "Contact Sheet",
+    "key": 17,
+    "desc": "Lay out many images in a captioned grid",
+    "multi": true,
+    "options": "Columns~3~number"
+  },
+  {
+    "id": "sprite-sheet-generator",
+    "name": "Sprite Sheet Generator",
+    "key": 85,
+    "desc": "Pack icons or frames into one PNG with CSS and JSON",
+    "multi": true,
+    "options": "Columns~3~number"
+  },
+  {
+    "id": "image-splitter",
+    "name": "Image Splitter",
+    "key": 15,
+    "desc": "Cut an image into a grid of tiles",
+    "multi": false,
+    "options": "Columns~2~number|Rows~2~number"
+  },
+  {
+    "id": "image-compare",
+    "name": "Image Compare",
+    "key": 21,
+    "desc": "Compare two images using a slider or pixel differences.",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "emboss-effect",
+    "name": "Emboss Effect",
+    "key": 32,
+    "desc": "Raised relief look",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "edge-detection",
+    "name": "Edge Detection",
+    "key": 33,
+    "desc": "Sobel edges: outlines of an image",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "photo-to-pencil-sketch",
+    "name": "Photo to Pencil Sketch",
+    "key": 34,
+    "desc": "Turn a photo into a pencil drawing",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "halftone-generator",
+    "name": "Halftone Generator",
+    "key": 35,
+    "desc": "Comic-style dot screens",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "sharpen-image",
+    "name": "Sharpen Image",
+    "key": 41,
+    "desc": "Crisper detail",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "image-to-ico",
+    "name": "Image to ICO",
+    "key": 75,
+    "desc": "Convert PNG, JPG or SVG to a multi-size .ico file",
+    "multi": false,
+    "options": ""
+  },
+  {
+    "id": "color-blindness-check-image",
+    "name": "Color Blindness Check (Image)",
+    "key": 45,
+    "desc": "Approximate four kinds of color vision deficiency.",
+    "multi": false,
+    "options": "Simulate~Protanopia;Deuteranopia;Tritanopia;Achromatopsia~select"
+  },
+  {
+    "id": "heic-to-jpg",
+    "name": "HEIC to JPG",
+    "key": 62,
+    "desc": "Convert iPhone HEIC photos to JPG, one or many",
+    "multi": true,
+    "options": ""
+  },
+  {
+    "id": "remove-watermark-from-image",
+    "name": "Remove Watermark from Image",
+    "key": 23,
+    "desc": "Interpolate across a small rectangle using neighboring pixels.",
+    "multi": false,
+    "options": "Left~20~number|Top~20~number|Width~20~number|Height~20~number"
+  },
+  {
+    "id": "rotate-flip-crop-batch",
+    "name": "Rotate, Flip & Crop (Batch)",
+    "key": 47,
+    "desc": "Rotate, flip, crop to a ratio and frame, one image or hundreds",
+    "multi": true,
+    "options": "Clockwise degrees~90;180;270~select|Mirror~No;Yes~select|Ratio~1:1;16:9;9:16~select"
+  }
+]

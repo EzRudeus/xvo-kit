@@ -14,33 +14,9 @@ export function Footer({ onNavigate }: FooterProps) {
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-bold text-[var(--ink)]">{t('footer.attribution')}</span>
-          <a
-            href="https://x.com/arorabuilds"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono-jk font-bold underline hover:text-[var(--ink)]"
-          >
-            {t('footer.handle')}
-          </a>
-          <span>·</span>
-          <a
-            href="mailto:wickedcroc@gmail.com"
-            className="font-mono-jk font-bold underline hover:text-[var(--ink)]"
-          >
-            {t('footer.email')}
-          </a>
+          <span>XVO Kit · Rudy</span>
         </div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold">
-          <span className="font-mono-jk hidden md:inline">{t('footer.tagline')}</span>
-          <button
-            type="button"
-            onClick={() => onNavigate('/career/')}
-            className="hover:underline cursor-pointer"
-          >
-            {t('nav.career')}
-          </button>
+        <div className="flex gap-4 flex-wrap">
           <button
             type="button"
             onClick={() => onNavigate('/privacy/')}

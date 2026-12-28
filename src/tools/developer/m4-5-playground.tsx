@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import {
   useCallback,
   useEffect,
@@ -269,7 +270,7 @@ export function PlaygroundWorkspace({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
 
         <button
@@ -305,7 +306,7 @@ export function PlaygroundWorkspace({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download</span>
+            <span><ControlLabel name="Download"/></span>
           </button>
         </div>
       </div>

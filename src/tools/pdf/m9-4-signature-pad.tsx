@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useRef, useState } from 'react';
 import { Eraser, PenTool, Type, Upload } from 'lucide-react';
 import { renderTypedSignatureToPngBytes } from '../../engines/pdf-editor-studio';
@@ -148,7 +149,7 @@ export function SignaturePadPanel({
           }`}
         >
           <Type className="w-3 h-3" />
-          <span>Type</span>
+          <span><ControlLabel name="Type"/></span>
         </button>
         <button
           type="button"
@@ -182,7 +183,7 @@ export function SignaturePadPanel({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Eraser className="w-3 h-3" />
-              <span>Clear</span>
+              <span><ControlLabel name="Clear"/></span>
             </button>
             <button
               type="button"

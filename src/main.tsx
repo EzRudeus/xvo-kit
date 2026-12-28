@@ -2,6 +2,7 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/noto-sans';
 import './styles/tokens.css';
+import './styles/xvo.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

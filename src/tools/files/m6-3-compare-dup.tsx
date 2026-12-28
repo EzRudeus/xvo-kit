@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   ArrowLeft,
@@ -416,7 +417,7 @@ export function DuplicateFilesTool({ initialFile, onClearInitialFile }: { initia
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Add Files</span>
+          <span><ControlLabel name="Add Files"/></span>
         </button>
 
         <button
@@ -447,7 +448,7 @@ export function DuplicateFilesTool({ initialFile, onClearInitialFile }: { initia
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </button>
 
         {entries.length > 0 && (

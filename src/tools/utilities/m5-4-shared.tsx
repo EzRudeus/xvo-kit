@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -114,7 +115,7 @@ export function useM54ShellSync(
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Export</span>
+          <span><ControlLabel name="Export"/></span>
         </button>
       </div>
     );

@@ -202,7 +202,7 @@ export function ToolShell({
 
   return (
     <ToolShellContext.Provider value={contextValue}>
-      <div className="flex flex-col min-h-[calc(100vh-56px)]">
+      <div className="flex flex-col min-h-[calc(100dvh-116px)]">
         {/* Interactive Workspace */}
         <section aria-label={meta.name} className="flex-1 p-3 sm:p-5">
           <ToolErrorBoundary slug={tool.slug}>

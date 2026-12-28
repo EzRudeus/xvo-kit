@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { FileUp, Play, RotateCcw, Search } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -303,15 +304,15 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
             <div className="flex flex-wrap items-center gap-1.5">
               <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
                 <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Open</span>
+                <span><ControlLabel name="Open"/></span>
               </button>
               <button type="button" onClick={() => setInput(isCsvStudio ? SAMPLE_CSV : SAMPLE_JSON)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Sample</span>
+                <span><ControlLabel name="Sample"/></span>
               </button>
               <button type="button" onClick={() => setInput('')} disabled={!input} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Clear</span>
+                <span><ControlLabel name="Clear"/></span>
               </button>
             </div>
           </div>
@@ -442,7 +443,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                   <thead>
                     <tr className="bg-[var(--bg-subtle)]">
                       <th className="p-2 text-start border border-[var(--ink)]">Column</th>
-                      <th className="p-2 text-start border border-[var(--ink)]">Type</th>
+                      <th className="p-2 text-start border border-[var(--ink)]"><ControlLabel name="Type"/></th>
                       <th className="p-2 text-end border border-[var(--ink)]">Non-Null</th>
                       <th className="p-2 text-end border border-[var(--ink)]">Unique</th>
                       <th className="p-2 text-start border border-[var(--ink)]">Range / Mean</th>

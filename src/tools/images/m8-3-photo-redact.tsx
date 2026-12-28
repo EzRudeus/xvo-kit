@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlipHorizontal,
@@ -425,7 +426,7 @@ export function PhotoEditorTool({
                 />
                 <div className="flex items-center justify-between gap-2">
                   <label className="flex items-center gap-1.5 font-bold">
-                    <span>Text</span>
+                    <span><ControlLabel name="Text"/></span>
                     <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} />
                   </label>
                   <label className="flex items-center gap-1.5 font-bold">

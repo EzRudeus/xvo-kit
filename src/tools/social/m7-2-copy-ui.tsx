@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -304,7 +305,7 @@ export function SocialCopyFormatterWorkspace({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Sample</span>
+            <span><ControlLabel name="Sample"/></span>
           </button>
           <button
             type="button"

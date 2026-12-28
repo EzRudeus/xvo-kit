@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -160,7 +161,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Regenerate</span>
+          <span><ControlLabel name="Regenerate"/></span>
         </button>
 
         <div className="ms-auto flex items-center gap-1.5">

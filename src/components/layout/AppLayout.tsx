@@ -1,8 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
 import { Footer } from './Footer';
-import { MobileNav } from './MobileNav';
-import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 
 export interface AppLayoutProps {
@@ -30,18 +28,10 @@ export function AppLayout({
   onOpenCommandPalette,
   onOpenFilePicker,
   onTriggerPaste,
-  children
+  children,
 }: AppLayoutProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   return (
     <div className="jk-app-shell">
-      <Sidebar
-        route={route}
-        onNavigate={onNavigate}
-        onOpenSearch={onOpenCommandPalette}
-      />
-
       <div className="jk-main-column">
         <TopBar
           route={route}
@@ -53,21 +43,12 @@ export function AppLayout({
           onOpenCommandPalette={onOpenCommandPalette}
           onOpenFilePicker={onOpenFilePicker}
           onTriggerPaste={onTriggerPaste}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
         <main className="flex-1 min-w-0">{children}</main>
 
         {!hideFooter && <Footer onNavigate={onNavigate} />}
       </div>
-
-      <MobileNav
-        open={mobileMenuOpen}
-        route={route}
-        onClose={() => setMobileMenuOpen(false)}
-        onNavigate={onNavigate}
-        onOpenSearch={onOpenCommandPalette}
-      />
     </div>
   );
 }

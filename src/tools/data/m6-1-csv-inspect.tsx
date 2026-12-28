@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Copy, Download, FileUp, Play, RotateCcw } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -240,7 +241,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
 
         <button
@@ -250,7 +251,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Upload File</span>
+          <span><ControlLabel name="Upload File"/></span>
         </button>
 
         <button
@@ -261,7 +262,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </button>
 
         {tool.slug !== 'tsv-to-csv' && (
@@ -435,7 +436,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Download</span>
+                <span><ControlLabel name="Download"/></span>
               </button>
             </div>
           </div>
@@ -454,7 +455,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
                     <thead>
                       <tr className="bg-[var(--bg-subtle)]">
                         <th className="p-2 text-start border border-[var(--ink)]">Column</th>
-                        <th className="p-2 text-start border border-[var(--ink)]">Type</th>
+                        <th className="p-2 text-start border border-[var(--ink)]"><ControlLabel name="Type"/></th>
                         <th className="p-2 text-end border border-[var(--ink)]">Nulls</th>
                         <th className="p-2 text-end border border-[var(--ink)]">Unique</th>
                         <th className="p-2 text-start border border-[var(--ink)]">Stats / Top</th>

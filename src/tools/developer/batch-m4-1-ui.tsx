@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeftRight, Check, Copy, Download, Play, RotateCcw, Search, Sparkles, Square, Upload } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -509,7 +510,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
         <div className="flex flex-wrap items-center gap-1.5">
           <ActionBtn onClick={() => { setBinaryFile(null); setInput(direction === 'encode' ? defaults.sampleEncode : defaults.sampleDecode); }}>
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Sample</span>
+            <span><ControlLabel name="Sample"/></span>
           </ActionBtn>
           <ActionBtn onClick={() => fileInputRef.current?.click()}>
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
@@ -529,7 +530,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
           </ActionBtn>
           <ActionBtn onClick={() => { setBinaryFile(null); setInput(''); }}>
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Clear</span>
+            <span><ControlLabel name="Clear"/></span>
           </ActionBtn>
         </div>
       </div>
@@ -537,7 +538,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="p-4 jk-surface space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor="m41-input" className="font-mono-jk text-xs font-extrabold uppercase">Input</label>
+            <label htmlFor="m41-input" className="font-mono-jk text-xs font-extrabold uppercase"><ControlLabel name="Input"/></label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{input.length} chars</span>
           </div>
           <textarea
@@ -550,7 +551,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
 
         <div className="p-4 jk-surface space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="m41-output" className="font-mono-jk text-xs font-extrabold uppercase">Output</label>
+            <label htmlFor="m41-output" className="font-mono-jk text-xs font-extrabold uppercase"><ControlLabel name="Output"/></label>
             <div className="flex items-center gap-1.5">
               <ActionBtn onClick={() => void handleCopy()} disabled={!output} bg="bg-[var(--accent-yellow)]">
                 {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -558,7 +559,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
               </ActionBtn>
               <ActionBtn onClick={() => downloadTextFile(`${slug}-output.txt`, output)} disabled={!output} bg="bg-[var(--accent-mint)]">
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download</span>
+                <span><ControlLabel name="Download"/></span>
               </ActionBtn>
             </div>
           </div>

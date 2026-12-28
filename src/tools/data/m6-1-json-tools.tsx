@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { AlertTriangle, ArrowLeftRight, Check, CheckCircle2, Copy, Download, FileUp, Play, RotateCcw, Sparkles } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -205,7 +206,7 @@ export function JsonSpecializedTools({ tool, initialFile, onClearInitialFile }: 
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample</span>
+          <span><ControlLabel name="Load Sample"/></span>
         </button>
         <button
           type="button"
@@ -226,7 +227,7 @@ export function JsonSpecializedTools({ tool, initialFile, onClearInitialFile }: 
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Clear</span>
+          <span><ControlLabel name="Clear"/></span>
         </button>
 
         {tool.slug === 'json-diff' && (
@@ -429,7 +430,7 @@ export function JsonSpecializedTools({ tool, initialFile, onClearInitialFile }: 
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download</span>
+                  <span><ControlLabel name="Download"/></span>
                 </button>
               </div>
             </div>
