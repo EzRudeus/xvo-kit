@@ -166,6 +166,7 @@ export function resetSupportDismissed(): void {
 let mediaBound = false;
 
 export function bootPreferences(): PreferencesSnapshot {
+  if(typeof document!=='undefined') document.documentElement.dataset.density=safeStorageGet('jk_density')==='compact'?'compact':'normal';
   const theme = getTheme();
   applyThemeToDom(theme);
 
@@ -231,6 +232,7 @@ export function openLocalDb(): Promise<IDBDatabase | null> {
 }
 
 export async function clearAllLocalData(): Promise<void> {
+  if(typeof document!=='undefined') document.documentElement.dataset.density='normal';
   try {
     if (typeof localStorage !== 'undefined') {
       const keysToRemove: string[] = [];

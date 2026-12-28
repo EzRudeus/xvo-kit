@@ -19,7 +19,16 @@ export default function Flow({ open }: { open: (f: File) => void }) {
   const [items, list] = useState<Item[]>([]),
     [selected, pick] = useState(0),
     [split, slide] = useState(50);
-  const [history, set] = useState([defaults]),
+  const [history, set] = useState<Recipe[]>(() => {
+      if (typeof document === 'undefined') return [defaults];
+      const probe = document.createElement('canvas');
+      probe.width = probe.height = 1;
+      return [
+        probe.toDataURL('image/webp').startsWith('data:image/webp')
+          ? defaults
+          : { ...defaults, format: 'png' },
+      ];
+    }),
     [index, step] = useState(0),
     [prompt, write] = useState('');
   const [running, busy] = useState(false),
@@ -206,7 +215,11 @@ export default function Flow({ open }: { open: (f: File) => void }) {
         {item && (
           <>
             <div className="flow-stage">
-              <img src={source || undefined} alt="Original" />
+              <img
+                src={source || undefined}
+                alt="Original"
+                style={{ clipPath: output ? 'inset(0 ' + (100 - split) + '% 0 0)' : undefined }}
+              />
               {output && (
                 <img src={output} alt="Processed" style={{ clipPath: 'inset(0 0 0 ' + split + '%)' }} />
               )}

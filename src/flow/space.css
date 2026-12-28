@@ -163,3 +163,14 @@ body {
     transition: none !important;
   }
 }
+:root[data-density='compact'] main .jk-tactile {
+  padding: 0.65rem;
+  gap: 0.4rem;
+}
+.space-launch,
+.xvo-space {
+  font-family: var(--mono);
+}
+.xvo-nav {
+  padding-top: max(env(safe-area-inset-top), 0.5rem);
+}

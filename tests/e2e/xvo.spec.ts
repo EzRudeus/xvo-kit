@@ -72,3 +72,34 @@ test('open threshold image and reference photo editor', async ({ page }) => {
   await page.goto('/hi/tools/photo-editor/');
   await expect(page.locator('main input[type=file]').first()).toBeAttached();
 });
+
+test('Flow compares a batch without downloading until requested', async ({ page }) => {
+  test.setTimeout(90000);
+  const downloads: string[] = [];
+  page.on('download', (item) => downloads.push(item.suggestedFilename()));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'XVO Flow', exact: true }).click();
+  const modal = page.locator('.xvo-space');
+  await modal.locator('input[type=file]').setInputFiles(['public/logo.png', 'public/icons/192.png']);
+  await modal.locator('select').selectOption('png');
+  await expect(modal.getByText('Save image')).toBeVisible({ timeout: 20000 });
+  await modal.getByText(/Process all/).click();
+  await expect(modal.getByText(/Batch finished/)).toBeVisible({ timeout: 20000 });
+  await modal.getByText('Pack results').click();
+  await expect(modal.getByText('Save ZIP')).toBeVisible();
+  for (const [width, height] of [
+    [320, 700],
+    [390, 844],
+    [540, 720],
+    [720, 540],
+    [884, 1104],
+    [1280, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(await modal.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1);
+  }
+  expect(downloads).toEqual([]);
+});

@@ -3,6 +3,7 @@ type Stroke = { color: string; points: number[][] };
 export default function Pad({ board }: { board: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null),
     drawing = useRef<number | null>(null);
+  const active = useRef<Stroke | null>(null);
   const [lines, set] = useState<Stroke[]>([]),
     [color, ink] = useState('#23684e'),
     [count, step] = useState(0);
@@ -24,7 +25,7 @@ export default function Pad({ board }: { board: boolean }) {
       c.stroke();
     }
   }, [lines, count]);
-  const key = board ? 'xvo_board' : 'xvo_notes';
+  const key = board ? 'jk_board' : 'jk_notes';
   function store(mode: string) {
     try {
       if (mode === 'delete') localStorage.removeItem(key);
@@ -86,34 +87,44 @@ export default function Pad({ board }: { board: boolean }) {
             ref={ref}
             width={1280}
             height={800}
-            style={{ touchAction: 'none', width: '100%', maxHeight: '58vh', cursor: 'crosshair' }}
+            style={{ touchAction: 'none', width: 'min(100%,92vh)', height: 'auto', cursor: 'crosshair' }}
             onPointerDown={(e) => {
               if (!e.isPrimary) return;
               e.currentTarget.setPointerCapture(e.pointerId);
               drawing.current = e.pointerId;
               const [x, y] = point(e);
-              set([
-                ...lines.slice(0, count),
-                {
-                  color,
-                  points: [
-                    [x, y],
-                    [x + 0.01, y],
-                  ],
-                },
-              ]);
-              step(count + 1);
+              active.current = {
+                color,
+                points: [
+                  [x, y],
+                  [x + 0.01, y],
+                ],
+              };
+              const c = e.currentTarget.getContext('2d')!;
+              c.strokeStyle = color;
+              c.beginPath();
+              c.moveTo(x, y);
+              c.lineTo(x + 0.01, y);
+              c.stroke();
             }}
             onLostPointerCapture={(e) => {
-              if (e.pointerId === drawing.current) drawing.current = null;
+              if (e.pointerId !== drawing.current || !active.current) return;
+              set([...lines.slice(0, count), active.current]);
+              step(count + 1);
+              drawing.current = null;
+              active.current = null;
             }}
             onPointerMove={(e) => {
-              if (e.pointerId !== drawing.current) return;
-              const p = point(e);
-              set((prev) => {
-                const last = prev[prev.length - 1];
-                return [...prev.slice(0, -1), { ...last, points: [...last.points, p] }];
-              });
+              if (e.pointerId !== drawing.current || !active.current) return;
+              const stroke = active.current;
+              const [x, y] = stroke.points[stroke.points.length - 1];
+              const next = point(e);
+              const c = e.currentTarget.getContext('2d')!;
+              c.beginPath();
+              c.moveTo(x, y);
+              c.lineTo(next[0], next[1]);
+              c.stroke();
+              stroke.points.push(next);
             }}
           />
         </>

@@ -117,7 +117,10 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
     dismissSupportDialog();
     expect(isSupportDismissed()).toBe(true);
 
+    const workspaceKeys = ['jk_notes', 'jk_board', 'jk_flow', 'jk_density'];
+    workspaceKeys.forEach(key => localStorage.setItem(key,'saved'));
     await clearAllLocalData();
+    workspaceKeys.forEach(key => expect(localStorage.getItem(key)).toBeNull());
     expect(localStorage.getItem('jk_theme')).toBeNull();
     expect(localStorage.getItem('jk_support_dismissed')).toBeNull();
   });

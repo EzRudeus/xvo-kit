@@ -251,4 +251,4 @@ self.addEventListener('fetch', (event) => {
 `;
 
 fs.writeFileSync(path.join(distDir, 'sw.js'), swSource, 'utf8');
-console.log(`[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js (${precacheUrls.length} precache entries).`);
+console.log(`[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js (${startup.length} startup entries).`);

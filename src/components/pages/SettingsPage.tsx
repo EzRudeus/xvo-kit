@@ -34,6 +34,25 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
         <p className="text-sm sm:text-base text-[var(--ink-muted)]">{t('pages.settings.subtitle')}</p>
       </header>
       <Offline />
+      <label className="flow-row">
+        <input
+          type="checkbox"
+          key={String(cleared)}
+          defaultChecked={
+            typeof document !== 'undefined' && document.documentElement.dataset.density === 'compact'
+          }
+          onChange={(e) => {
+            const value = e.target.checked ? 'compact' : 'normal';
+            document.documentElement.dataset.density = value;
+            try {
+              localStorage.setItem('jk_density', value);
+            } catch {
+              /* Session only */
+            }
+          }}
+        />{' '}
+        Compact tool cards
+      </label>
 
       {/* Theme */}
       <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
