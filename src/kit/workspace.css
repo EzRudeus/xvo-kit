@@ -620,3 +620,14 @@ main.tool-page.kit-editor {
     min-height: 180px;
   }
 }
+
+/* Use the entire work surface on desktop, with a compact editor toolbar. */
+.kit-editor .trail a span {color:var(--text)}
+.kit-editor .panel:has(.editor:not([hidden])) > .drop.loaded {display:none}
+.kit-editor .panel:has(.editor:not([hidden])) #queue .row {flex-wrap:nowrap;overflow-x:auto;padding:4px}
+.kit-editor #queue [data-send] {white-space:nowrap;flex:none}
+.kit-editor #queue .item span {overflow-wrap:anywhere;min-width:0}
+.kit-editor .timeline {min-width:0}
+#chooser [data-open] small {font:500 12px/1.35 Manrope,sans-serif}
+#chooser [data-open] {position:relative;padding-left:46px}
+#chooser [data-open]::before {content:"↗";position:absolute;top:50%;left:8px;transform:translateY(-50%);background:#e7c0ed;color:#2a2723;padding:5px 8px;border-radius:6px}
