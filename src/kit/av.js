@@ -120,10 +120,68 @@ export async function run(k, [a, b, c, d, settings], files, send, valid) {
       buffers = [];
     for (const file of files) {
       if (file.size > 150000000) throw Error("Use files below 150 MB.");
-      buffers.push(await context.decodeAudioData(await file.arrayBuffer()));
+      try {
+        buffers.push(await context.decodeAudioData(await file.arrayBuffer()));
+      } catch (error) {
+        if (k !== 521) throw error;
+        const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } =
+          await import("mediabunny");
+        const input = new Input({
+          source: new BlobSource(file),
+          formats: ALL_FORMATS,
+        });
+        try {
+          const track = await input.getPrimaryAudioTrack();
+          if (!track)
+            throw Error(
+              "This video has no audio track. Choose a recording with sound.",
+            );
+          const sink = new AudioBufferSink(track),
+            parts = [];
+          let frames = 0;
+          for await (const part of sink.buffers()) {
+            if (!valid()) return;
+            frames += part.buffer.length;
+            if (frames * part.buffer.numberOfChannels > 30000000)
+              throw Error("Choose a shorter soundtrack.");
+            parts.push(part.buffer);
+          }
+          if (!parts.length) throw Error("No audio samples decoded.");
+          const first = parts[0],
+            joined = new AudioBuffer({
+              numberOfChannels: first.numberOfChannels,
+              length: frames,
+              sampleRate: first.sampleRate,
+            });
+          let offset = 0;
+          for (const part of parts) {
+            for (let i = 0; i < joined.numberOfChannels; i++)
+              joined.copyToChannel(part.getChannelData(i), i, offset);
+            offset += part.length;
+          }
+          buffers.push(joined);
+        } finally {
+          input.dispose();
+        }
+      }
       if (!valid()) return;
     }
     audio = buffers[0];
+    if (k === 521) {
+      if (!(
+        a >= 0 &&
+        b >= 0 &&
+        c >= 0 &&
+        d >= 0 &&
+        +a < (+b || audio.duration) &&
+        +b <= audio.duration
+      ))
+        throw Error("Check start, end and fade lengths.");
+      return send(
+        wav(audio, +a, +b || audio.duration, 1, 16, +c, +d),
+        "soundtrack.wav",
+      );
+    }
     if (k === 512 || k === 513) {
       const cv = canvas(1400, 300),
         ctx = cv.getContext("2d"),

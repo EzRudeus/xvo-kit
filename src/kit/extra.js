@@ -466,11 +466,25 @@ export async function run(k, args, files, send, valid) {
     const m = (b - a) / (d - c);
     return `font-size: clamp(${a}px, ${a - m * c}px + ${100 * m}vw, ${b}px);`;
   }
-  if (k === 370)
-    return files.map((x) => ({
-      path: x.webkitRelativePath || x.name,
-      bytes: x.size,
-    }));
+  if (k === 370) {
+    const types = Object.create(null);
+    for (const file of files) {
+      const ext = file.name.includes(".")
+        ? file.name.split(".").at(-1).toLowerCase()
+        : "(none)";
+      const entry = (types[ext] ??= { count: 0, bytes: 0 });
+      entry.count++;
+      entry.bytes += file.size;
+    }
+    return {
+      count: files.length,
+      types,
+      files: files.map((x) => ({
+        path: x.webkitRelativePath || x.name,
+        bytes: x.size,
+      })),
+    };
+  }
   if (k === 371)
     return Object.keys(
       (await (await import("jszip")).default.loadAsync(files[0])).files,

@@ -52,11 +52,15 @@ export async function run(
     const dest = await PDFDocument.create();
     const pages = doc.getPages(),
       n = k === 146 ? Math.ceil(pages.length / 4) * 4 : pages.length;
-    for (let i = 0; i < n; i += 2) {
+    const slots = k === 145 ? Number(a) : 2,
+      cols = Math.ceil(Math.sqrt(slots)),
+      w = 842 / cols,
+      h = 595 / Math.ceil(slots / cols);
+    for (let i = 0; i < n; i += slots) {
       const page = dest.addPage([842, 595]);
       const pair =
         k === 145
-          ? [i, i + 1]
+          ? Array.from({ length: slots }, (_, j) => i + j)
           : i % 4 === 0
             ? [n - 1 - i / 2, i / 2]
             : [i / 2, n - 1 - i / 2];
@@ -64,10 +68,13 @@ export async function run(
         const source = pages[index];
         if (!source || !source.node.Contents()) continue;
         const image = await dest.embedPage(source),
-          scale = Math.min(421 / image.width, 595 / image.height);
+          scale = Math.min(w / image.width, h / image.height);
         page.drawPage(image, {
-          x: j * 421 + (421 - image.width * scale) / 2,
-          y: (595 - image.height * scale) / 2,
+          x: (j % cols) * w + (w - image.width * scale) / 2,
+          y:
+            595 -
+            h * (1 + Math.floor(j / cols)) +
+            (h - image.height * scale) / 2,
           xScale: scale,
           yScale: scale,
         });
@@ -298,6 +305,7 @@ export async function run(
     const [r, g, b] = a.match(/\w\w/g).map((x) => parseInt(x, 16)),
       rgb = (v) => "rgb(" + v.map(Math.round).join(", ") + ")";
     return {
+      achromatopsia: rgb(Array(3).fill(0.2126 * r + 0.7152 * g + 0.0722 * b)),
       protanopia: rgb([
         0.567 * r + 0.433 * g,
         0.558 * r + 0.442 * g,
@@ -323,6 +331,7 @@ export async function run(
       "divide",
       "pow",
       "hypot",
+      "combinations",
     ].includes(a);
     requireInput(
       b !== "" && (!binary || c !== ""),
@@ -339,6 +348,20 @@ export async function run(
         subtract: () => x - y,
         multiply: () => x * y,
         divide: () => x / y,
+        combinations: () => {
+          requireInput(
+            Number.isSafeInteger(x) &&
+              Number.isSafeInteger(y) &&
+              x >= y &&
+              y >= 0 &&
+              x <= 10000,
+            "Use integers 0 ≤ r ≤ n ≤ 10000.",
+          );
+          let total = 1n;
+          for (let i = 1; i <= Math.min(y, x - y); i++)
+            total = (total * BigInt(x - i + 1)) / BigInt(i);
+          return Number(total);
+        },
         factorial: () => {
           requireInput(Number.isInteger(x) && x >= 0 && x <= 170);
           let n = 1;
@@ -412,6 +435,7 @@ export async function run(
     );
     const left = buffer.getChannelData(0);
     if (k === 520) {
+      const energy = new Float64Array(128);
       const cv = canvas(900, 128),
         ctx = cv.getContext("2d"),
         image = ctx.createImageData(900, 128);
@@ -427,6 +451,7 @@ export async function run(
             re += value * Math.cos(t);
             im += value * Math.sin(t);
           }
+          energy[y] += re * re + im * im;
           const amp = 40 * Math.log1p(8 * Math.hypot(re, im));
           image.data.set(
             [amp * 0.7, amp, amp * 0.85, 255],
@@ -434,7 +459,14 @@ export async function run(
           );
         }
       ctx.putImageData(image, 0, 0);
-      return send(await encode(cv), "spectrum.png", true);
+      send(await encode(cv), "spectrum.png", true);
+      const peak = Math.max(...energy.slice(1));
+      return {
+        dominantBandHz: peak
+          ? Math.round((energy.indexOf(peak) * buffer.sampleRate) / 256)
+          : null,
+        binWidthHz: buffer.sampleRate / 256,
+      };
     }
     if (k === 539) {
       let start = 0,

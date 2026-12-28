@@ -52,17 +52,17 @@ const fields = new Map();
 const descriptions = {
   141: "Save an unprotected copy by entering the owner password. Re-saving invalidates existing signatures.",
   143: "Change the password used to open the PDF. The owner password stays the same. Re-saving invalidates signatures.",
-  0: "Adjust brightness, contrast and saturation, then add a caption.",
-  1: "Place a screenshot in a colored browser frame.",
-  2: "Choose a quality target and output format.",
-  3: "Convert between PNG, JPEG and WebP.",
+  0: "Crop, adjust light and color, and add layers on a live canvas.",
+  1: "Design a frame, background, shadow and annotations.",
+  2: "Compare original and compressed images before saving.",
+  3: "Convert images to PNG, JPEG, WebP or AVIF.",
   13: "Cover a rectangle with solid black before exporting.",
-  21: "View RGB channel differences at matching dimensions.",
+  21: "Drag the split control or view pixel differences.",
   23: "Interpolate across a small rectangle using neighboring pixels.",
-  45: "Approximate three kinds of color vision deficiency.",
-  46: "Open and preview an image as PNG.",
-  73: "Create a square PNG icon.",
-  76: "Make a square app icon at a selected size.",
+  45: "Approximate four kinds of color vision deficiency.",
+  46: "Browse images with arrow keys and zoom in to check details.",
+  73: "Save a PNG or a ZIP with favicon.ico, touch and web app icons.",
+  76: "Export a single size or a ZIP of mobile launcher PNGs.",
   89: "Place text, signatures and images, fill fields and arrange pages.",
   90: "Preview and rotate pages, add labels and export a custom page order.",
   91: "Render a selected page at your preferred zoom.",
@@ -70,7 +70,7 @@ const descriptions = {
   94: "Split by ranges, individual pages or fixed-size groups.",
   102: "Place a text note on every page.",
   103: "Place a typed signature on selected pages. This is not a digital certificate.",
-  104: "Save one page or a page range as PNG.",
+  104: "Export a page range as PNG, JPEG or WebP.",
   107: "Copy pages into a new document. Check embedded metadata separately.",
   110: "Remove stamp and watermark annotations. Flattened marks remain.",
   112: "Export decodable embedded RGB images.",
@@ -89,7 +89,7 @@ const descriptions = {
   136: "Render one presentation slide at a time.",
   142: "Set owner and open passwords for a PDF.",
   144: "Set viewer permissions for printing, editing and copying. Readers may ignore these flags.",
-  145: "Place two pages per landscape sheet.",
+  145: "Place 2, 4, 6, 9 or 16 pages per sheet.",
   149: "Expand page edges. Annotation positions are unchanged.",
   151: "Filter and sort a CSV column, then export the result.",
   155: "Plot labeled bars, lines or points and export a PNG.",
@@ -115,31 +115,31 @@ const descriptions = {
   252: "Compact CSS whitespace and comments.",
   269: "Preview LaTeX as MathML.",
   300: "Count repeated groups of consecutive words.",
-  315: "Segment sentences using the browser locale engine.",
+  315: "Count sentences, average length and estimated English readability.",
   328: "Compare HEX, RGB, HSL, HSV and CMYK values.",
   338: "Strip metadata and compact SVG markup. Use only trusted SVGs.",
   342: "Generate a CSS text shadow.",
   351: "Approximate three color vision simulations.",
-  370: "List relative paths and sizes from a folder.",
+  370: "Summarize a folder by file type, path and size.",
   371: "Inspect names inside a ZIP archive.",
-  372: "Inspect the first 64 KiB as hexadecimal rows.",
+  372: "Inspect 64 KiB at any offset or find a text or hex sequence.",
   375: "Calculate with degrees or radians, roots, powers and logarithms.",
   398: "Calculate with degrees or radians, roots, powers and logarithms.",
-  430: "Calculate seconds remaining at the moment you run the tool.",
+  430: "Watch the time remaining or elapsed for a date.",
   446: "Adult BMI screening estimate from kilograms and centimeters.",
   447: "Mifflin–St Jeor estimate for adults aged 19–78. Not a dietary prescription.",
-  487: "Count characters, words and sentences.",
+  487: "Compare character counts with platform limits as you type.",
   493: "Generate a passphrase from a local list of 2,048 words.",
   505: "Open an XVO Kit file encrypted with your passphrase.",
   510: "Export an SSH public key and an Ed25519 private key in PKCS#8 format.",
   511: "Create an RSA-OAEP key pair in PEM format.",
   516: "Save a chosen frame to PNG.",
   520: "Render a frequency and time heatmap.",
-  521: "Decode a browser-supported video soundtrack as WAV.",
+  521: "Trim and fade a browser-supported soundtrack and save as WAV.",
   530: "Record a selected display with available system audio.",
   532: "Record microphone audio using the browser’s supported format.",
   539: "Trim leading and trailing silence.",
-  548: "Export a steady click track as WAV.",
+  548: "Choose tempo, meter and volume with accented downbeats.",
 };
 const ranges = (spec) =>
   spec.split(" ").flatMap((part) => {
@@ -279,10 +279,12 @@ define("189 428 429 430", "text", "Date or ISO timestamp");
 const img = (s, f = "", multi = false) =>
   define(s, "picture", f, "image/*", multi);
 img("2 9 12", "Quality (%)~82~number|Output~WebP;JPEG~select", true);
-img("3 11 361", "Output~PNG;JPEG;WebP~select|Quality (%)~90~number", true);
+img("3", "Output~PNG;JPEG;WebP;AVIF~select|Quality (%)~90~number", true);
+img("11 361", "Output~PNG;JPEG;WebP~select|Quality (%)~90~number", true);
 img("4 10", "Width (px)~1280~number|Height (optional)~~number", true);
 img("6 49", "Clockwise~90;180;270~select", true);
-img("7 8 18-20 26-28 38 46 53 61 63-71 78 79 84 87 496 497 486");
+img("46", "", true);
+img("7 8 18-20 26-28 38 53 61 63-71 78 79 84 87 496 497 486");
 img("14 36", "Block size~12~number");
 img("16 54 55", "", true);
 img("22 81-83", "Text~XVO Kit|Ink~#ffffff~color|Font size~48~number");
@@ -297,7 +299,7 @@ img(
 img("48", "Direction~Horizontal;Vertical~select", true);
 img("50", "Aspect ratio~1:1;16:9;4:5;9:16~select", true);
 img("52", "Radius~45~number");
-img("73 76", "Icon size~64;16;32;128;180;192;256;512;1024~select");
+img("73 76", "Icon size~64;16;32;128;180;192;256;512;1024;ZIP bundle~select");
 img("477-485");
 img("475 476", "Width~1080~number|Height~1080~number");
 img("72 529", "Milliseconds per frame~200~number", true);
@@ -310,7 +312,11 @@ const pdf = (s, f = "") => define(s, "pdf", f, ".pdf");
 pdf("94", "Pages per file~1~number|Optional groups (e.g. 1-2 / 3-4)~Auto");
 pdf("96 97 99 101 114", "Pages or ranges~1");
 pdf("100 106-108 118 120 122-124 105 134 135");
-pdf("104 137-139", "Pages or ranges~1|Scale~1.5~number");
+pdf(
+  "104",
+  "Pages or ranges~1|Scale (4.167 for 300 dpi)~1.5~number|Format~PNG;JPEG;WebP~select",
+);
+pdf("137-139", "Pages or ranges~1|Scale~1.5~number");
 pdf("113", "Page number~1~number|Scale~1.5~number");
 pdf("109 117 102", "Text~Draft|Size~20~number");
 pdf("111 119", "Starting number~1~number");
@@ -318,9 +324,21 @@ pdf("140", "Keep~Odd;Even~select");
 pdf("147 149", "Points per side~24~number");
 pdf("148", "Scale (%)~75~number");
 define("128", "pdf", "Text~~area");
-define("362 365 366 368 369 372", "files", "", "*/*", true);
+define(
+  "372",
+  "files",
+  "Byte offset~0~number|Search mode~Off;Text;Hex~select|Find",
+  "*/*",
+);
+define("362 365 366 368 369", "files", "", "*/*", true);
 define("367", "files", "Prefix~file", "*/*", true);
-define("512 513 521 537 538 540", "media", "", "audio/*,video/*");
+define(
+  "521",
+  "media",
+  "Start (s)~0~number|End (0 for full track)~0~number|Fade in (s)~0~number|Fade out (s)~0~number",
+  "audio/*,video/*",
+);
+define("512 513 537 538 540", "media", "", "audio/*,video/*");
 define(
   "523",
   "media",
@@ -514,9 +532,10 @@ extra("504 505", "Passphrase~~password", "*/*");
 extra("506 507", "Passphrase~~password|Text~~area");
 extra("509 511", "RSA modulus~3072;2048;4096~select");
 extra("508", "Base32 secret~~password");
+
+extra("371", "", ".zip");
 extra("547", "Keypad sequence~123#");
 extra("548", "Beats per minute~100~number|Beats~32~number");
-extra("371", "", ".zip");
 extra("370", "", "*/*", true);
 img(
   "0 24 25",
@@ -528,7 +547,7 @@ img("17 85", "Columns~3~number", true);
 img("15", "Columns~2~number|Rows~2~number");
 img("21", "", true);
 img("32-35 41 75");
-img("45", "Simulate~Protanopia;Deuteranopia;Tritanopia~select");
+img("45", "Simulate~Protanopia;Deuteranopia;Tritanopia;Achromatopsia~select");
 pdf("91 136", "Page number~1~number|Zoom~1.5~number");
 pdf(
   "89 90 103",
@@ -551,7 +570,7 @@ advanced("264", "IPv4 address~127.0.0.1");
 advanced("351", "Color~#3ac194~color");
 advanced(
   "375 398",
-  "Operation~sin;cos;tan;asin;acos;atan;sqrt;cbrt;exp;log;log10;log2;pow;hypot;factorial;add;subtract;multiply;divide;abs;round;floor;ceil~select|First value~1~number|Second value~2~number|Angle unit~Radians;Degrees~select",
+  "Operation~sin;cos;tan;asin;acos;atan;sqrt;cbrt;exp;log;log10;log2;pow;hypot;combinations;factorial;add;subtract;multiply;divide;abs;round;floor;ceil~select|First value~1~number|Second value~2~number|Angle unit~Radians;Degrees~select",
 );
 advanced("446", "Adult weight (kg)~~number|Height (cm)~~number");
 advanced(
@@ -563,7 +582,8 @@ advanced("510", "");
 advanced("62", "", ".heic,.heif");
 advanced("130-132", "", ".docx,.pptx,.xlsx");
 advanced("142 144", "Owner password~~password|Open password~~password", ".pdf");
-advanced("145 146", "", ".pdf");
+advanced("145", "Pages per sheet~2;4;6;9;16~select", ".pdf");
+advanced("146", "", ".pdf");
 advanced("110", "", ".pdf");
 advanced("520 539", "", "audio/*");
 advanced("535 536", "Tempo multiplier or semitones~1.2~number", "audio/*");

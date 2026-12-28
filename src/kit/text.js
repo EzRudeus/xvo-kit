@@ -502,6 +502,29 @@ export async function run(
       ].length,
       readingSecondsAt200WPM: Math.ceil(words.length * 0.3),
     };
+    if (k === 315) {
+      stats.wordsPerSentence = stats.sentences
+        ? words.length / stats.sentences
+        : 0;
+      const syllables = words.reduce(
+        (total, w) =>
+          total +
+          Math.max(
+            1,
+            w
+              .toLowerCase()
+              .replace(/e$/, "")
+              .match(/[aeiouy]+/g)?.length || 0,
+          ),
+        0,
+      );
+      if (words.length)
+        stats.estimatedEnglishReadingEase = +(
+          206.835 -
+          1.015 * stats.wordsPerSentence -
+          (84.6 * syllables) / words.length
+        ).toFixed(1);
+    }
     return stats;
   }
   if (k === 275) return [...new Set(lines)].join("\n");

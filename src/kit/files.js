@@ -1,4 +1,4 @@
-export async function run(k, [prefix], files, send) {
+export async function run(k, [prefix, mode, term], files, send, valid) {
   if (k === 367) {
     const { default: Zip } = await import("jszip"),
       zip = new Zip();
@@ -14,11 +14,69 @@ export async function run(k, [prefix], files, send) {
   if (k === 369 && files.length !== 2) throw Error("Choose two files.");
   const results = [];
   for (const f of files) {
+    if (k === 372) {
+      let offset = Number(prefix);
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset >= f.size)
+        throw Error("Choose a byte offset inside the file.");
+      if (mode !== "Off") {
+        const clean = term.replace(/\s/g, "");
+        if (
+          !term ||
+          term.length > 4096 ||
+          (mode === "Hex" && !/^(?:[a-f0-9]{2})+$/i.test(clean))
+        )
+          throw Error("Enter text or pairs of hex digits.");
+        const needle =
+          mode === "Hex"
+            ? Uint8Array.from(clean.match(/../g), (v) => parseInt(v, 16))
+            : new TextEncoder().encode(term);
+        let found = false;
+        while (offset < f.size && valid()) {
+          const chunk = new Uint8Array(
+            await f
+              .slice(offset, offset + 1048576 + needle.length - 1)
+              .arrayBuffer(),
+          );
+          for (
+            let i = chunk.indexOf(needle[0]);
+            i >= 0;
+            i = chunk.indexOf(needle[0], i + 1)
+          )
+            if (needle.every((b, j) => chunk[i + j] === b)) {
+              offset += i;
+              found = true;
+              break;
+            }
+          if (found) break;
+          offset += 1048576;
+        }
+        if (!found) return "No matching bytes";
+      }
+      const bytes = new Uint8Array(
+        await f.slice(offset, offset + 65536).arrayBuffer(),
+      );
+      const rows = [];
+      for (let i = 0; i < bytes.length; i += 16) {
+        const row = bytes.subarray(i, i + 16);
+        rows.push(
+          (offset + i).toString(16).padStart(8, "0") +
+            "  " +
+            Array.from(row, (b) => b.toString(16).padStart(2, "0"))
+              .join(" ")
+              .padEnd(47) +
+            "  " +
+            Array.from(row, (b) =>
+              b >= 32 && b < 127 ? String.fromCharCode(b) : ".",
+            ).join(""),
+        );
+      }
+      return rows.join("\n");
+    }
     const data = new Uint8Array(await f.slice(0, 65536).arrayBuffer());
     const hex = Array.from(data, (v) => v.toString(16).padStart(2, "0")).join(
       "",
     );
-    if (k === 372) return hex.match(/.{1,32}/g)?.join("\n") || "Empty file";
+
     const signature = Object.entries({
       25504446: "PDF",
       "89504e47": "PNG",

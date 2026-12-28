@@ -131,7 +131,10 @@ export async function run(id, fs, args, valid, { link, output, status }) {
   if (id === "hash") {
     const hashes = [];
     for (const f of must()) {
-      const b = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
+      const b = await crypto.subtle.digest(
+        args.hashMode || "SHA-256",
+        await f.arrayBuffer(),
+      );
       hashes.push(
         Array.from(new Uint8Array(b), (n) =>
           n.toString(16).padStart(2, "0"),
@@ -140,7 +143,20 @@ export async function run(id, fs, args, valid, { link, output, status }) {
           f.name,
       );
     }
-    result = () => output(hashes.join("\n"), "checksums.sha256");
+    const expected = args.expected?.trim().toLowerCase();
+    if (expected)
+      hashes.forEach(
+        (line, i) =>
+          (hashes[i] =
+            (line.split(" ")[0] === expected ? "Match · " : "Mismatch · ") +
+            line),
+      );
+    result = () =>
+      output(
+        hashes.join("\n"),
+        "checksums." +
+          (args.hashMode || "SHA-256").toLowerCase().replace("-", ""),
+      );
   }
   if (id === "merge" || id === "split") {
     const { PDFDocument } = await import("pdf-lib");

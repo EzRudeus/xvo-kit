@@ -74,6 +74,41 @@ export async function run(k, [a, b, d, e], files, send, valid) {
         await import("./effects.js")
       ).effect(k, [a, b, d, e], images, send);
     const first = images[0];
+    if ((k === 73 || k === 76) && a === "ZIP bundle") {
+      const { default: Zip } = await import("jszip");
+      const zip = new Zip();
+      const sizes =
+        k === 73
+          ? [16, 32, 48, 96, 180, 192, 512]
+          : [
+              20, 29, 40, 48, 58, 60, 72, 76, 80, 87, 96, 114, 120, 144, 152,
+              167, 180, 192, 256, 512, 1024,
+            ];
+      for (const size of sizes) {
+        const icon = canvas(size, size),
+          scale = size / Math.max(first.width, first.height),
+          w = first.width * scale,
+          h = first.height * scale;
+        icon
+          .getContext("2d")
+          .drawImage(first, (size - w) / 2, (size - h) / 2, w, h);
+        const png = await encode(icon);
+        zip.file(
+          (k === 73 && size === 180 ? "apple-touch-icon" : "icon-" + size) +
+            ".png",
+          png,
+        );
+        if (k === 73 && size === 32) {
+          const head = new Uint8Array([
+            0, 0, 1, 0, 1, 0, 32, 32, 0, 0, 1, 0, 32, 0, 0, 0, 0, 0, 22, 0, 0,
+            0,
+          ]);
+          new DataView(head.buffer).setUint32(14, png.size, true);
+          zip.file("favicon.ico", new Blob([head, png]));
+        }
+      }
+      return send(await zip.generateAsync({ type: "blob" }), "icons.zip");
+    }
     if (k === 20)
       return {
         width: first.width,
@@ -316,7 +351,17 @@ export async function run(k, [a, b, d, e], files, send, valid) {
             .map(([x]) => "#" + x.toString(16).padStart(6, "0"));
         g.putImageData(image, 0, 0);
       }
-      const result = await encode(c, "image/" + format.toLowerCase(), q / 100);
+      const result =
+        format === "AVIF"
+          ? new Blob(
+              [
+                await (
+                  await import("./avif.js")
+                ).default(g.getImageData(0, 0, w, h), { quality: q, speed: 7 }),
+              ],
+              { type: "image/avif" },
+            )
+          : await encode(c, "image/" + format.toLowerCase(), q / 100);
       send(
         result,
         "image-" + (index + 1) + "." + result.type.split("/")[1],

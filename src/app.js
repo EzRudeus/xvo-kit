@@ -208,6 +208,7 @@ function clear() {
 let current;
 export function render(t = current) {
   clearTimeout(previewTimer);
+  clearInterval(clockTick);
   current = t;
   editor?.dispose();
   editor = null;
@@ -230,13 +231,17 @@ export function render(t = current) {
     esc(t.desc) +
     "</p>" +
     (fileTools.includes(active) ? drop() + '<div id="queue"></div>' : "") +
-    (audioIds.includes(active)
-      ? audioUI(active)
-      : media
-        ? mediaUI(active)
-        : t.engine
-          ? '<div class="tool-fields">' + form(t, esc) + "</div>"
-          : controls(active, get, esc)) +
+    (isStudio(t)
+      ? '<div id="imageStudio"></div>'
+      : active === "hash"
+        ? '<div class="row"><label>Algorithm<select id="hashMode"><option>SHA-256</option><option>SHA-384</option><option>SHA-512</option><option>SHA-1</option></select></label><label>Expected digest (optional)<input id="expected"></label></div>'
+        : audioIds.includes(active)
+          ? audioUI(active)
+          : media
+            ? mediaUI(active)
+            : t.engine
+              ? '<div class="tool-fields">' + form(t, esc) + "</div>"
+              : controls(active, get, esc)) +
     '<div id="live"></div><div class="row"><button class="primary" id="run">' +
     (actions[active] ||
       {
@@ -263,7 +268,9 @@ export function render(t = current) {
     message +
     '<div id="out"></div></section>';
   const panel = $("#workbench .panel");
-  panel.dataset.engine = t.engine || active;
+  panel.dataset.engine = isStudio(t) ? "studio" : t.engine || active;
+  if (isStudio(t))
+    $("#run").textContent = t.key === 3 ? "Convert images" : "Export image";
   if (
     t.accept ||
     media ||
@@ -355,9 +362,71 @@ export function render(t = current) {
       '<label class="speed">Reading speed (words per minute)<input type="number" id="speed" value="220" min="1"></label>',
     );
   }
+  if (t.key === 430 || t.key === 487) {
+    const display = document.createElement("p");
+    $("#arg0").after(display);
+    const refresh = () => {
+      const v = $("#arg0")?.value || "";
+      if (t.key === 430) {
+        const ms = Date.parse(v) - Date.now(),
+          s = Math.floor(Math.abs(ms) / 1000);
+        display.textContent = Number.isFinite(s)
+          ? Math.floor(s / 86400) +
+            "d " +
+            Math.floor((s / 3600) % 24) +
+            "h " +
+            Math.floor((s / 60) % 60) +
+            "m " +
+            (s % 60) +
+            "s " +
+            (ms < 0 ? "elapsed" : "remaining")
+          : "";
+      } else {
+        const count = Array.from(v).length;
+        display.textContent =
+          Object.entries({
+            X: 280,
+            Instagram: 2200,
+            LinkedIn: 3000,
+            TikTok: 4000,
+            YouTube: 5000,
+            SMS: 160,
+          })
+            .map(([name, n]) => name + " " + count + "/" + n)
+            .join(" · ") + " (approximate)";
+      }
+    };
+    $("#arg0").addEventListener("input", refresh);
+    if (t.key === 430) clockTick = setInterval(refresh, 1000);
+    refresh();
+  }
+  if ([375, 398].includes(t.key)) {
+    const history = document.createElement("div");
+    history.className = "row";
+    history.id = "localHistory";
+    $(".tool-fields").after(history);
+    let memory = 0;
+    for (const op of ["M+", "MR", "MC", "Clear history"]) {
+      const b = document.createElement("button");
+      b.textContent = op;
+      b.onclick = () => {
+        if (op === "M+") memory += Number($("#out pre")?.textContent) || 0;
+        if (op === "MC") memory = 0;
+        if (op === "MR") {
+          $("#arg1").value = memory;
+          $("#arg1").dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        if (op === "Clear history")
+          history.querySelectorAll("[data-value]").forEach((el) => el.remove());
+        b.title = "Memory " + memory;
+      };
+      history.append(b);
+    }
+  }
   if (files.length) queue();
   preview();
 }
+const isStudio = (t) => [0, 1, 2, 3, 21, 46].includes(t?.key);
 function queue() {
   clear();
   editor?.dispose();
@@ -396,6 +465,28 @@ function queue() {
         "</div>",
     )
     .join("");
+  if (isStudio(current)) {
+    const host = $("#imageStudio");
+    host.replaceChildren();
+    if (!files.length) return;
+    const controller = new AbortController(),
+      snapshot = [...files],
+      key = current.key;
+    const work = import("./kit/imageStudio.js").then((m) =>
+      m.mount(host, key, snapshot, controller.signal, clear),
+    );
+    work.catch((e) => {
+      if (!controller.signal.aborted) status(e.message);
+    });
+    editor = {
+      dispose: () => controller.abort(),
+      exportFile: async (link) => {
+        const studio = await work;
+        await studio.exportFile(link);
+      },
+    };
+    return;
+  }
   if (files.length) {
     const options =
       suggestions(files).label === "Video"
@@ -459,11 +550,12 @@ function queue() {
   if ($("#text")) $("#text").disabled = !!files.length;
   schedulePreview();
 }
-let previewTimer;
+let previewTimer, clockTick;
 function schedulePreview() {
   clearTimeout(previewTimer);
   const version = epoch;
   if (
+    isStudio(current) ||
     files.length !== 1 ||
     files[0].size > 12582912 ||
     ![0, 1, 2, 3, 4, 6, 8, 9].includes(current?.key)
@@ -636,6 +728,19 @@ function link(blob, name, label = name, preview = false) {
   $("#out").append(el);
 }
 function output(text, name = "output.txt", type = "text/plain") {
+  const history = $("#localHistory");
+  if (history && Number.isFinite(Number(text))) {
+    const b = document.createElement("button");
+    b.dataset.value = text;
+    b.textContent = $("#arg0").value + " → " + text;
+    b.onclick = () => {
+      $("#arg1").value = text;
+      $("#arg1").dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    history.append(b);
+    if (history.children.length > 14)
+      history.querySelector("[data-value]").remove();
+  }
   const pre = document.createElement("pre");
   pre.textContent =
     text.length > 150000
@@ -768,7 +873,13 @@ async function execute() {
     ].map((el) => [el.id, el.value]),
   );
   try {
-    if ([89, 90].includes(current.key) && editor) await editor.exportFile(link);
+    if (isStudio(current)) {
+      if (!editor) throw Error("Choose an image first.");
+      await editor.exportFile((...args) => {
+        if (valid()) link(...args);
+      });
+    } else if ([89, 90].includes(current.key) && editor)
+      await editor.exportFile(link);
     else if (current.engine)
       await perform(
         current,

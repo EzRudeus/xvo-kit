@@ -184,11 +184,37 @@ export function mount(id, file, fail) {
   if (video) {
     source = video;
     url = URL.createObjectURL(file);
-    video.onerror = () => {
-      if (!signal.aborted)
-        fail("This video cannot be decoded. Try another file or browser.");
-    };
+    let attempted = false;
+    async function recover() {
+      if (signal.aborted || ready) return;
+      if (attempted)
+        return fail(
+          "This codec cannot play in this browser. Open Video Metadata to inspect its tracks.",
+        );
+      attempted = true;
+      fail("Preparing a seekable timeline…");
+      try {
+        const { seekable } = await import("./kit/repair.js");
+        if (signal.aborted) return;
+        file = await seekable(file, signal, fail);
+        if (signal.aborted) return;
+        URL.revokeObjectURL(url);
+        url = URL.createObjectURL(file);
+        video.src = url;
+      } catch (error) {
+        if (!signal.aborted) fail("Could not prepare video. " + error.message);
+      }
+    }
+    video.onerror = recover;
     video.onloadeddata = async () => {
+      if (signal.aborted || ready) return;
+      if (
+        !attempted &&
+        !Number.isFinite(video.duration) &&
+        file.size <= 128 * 1024 * 1024
+      )
+        return recover();
+      fail("");
       duration = video.duration;
       if (!Number.isFinite(duration) || duration <= 0) {
         fail("Reading recording timestamps…");
@@ -227,7 +253,11 @@ export function mount(id, file, fail) {
       if (id === "video-converter" && !video.videoWidth)
         $("#container").value = "audio/mpeg";
       setup();
-      if (id === "trim" && !signal.aborted)
+      if (
+        ["trim", "video-converter"].includes(id) &&
+        video.videoWidth &&
+        !signal.aborted
+      )
         timeline(video, file, editor, signal, duration);
     };
     video.src = url;

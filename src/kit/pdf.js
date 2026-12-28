@@ -195,7 +195,13 @@ export async function run(
             .promise;
           const blob = await encode(
             cv,
-            k === 137 ? "image/webp" : k === 138 ? "image/jpeg" : "image/png",
+            k === 104
+              ? "image/" + x.toLowerCase()
+              : k === 137
+                ? "image/webp"
+                : k === 138
+                  ? "image/jpeg"
+                  : "image/png",
           );
           send(
             blob,

@@ -43,7 +43,9 @@ export function route(files) {
   if (
     files.length === 1 &&
     (files[0].type.startsWith("video/") ||
-      /\.(mp4|mov|webm|m4v)$/i.test(files[0].name))
+      /\.(mp4|mov|webm|m4v|mkv|avi|mpg|mpeg|ogv|3gp|m2ts|mts|ts|flv)$/i.test(
+        files[0].name,
+      ))
   )
     return "trim";
   if (files.length === 1 && /\.zip$/i.test(files[0].name)) return "unzip";
