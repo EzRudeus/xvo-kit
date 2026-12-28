@@ -34,7 +34,13 @@ const quote = (x) =>
       ? String(x)
       : "'" + String(x).replaceAll("'", "''") + "'";
 const shell = (x) => "'" + x.replaceAll("'", "'\\''") + "'";
-export async function run(k, [s = "", a = "", b = "", c = ""]) {
+export async function run(
+  k,
+  [s = "", a = "", b = "", c = "", replacement = ""],
+  files = [],
+  send,
+) {
+  if (k === 180 || k === 181 || k === 186) return binary(k, s, a, files, send);
   const lines = s.split(/\r?\n/),
     words = s.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || [];
   const parts =
@@ -187,7 +193,7 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
         if (data.error) reject(Error(data.error));
         else resolve(data.value);
       };
-      worker.postMessage({ s, a, b, k });
+      worker.postMessage({ s, a, b, k, c, replacement });
     });
   }
   if ([167, 290, 318].includes(k)) {
@@ -250,8 +256,6 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
       payload,
     };
   }
-  if (k === 180) return b64(bytes(s));
-  if (k === 181) return decode([...atob(s)].map((x) => x.charCodeAt(0)));
   if (k === 182) return encodeURIComponent(s);
   if (k === 183) return decodeURIComponent(s);
   if (k === 184)
@@ -261,8 +265,6 @@ export async function run(k, [s = "", a = "", b = "", c = ""]) {
     t.innerHTML = s.replaceAll("<", "&lt;");
     return t.value;
   }
-  if (k === 186)
-    return hex(new Uint8Array(await crypto.subtle.digest(a, bytes(s))));
   if ([188, 492, 494, 495, 500, 501, 502].includes(k)) {
     const n = Number(s);
     if (!Number.isInteger(n) || n < 1 || n > 4096)
@@ -622,4 +624,50 @@ function sql(data) {
       .join(",\n") +
     ";"
   );
+}
+
+async function binary(k, s, a, files, send) {
+  if (k === 180) {
+    const file = files[0];
+    if (file?.size > 64 * 1024 * 1024)
+      throw Error("Choose a file up to 64 MiB.");
+    const data = b64(
+      file ? new Uint8Array(await file.arrayBuffer()) : bytes(s),
+    );
+    if (a === "URL-safe")
+      return data.replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+    if (a === "Data URL")
+      return (
+        "data:" +
+        (file
+          ? file.type || "application/octet-stream"
+          : "text/plain;charset=utf-8") +
+        ";base64," +
+        data
+      );
+    return data;
+  }
+  if (k === 181) {
+    const data = Uint8Array.from(
+      atob(
+        s
+          .trim()
+          .replace(/^data:[^,]*;base64,/i, "")
+          .replaceAll("-", "+")
+          .replaceAll("_", "/"),
+      ),
+      (v) => v.charCodeAt(0),
+    );
+    if (a === "Binary download") return send(new Blob([data]), "decoded.bin");
+    return decode(data);
+  }
+  if (k === 186)
+    return hex(
+      new Uint8Array(
+        await crypto.subtle.digest(
+          a,
+          files[0] ? await files[0].arrayBuffer() : bytes(s),
+        ),
+      ),
+    );
 }

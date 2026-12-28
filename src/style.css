@@ -43,7 +43,6 @@ header,
 .trail,
 .row,
 .item,
-.brand,
 .symbol,
 .editor:not([hidden]),
 .hero {
@@ -95,16 +94,6 @@ header {
   border-bottom: 1px solid var(--line);
   padding: 0 max(4%, (100vw - 1380px)/2);
 }
-.brand {
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: -1px;
-  gap: 5px;
-}
-.brand img {
-  margin-right: 5px;
-}
-.brand span,
 .hero span:not(.drop span),
 .local,
 .eyebrow,
@@ -149,29 +138,6 @@ kbd {
   width: 92%;
   margin: 30px auto 70px;
   gap: 32px;
-}
-aside {
-  border-right: 1px solid var(--line);
-  padding-right: 18px;
-}
-nav {
-  display: grid;
-  gap: 5px;
-  position: sticky;
-  top: 20px;
-}
-nav button {
-  background: none;
-  border: 0;
-  justify-content: flex-start;
-  color: #bbc2c9;
-  font-size: 14px;
-}
-nav button:nth-child(4) {
-  margin-top: 20px;
-}
-nav button[aria-current] {
-  background: #bcf76a14;
 }
 h1 {
   letter-spacing: -0.055em;
@@ -502,30 +468,11 @@ dialog input {
   header {
     height: 62px;
   }
-  .brand {
-    font-size: 19px;
-  }
   #searchButton {
     min-width: 0;
     padding: 8px;
   }
-  aside {
-    border: none;
-    padding: 0;
-  }
-  nav {
-    display: flex;
-    overflow: auto;
-    margin-bottom: 15px;
-    scrollbar-width: none;
-  }
-  nav button {
-    white-space: nowrap;
-    padding: 10px;
-  }
-  nav button:nth-child(4) {
-    margin: 0;
-  }
+
   .hero {
     gap: 12px;
   }

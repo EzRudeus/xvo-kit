@@ -27,7 +27,7 @@ export const tool = [
     "video-converter",
     "Media",
     "Video Converter",
-    "Export MP4 or WebM when supported by your browser.",
+    "Convert MP4, WebM or audio files. Export MP4, WebM, MP3 or WAV.",
   ],
   [
     "image",

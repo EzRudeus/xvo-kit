@@ -63,6 +63,7 @@ const choices = {
   ...Object.fromEntries(
     tool.filter((t) => t.accept).map((t) => [t.id, t.accept]),
   ),
+  "video-converter": "audio/*,video/*",
   atrim: "audio/*",
   wav: "audio/*",
   gain: "audio/*",
@@ -255,6 +256,29 @@ function queue() {
           "</div>",
       );
   }
+  if ([89, 90].includes(current.key)) {
+    document.querySelector(".paper")?.remove();
+    if (files.length) {
+      const host = document.createElement("div");
+      host.className = "paper";
+      box.after(host);
+      const file = files[0];
+      const controller = new AbortController();
+      const work = import("./kit/paper.js").then((m) =>
+        m.openPaper(host, file, controller.signal, clear),
+      );
+      work.catch((e) => {
+        if (host.isConnected) status(e.message);
+      });
+      editor = {
+        dispose: () => controller.abort(),
+        exportFile: async (link) => {
+          const paper = await work;
+          await paper.save(link);
+        },
+      };
+    }
+  }
   if ($(".editor")) {
     $(".editor").hidden = true;
     if (files.length)
@@ -374,8 +398,16 @@ async function execute() {
     ].map((el) => [el.id, el.value]),
   );
   try {
-    if (current.engine)
-      await perform(current, args, [...files], valid, link, output);
+    if ([89, 90].includes(current.key) && editor) await editor.exportFile(link);
+    else if (current.engine)
+      await perform(
+        current,
+        args,
+        [...($("#binaryInput")?.files || files)],
+        valid,
+        link,
+        output,
+      );
     else if (mediaIds.includes(active) || audioIds.includes(active)) {
       if (!editor) throw Error("Choose a file first.");
       await editor.exportFile(link, (s) => {

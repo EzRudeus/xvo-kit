@@ -22,7 +22,7 @@ import {
   Search,
   Moon,
   Sun,
-  PanelLeft,
+  Grid2X2,
   ChevronRight,
   Scissors,
   Braces,
@@ -47,6 +47,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
 import "./kit/shell.css";
 import "./kit/workspace.css";
+import "./kit/navigation.css";
 import { tools, categories } from "./kit/registry.js";
 import { get, put, drop, render } from "./app.js";
 const Studio = React.lazy(() => import("./kit/Studios.jsx"));
@@ -219,6 +220,7 @@ function App() {
     group = category || active?.group;
   const idx = categories.indexOf(group);
   const open = () => {
+    toggle(false);
     dialog.current.showModal();
     document.querySelector("#query").focus();
   };
@@ -227,7 +229,7 @@ function App() {
       if (location.hash === "#workspace") return;
       go(route());
       dialog.current.close();
-      if (innerWidth <= 800) toggle(false);
+      toggle(false);
       window.scrollTo(0, 0);
     };
     const key = (e) => {
@@ -235,7 +237,7 @@ function App() {
         e.preventDefault();
         open();
       }
-      if (e.key === "Escape" && innerWidth <= 800) toggle(false);
+      if (e.key === "Escape") toggle(false);
     };
     addEventListener("hashchange", visit);
     addEventListener("keydown", key);
@@ -338,7 +340,7 @@ function App() {
   const HeroIcon = icons[idx] || Terminal;
   return (
     <div
-      className={collapsed ? "shell switched" : "shell"}
+      className="shell top-layout"
       style={{ "--accent": colors[idx] || "var(--lime)" }}
     >
       <a
@@ -351,88 +353,45 @@ function App() {
       >
         Skip to tools
       </a>
-      <aside>
-        <a
-          href="#home"
-          className="brand"
-          onClick={() => {
-            if (innerWidth <= 800) toggle(false);
-          }}
-        >
-          <span className="logo">
-            <Terminal size={22} />
-          </span>
-          XVO <span>Kit</span>
-        </a>
-        <nav>
-          {Object.entries(pages).map(([id, I]) => (
-            <a
-              key={id}
-              href={"#" + id}
-              aria-current={page === id ? "page" : undefined}
-            >
-              <I size={17} />
-              {labels[id]}
-            </a>
-          ))}
-          <small>Categories</small>
-          {categories.map((g, i) => {
-            const I = icons[i];
-            return groups[g].length ? (
-              <React.Fragment key={g}>
-                <a
-                  href={"#category/" + g.toLowerCase()}
-                  style={{ "--tone": colors[i] }}
-                  aria-current={g === group ? "page" : undefined}
-                >
-                  <I size={17} />
-                  {g}
-                  <small>{groups[g].length}</small>
-                  <ChevronRight className="chev" size={13} />
-                </a>
-                {g === group && (
-                  <div className="nested">
-                    {top(g).map((t) => (
-                      <a href={"#" + t.id} key={t.id}>
-                        {t.name}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </React.Fragment>
-            ) : null;
-          })}
-        </nav>
-        <div className="footlinks">
-          <a href="#settings">Settings</a>
-          <a href="#privacy">Privacy</a>
-        </div>
-        <a className="contact" href="mailto:avixwz@gmail.com">
-          Contact Rudy <ArrowUpRight size={15} />
-        </a>
-      </aside>
-      {collapsed && (
-        <button
-          className="scrim"
-          aria-label="Close navigation"
-          onClick={() => toggle(false)}
-        />
-      )}
       <div className="body">
-        <header>
-          <button
-            onClick={() => toggle(!collapsed)}
-            aria-label="Toggle navigation"
-          >
-            <PanelLeft size={19} />
-          </button>
-          <a href="#home" className="crumb">
+        <header className="topbar">
+          <a href="#home" className="wordmark" onClick={() => toggle(false)}>
+            <img src="/xvo.svg" alt="" width="34" height="34" />
             XVO Kit
           </a>
-          <ChevronRight size={14} />
-          <b>{title}</b>
-          <button id="searchButton" onClick={open}>
-            <Search size={16} /> Search tools <kbd>Ctrl K</kbd>
+          <div className="shortcuts">
+            {Object.entries(pages)
+              .filter(([id]) => !["home", "about"].includes(id))
+              .map(([id, I]) => (
+                <a
+                  key={id}
+                  href={"#" + id}
+                  aria-current={page === id ? "page" : undefined}
+                >
+                  <I size={16} />
+                  {labels[id]}
+                </a>
+              ))}
+          </div>
+          <button
+            aria-label="Toggle navigation"
+            aria-expanded={collapsed}
+            aria-controls="directory"
+            onClick={() => toggle(!collapsed)}
+          >
+            <Grid2X2 size={17} />
+            <span>Browse</span>
+          </button>
+          <button
+            id="searchButton"
+            aria-label="Search tools"
+            onClick={() => {
+              toggle(false);
+              open();
+            }}
+          >
+            <Search size={16} />
+            <span>Search tools</span> <kbd>Ctrl K</kbd>
           </button>
           <span className="local">
             <Shield size={15} />
@@ -444,6 +403,54 @@ function App() {
           >
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+          {collapsed && (
+            <>
+              <button
+                className="veil"
+                aria-label="Close navigation"
+                onClick={() => toggle(false)}
+              />
+              <nav
+                id="directory"
+                aria-label="Tool directory"
+                onClick={(e) => {
+                  if (e.target.closest("a")) toggle(false);
+                }}
+              >
+                <div>
+                  {Object.entries(pages).map(([id, I]) => (
+                    <a key={id} href={"#" + id}>
+                      <I size={16} />
+                      {labels[id]}
+                    </a>
+                  ))}
+                </div>
+                <div className="sections">
+                  {categories.map((g, i) => {
+                    const I = icons[i];
+                    return (
+                      <a
+                        key={g}
+                        href={"#category/" + g.toLowerCase()}
+                        aria-current={g === group ? "page" : undefined}
+                      >
+                        <I size={22} style={{ background: colors[i] }} />
+                        {g}
+                        <small>{groups[g].length}</small>
+                      </a>
+                    );
+                  })}
+                </div>
+                <div>
+                  <a href="#settings">Settings</a>
+                  <a href="#privacy">Privacy</a>
+                  <a href="mailto:avixwz@gmail.com">
+                    Contact Rudy <ArrowUpRight size={14} />
+                  </a>
+                </div>
+              </nav>
+            </>
+          )}
         </header>
         <main
           className={active ? "tool-page" : undefined}

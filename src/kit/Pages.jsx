@@ -27,7 +27,7 @@ export function FAQ() {
         ],
         [
           "Who built XVO Kit?",
-          "Rudy, an independent developer. Send feedback using the Contact link in the sidebar.",
+          "Rudy, an independent developer. Send feedback using the Contact link in the Browse menu.",
         ],
       ].map(([title, copy]) => (
         <div key={title}>

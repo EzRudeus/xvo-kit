@@ -49,15 +49,15 @@ export function mediaUI(id) {
       ? '<label>Rotate<select id="turn"><option value="0">0°</option><option>90</option><option>180</option><option>270</option></select></label>'
       : id === "still"
         ? "<p>Pause at the frame you want to save.</p>"
-        : '<div class="row"><label>Start (s)<input id="start" type="number" step=".01" min="0" value="0"></label><label>End (s)<input id="end" type="number" step=".01" min="0"></label></div><div class="row"><button data-mark="start">Set start here</button><button data-mark="end">Set end here</button></div><p>Exports in real time up to 1080p. Keep this tab visible. Your browser selects WebM or MP4.</p>') +
+        : '<div class="row"><label>Start (s)<input id="start" type="number" step=".01" min="0" value="0"></label><label>End (s)<input id="end" type="number" step=".01" min="0"></label></div><div class="row"><button data-mark="start">Set start here</button><button data-mark="end">Set end here</button></div><p>Keep this tab open until export finishes.</p>') +
     (["compress-video", "resize-video"].includes(id)
       ? '<label>Maximum long edge (px)<input id="edge" type="number" value="1280" min="2" max="1920"/></label><label>Bitrate (Mbps)<input id="mbps" type="number" value="2" min=".1" max="20" step=".1"/></label>'
       : id === "rotate-flip-video"
         ? '<label>Transform<select id="turnVideo"><option>90</option><option>180</option><option>270</option><option>Mirror</option></select></label>'
         : id === "change-video-speed"
           ? '<label>Playback multiplier<input id="rate" type="number" value="1.5" min=".25" max="4" step=".25"/></label>'
-          : id === "video-converter"
-            ? '<label>Format<select id="container"><option>video/webm</option><option>video/mp4</option></select></label>'
+          : ["video-converter", "trim"].includes(id)
+            ? '<label>Format<select id="container"><option value="video/webm">WebM · VP8</option><option value="video/mp4">MP4 · H.264</option><option value="audio/mpeg">MP3 · audio</option><option value="audio/wav">WAV · audio</option></select></label><label>Audio quality<select id="audioRate"><option>128</option><option selected>192</option><option>256</option><option>320</option></select> kbps (compressed)</label><label><input type="checkbox" id="silent"> Remove audio from video</label>'
             : "") +
     (passport
       ? "<p>Print at the selected physical dimensions. Check the photo rules for your application. Background and face position are up to you.</p>"
@@ -200,6 +200,8 @@ export function mount(id, file, fail) {
         if (e.target.dataset.mark)
           $("#" + e.target.dataset.mark).value = video.currentTime.toFixed(2);
       };
+      if (id === "video-converter" && !video.videoWidth)
+        $("#container").value = "audio/mpeg";
       setup();
       if (id === "trim" && !signal.aborted)
         timeline(video, file, editor, signal);
@@ -263,6 +265,37 @@ export function mount(id, file, fail) {
       }
       return;
     }
+    if (id === "trim" || id === "video-converter") {
+      const [start, end] = clipBounds(
+        $("#start").value,
+        $("#end").value,
+        video.duration,
+      );
+      video.pause();
+      const controls = [...editor.querySelectorAll("input,select,button")];
+      controls.forEach((c) => (c.disabled = true));
+      try {
+        const { convert } = await import("./kit/transcode.js");
+        if (signal.aborted) return;
+        const result = await convert(
+          file,
+          {
+            start,
+            end,
+            format: $("#container").value,
+            frameRate: val("fps") || undefined,
+            bitrate: val("audioRate") * 1000,
+            silent: $("#silent").checked,
+          },
+          status,
+          signal,
+        );
+        if (!signal.aborted) link(result.blob, "xvo-" + id + "." + result.ext);
+      } finally {
+        controls.forEach((c) => (c.disabled = false));
+      }
+      return;
+    }
     if (!window.MediaRecorder || !out.captureStream)
       throw Error("Use a browser with MediaRecorder and canvas recording.");
     const [start, end] = clipBounds(
@@ -270,11 +303,9 @@ export function mount(id, file, fail) {
       $("#end").value,
       video.duration,
     );
-    const mime = (
-      id === "video-converter"
-        ? [$("#container").value]
-        : ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]
-    ).find((t) => MediaRecorder.isTypeSupported(t));
+    const mime = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(
+      (t) => MediaRecorder.isTypeSupported(t),
+    );
     if (!mime) throw Error("No supported video encoder.");
     video.pause();
     video.controls = false;

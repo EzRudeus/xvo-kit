@@ -182,14 +182,36 @@ export async function run(
           );
         return text.trim() || "No text layer found.";
       }
+      if ([104, 137, 138, 139].includes(k)) {
+        const ids = pageRange(a, doc.numPages);
+        if (ids.length > 100 || !(+b > 0 && +b <= 6))
+          throw Error("Choose up to 100 pages and a scale up to 6.");
+        for (const i of ids) {
+          if (!valid()) return;
+          const page = await doc.getPage(i + 1),
+            viewport = page.getViewport({ scale: +b }),
+            cv = canvas(viewport.width, viewport.height);
+          await page.render({ canvasContext: cv.getContext("2d"), viewport })
+            .promise;
+          const blob = await encode(
+            cv,
+            k === 137 ? "image/webp" : k === 138 ? "image/jpeg" : "image/png",
+          );
+          send(
+            blob,
+            "page-" + (i + 1) + "." + blob.type.split("/")[1],
+            ids.length <= 5,
+          );
+          cv.width = 0;
+          page.cleanup();
+        }
+        return;
+      }
       const p = await doc.getPage(+a),
         viewport = p.getViewport({ scale: +b }),
         c = canvas(viewport.width, viewport.height);
       await p.render({ canvasContext: c.getContext("2d"), viewport }).promise;
-      const blob = await encode(
-        c,
-        k === 137 ? "image/webp" : k === 138 ? "image/jpeg" : "image/png",
-      );
+      const blob = await encode(c);
       return send(blob, "page-" + a + "." + blob.type.split("/")[1], true);
     } finally {
       await loading.destroy();

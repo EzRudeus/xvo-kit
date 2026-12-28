@@ -16,6 +16,41 @@ export function timeline(video, file, editor, signal) {
     start = editor.querySelector("#start"),
     end = editor.querySelector("#end"),
     reel = q(".reel");
+  const range = document.createElement("div");
+  range.className = "clip-range";
+  range.innerHTML =
+    '<label>In<input type="range" min="0" step="0.001"></label><label>Out<input type="range" min="0" step="0.001"></label><button aria-pressed="false">Loop</button><b></b>';
+  slider.after(range);
+  const loop = range.querySelector("button");
+  loop.onclick = () =>
+    loop.setAttribute(
+      "aria-pressed",
+      String(loop.getAttribute("aria-pressed") !== "true"),
+    );
+  const handles = range.querySelectorAll("input");
+  function refresh() {
+    handles[0].value = start.value;
+    handles[1].value = end.value;
+    range.querySelector("b").textContent =
+      Math.max(0, end.value - start.value).toFixed(3) + " s";
+    reel.style.setProperty("--in", (100 * start.value) / video.duration + "%");
+    reel.style.setProperty("--out", (100 * end.value) / video.duration + "%");
+  }
+  handles.forEach((handle, i) => {
+    handle.max = video.duration;
+    handle.oninput = () => {
+      const target = i ? end : start;
+      target.value = (
+        i
+          ? Math.max(+start.value + 0.001, +handle.value)
+          : Math.min(+end.value - 0.001, +handle.value)
+      ).toFixed(3);
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+  });
+  editor.addEventListener("input", refresh, { signal });
+  editor.addEventListener("click", () => queueMicrotask(refresh), { signal });
+  refresh();
   const duration = video.duration,
     cuts = [0];
   let fps = 30,
@@ -29,7 +64,11 @@ export function timeline(video, file, editor, signal) {
       duration.toFixed(3) +
       " s · frame ≈ " +
       Math.floor(video.currentTime * fps);
-    if (preview && video.currentTime >= +end.value) {
+    if (preview && video.currentTime >= +end.value - 0.008) {
+      if (loop.getAttribute("aria-pressed") === "true" && !video.paused) {
+        video.currentTime = +start.value;
+        return;
+      }
       video.pause();
       preview = false;
     }

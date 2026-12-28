@@ -63,14 +63,14 @@ const descriptions = {
   46: "Open and preview an image as PNG.",
   73: "Create a square PNG icon.",
   76: "Make a square app icon at a selected size.",
-  89: "Add styled text to selected pages using PDF coordinates.",
-  90: "Add rotated labels or translucent watermarks to page ranges.",
+  89: "Place text, signatures and images, fill fields and arrange pages.",
+  90: "Preview and rotate pages, add labels and export a custom page order.",
   91: "Render a selected page at your preferred zoom.",
   92: "Rebuild pages as JPEG images. Text and interactive forms will be lost. File size can increase.",
   94: "Split by ranges, individual pages or fixed-size groups.",
   102: "Place a text note on every page.",
   103: "Place a typed signature on selected pages. This is not a digital certificate.",
-  104: "Save a selected page as PNG.",
+  104: "Save one page or a page range as PNG.",
   107: "Copy pages into a new document. Check embedded metadata separately.",
   110: "Remove stamp and watermark annotations. Flattened marks remain.",
   112: "Export decodable embedded RGB images.",
@@ -92,16 +92,16 @@ const descriptions = {
   145: "Place two pages per landscape sheet.",
   149: "Expand page edges. Annotation positions are unchanged.",
   151: "Filter and sort a CSV column, then export the result.",
-  155: "Plot a numeric column as a bar chart.",
-  166: "Infer a basic schema using the first entry of each array.",
+  155: "Plot labeled bars, lines or points and export a PNG.",
+  166: "Infer JSON Schema from every record, including mixed arrays.",
   173: "Explore quartiles, outliers, modes, variance and percentiles.",
   174: "Find population and sample standard deviation.",
   175: "Interpolate one percentile in a numerical list.",
-  176: "Match a JavaScript pattern and inspect captured groups.",
+  176: "Inspect matches and capture groups or replace with backreferences.",
   179: "Inspect claims and optionally verify an HMAC signature locally.",
-  180: "Encode UTF-8 text into Base64.",
-  181: "Decode Base64 into UTF-8 text.",
-  186: "Hash UTF-8 text with a selected SHA algorithm.",
+  180: "Encode text or a file as Base64, URL-safe Base64 or a data URL.",
+  181: "Decode Base64 or data URLs to text or a binary file.",
+  186: "Hash files or UTF-8 text with a selected SHA algorithm.",
   197: "Search common HTTP response codes.",
   198: "Look up common extensions and MIME types.",
   205: "Convert text to decimal character codes and back.",
@@ -169,25 +169,31 @@ function define(spec, engine, inputs = "", accept = "", multi = false) {
   }
 }
 export function form({ key }, esc) {
-  return fields
-    .get(key)
-    .split("|")
-    .filter(Boolean)
-    .map((entry, i) => {
-      const [label, value = "", type = "text"] = entry.split("~"),
-        id = "arg" + i;
-      const input =
-        type === "area"
-          ? `<textarea id="${id}" rows="7">${esc(value)}</textarea>`
-          : type === "select"
-            ? `<select id="${id}">${value
-                .split(";")
-                .map((x) => "<option>" + esc(x) + "</option>")
-                .join("")}</select>`
-            : `<input id="${id}" type="${type}" value="${esc(value)}" step="any">`;
-      return `<label>${esc(label)}${input}</label>`;
-    })
-    .join("");
+  const file = [180, 186].includes(key)
+    ? '<label>Optional file instead of text<input id="binaryInput" type="file"></label>'
+    : "";
+  return (
+    file +
+    fields
+      .get(key)
+      .split("|")
+      .filter(Boolean)
+      .map((entry, i) => {
+        const [label, value = "", type = "text"] = entry.split("~"),
+          id = "arg" + i;
+        const input =
+          type === "area"
+            ? `<textarea id="${id}" rows="7">${esc(value)}</textarea>`
+            : type === "select"
+              ? `<select id="${id}">${value
+                  .split(";")
+                  .map((x) => "<option>" + esc(x) + "</option>")
+                  .join("")}</select>`
+              : `<input id="${id}" type="${type}" value="${esc(value)}" step="any">`;
+        return `<label>${esc(label)}${input}</label>`;
+      })
+      .join("")
+  );
 }
 export async function perform(t, args, files, valid, link, output) {
   if (t.accept && !files.length) throw Error("Choose a file first.");
@@ -227,10 +233,11 @@ const engines = {
 const text = (spec, extra = "", input = "Text") =>
   define(spec, "text", input + "~~area" + (extra ? "|" + extra : ""));
 text(
-  "163-165 180-185 192-195 202-203 210 212-215 217-218 221-223 225 235 238 241 245 249 251 256 267-268 271 273-275 277-282 284-288 292-299 301-314 315-317 319-321 323 326-327 487-490 498 499",
+  "163-165 182-185 192-195 202-203 210 212-215 217-218 221-223 225 235 238 241 245 249 251 256 267-268 271 273-275 277-282 284-288 292-299 301-314 315-317 319-321 323 326-327 487-490 498 499",
 );
 text("204-208", "Mode~Encode;Decode~select");
-text("176 257-258", "Pattern~[0-9]+|Flags~gi");
+text("176", "Pattern~[0-9]+|Flags~gi|Mode~Matches;Replace~select|Replacement");
+text("257-258", "Pattern~[0-9]+|Flags~gi");
 text(
   "179",
   "HMAC secret (optional)~~password|Expected algorithm~HS256;HS384;HS512~select",
@@ -239,6 +246,8 @@ text(
 text("291", "Find|Replace with");
 text("300", "Words per phrase~2~number");
 text("491", "Characters per post~280~number");
+text("180", "Output~Base64;URL-safe;Data URL~select");
+text("181", "Output~UTF-8 text;Binary download~select");
 text("186", "Algorithm~SHA-256;SHA-384;SHA-512;SHA-1~select");
 text("153-154 156-157 168-169 171-172 242", "", "Table");
 text("170", "Output separator~,", "CSV");
@@ -295,7 +304,8 @@ const pdf = (s, f = "") => define(s, "pdf", f, ".pdf");
 pdf("94", "Pages per file~1~number|Optional groups (e.g. 1-2 / 3-4)~Auto");
 pdf("96 97 99 101 114", "Pages or ranges~1");
 pdf("100 106-108 118 120 122-124 105 134 135");
-pdf("104 113 137-139", "Page number~1~number|Scale~1.5~number");
+pdf("104 137-139", "Pages or ranges~1|Scale~1.5~number");
+pdf("113", "Page number~1~number|Scale~1.5~number");
 pdf("109 117 102", "Text~Draft|Size~20~number");
 pdf("111 119", "Starting number~1~number");
 pdf("140", "Keep~Odd;Even~select");
@@ -439,8 +449,16 @@ define("422", "design", "Name|Phone|Email");
 const extra = (spec, fields = "", file = "", many = false) =>
   define(spec, "extra", fields, file, many);
 extra(
-  "151 155 158 159 160",
+  "158 159",
   "CSV~~area|Column (1-based)~1~number|Second column (merge)~2~number|Separator~;|Filter contains",
+);
+extra(
+  "151 160",
+  "CSV~~area|Column (1-based)~1~number|Sort~Ascending;Descending;Original order~select|Duplicate rows~Keep;Remove~select|Filter contains",
+);
+extra(
+  "155",
+  "CSV~~area|Value column~2~number|Chart~Bars;Line;Points~select|Label column~1~number",
 );
 extra("166 220", "JSON~~area");
 extra("219", "JSON~~area|Path~$.*");

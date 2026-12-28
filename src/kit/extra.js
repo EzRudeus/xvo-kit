@@ -15,7 +15,19 @@ const base64 = (data) => {
 const decode = (x) => Uint8Array.from(atob(x), (s) => s.charCodeAt(0));
 function describe(v, ts) {
   if (Array.isArray(v)) {
-    const child = v.length ? describe(v[0], ts) : ts ? "unknown" : {};
+    const variants = [
+      ...new Map(
+        v.map((item) => {
+          const type = describe(item, ts);
+          return [JSON.stringify(type), type];
+        }),
+      ).values(),
+    ];
+    const child = ts
+      ? variants.join(" | ") || "unknown"
+      : variants.length > 1
+        ? { anyOf: variants }
+        : variants[0] || {};
     return ts ? "Array<" + child + ">" : { type: "array", items: child };
   }
   if (v && typeof v === "object") {
@@ -45,7 +57,8 @@ export async function run(k, args, files, send, valid) {
       j = c - 1;
     need(head[i] != null, "Check column number.");
     if (k === 155) {
-      const values = body.map((row) => Number(row[i]));
+      need(head[d - 1] != null, "Choose a valid label column.");
+      const values = body.map((row) => (row[i].trim() ? Number(row[i]) : NaN));
       need(
         values.every(Number.isFinite) && values.length < 5000,
         "Select a numeric column with fewer than 5000 rows.",
@@ -60,8 +73,23 @@ export async function run(k, args, files, send, valid) {
       const max = Math.max(1, ...values.map(Math.abs)),
         w = 940 / values.length;
       values.forEach((v, n) => {
-        g.fillRect(30 + n * w, 250, w * 0.85, (-v / max) * 190);
-        if (n < 20 && w > 46) g.fillText(String(v), 30 + n * w, 475, w);
+        const x = 30 + (n + 0.5) * w,
+          y = 250 - (v / max) * 190;
+        if (c === "Line" || c === "Points") {
+          g.strokeStyle = g.fillStyle;
+          g.lineWidth = 3;
+          if (c === "Line" && n) {
+            g.beginPath();
+            g.moveTo(x - w, 250 - (values[n - 1] / max) * 190);
+            g.lineTo(x, y);
+            g.stroke();
+          }
+          g.beginPath();
+          g.arc(x, y, 4, 0, Math.PI * 2);
+          g.fill();
+        } else g.fillRect(30 + n * w, 250, w * 0.85, y - 250);
+        if (n < 20 && w > 46)
+          g.fillText(body[n][d - 1] + " · " + v, 30 + n * w, 475, w - 4);
       });
       return send(await encode(cv), "chart.png", true);
     }
@@ -86,15 +114,27 @@ export async function run(k, args, files, send, valid) {
         r.splice(j, 1);
       });
     }
-    if (k === 160 || k === 151)
+    if (k === 160 || k === 151) {
+      const seen = new Set();
       return papa.unparse([
         head,
         ...body
-          .filter((r) => r[i].includes(e))
+          .filter((r) => {
+            if (!r[i].toLowerCase().includes(e.toLowerCase())) return false;
+            if (d !== "Remove") return true;
+            const key = JSON.stringify(r);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
           .sort((x, y) =>
-            x[i].localeCompare(y[i], undefined, { numeric: true }),
+            c === "Original order"
+              ? 0
+              : (c === "Descending" ? -1 : 1) *
+                x[i].localeCompare(y[i], undefined, { numeric: true }),
           ),
       ]);
+    }
     return papa.unparse(data);
   }
   if (k === 166 || k === 220) return describe(JSON.parse(a), k === 220);

@@ -1,6 +1,18 @@
-self.onmessage = ({ data: { k, s, a, b } }) => {
+self.onmessage = ({ data: { k, s, a, b, c, replacement } }) => {
   try {
     const regex = new RegExp(a, b.includes("g") ? b : b + "g");
+    if (k === 176 && c === "Replace") {
+      if (
+        replacement.length > 1000 ||
+        s.length * Math.max(1, replacement.length) > 5000000 ||
+        /\$[\x27\x60]/.test(replacement)
+      )
+        throw Error(
+          "Use a shorter replacement without prefix or suffix tokens.",
+        );
+      self.postMessage({ value: s.replace(new RegExp(a, b), replacement) });
+      return;
+    }
     const value = k === 257 ? s.split(regex, 10000) : [];
     if (k !== 257)
       for (const m of s.matchAll(regex)) {
