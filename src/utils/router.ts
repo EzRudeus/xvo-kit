@@ -21,7 +21,7 @@ export const NON_EN_LOCALES: readonly LocaleCode[] = [
   'mai',
   'ko',
   'bn',
-  'ar'
+  'ar',
 ] as const;
 
 export const ALL_LOCALE_CODES: readonly LocaleCode[] = ['en', ...NON_EN_LOCALES] as const;
@@ -40,7 +40,7 @@ export const CATEGORY_IDS: readonly CategoryId[] = [
   'media',
   'business',
   'security',
-  'social'
+  'social',
 ] as const;
 
 const CATEGORY_SET = new Set<string>(CATEGORY_IDS);
@@ -84,6 +84,9 @@ export function parseRoutePath(rawPath: string, fallbackLocale: LocaleCode = 'en
     if (CATEGORY_SET.has(seg)) {
       return { kind: 'category', category: seg as CategoryId, locale };
     }
+    if (seg === 'all-tools') return { kind: 'directory', locale };
+    if (seg === 'flow' || seg === 'notes' || seg === 'whiteboard' || seg === 'transfer')
+      return { kind: 'space', name: seg, locale };
     if (seg === 'recent') return { kind: 'recent', locale };
     if (seg === 'favorites') return { kind: 'favorites', locale };
     if (seg === 'career') return { kind: 'career', locale };

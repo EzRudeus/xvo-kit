@@ -13,7 +13,7 @@ export function RecentPage({ onNavigate }: RecentPageProps) {
   const recents = useRecents();
 
   return (
-    <div className="px-4 sm:px-8 py-6 sm:py-8 max-w-5xl mx-auto space-y-6">
+    <div className="kit-settings px-4 sm:px-8 py-6 sm:py-8 max-w-5xl mx-auto space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">

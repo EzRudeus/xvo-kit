@@ -124,6 +124,8 @@ export interface FileHandoffPayload {
 }
 
 export type ParsedRoute =
+  | {kind:'space'; name:'flow'|'notes'|'whiteboard'|'transfer';locale:LocaleCode}
+  | {kind:'directory';locale:LocaleCode}
   | { kind: 'home'; locale: LocaleCode }
   | { kind: 'category'; category: CategoryId; locale: LocaleCode }
   | { kind: 'recent'; locale: LocaleCode }

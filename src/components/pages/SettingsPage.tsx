@@ -26,7 +26,7 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
   };
 
   return (
-    <div className="px-4 sm:px-8 py-6 sm:py-8 max-w-4xl mx-auto space-y-6">
+    <div className="kit-settings px-4 sm:px-8 py-6 sm:py-8 max-w-4xl mx-auto space-y-6">
       <header className="space-y-1">
         <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight">
           {t('pages.settings.title')}
@@ -76,7 +76,7 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
                   border: active ? '2px solid #111111' : 'var(--border)',
                 }}
               >
-                <Icon className="w-4 h-4" aria-hidden="true" />
+                <span className={"kit-swatch "+mode} aria-hidden="true"/><Icon className="w-4 h-4" aria-hidden="true" />
                 <span>{label}</span>
               </button>
             );

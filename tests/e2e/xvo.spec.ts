@@ -103,3 +103,27 @@ test('Flow compares a batch without downloading until requested', async ({ page 
   }
   expect(downloads).toEqual([]);
 });
+
+test('workspace routes survive reload and status follows the last tool section', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const slug of [
+    'flow',
+    'notes',
+    'whiteboard',
+    'transfer',
+    'tools/word-counter',
+    'tools/http-client',
+  ]) {
+    await page.goto('/' + slug + '/');
+    const footer = page.locator('.kit-status');
+    await expect(footer).toBeVisible();
+    await expect(footer).toHaveCount(1);
+    expect(await footer.evaluate((el) => el.nextElementSibling === null)).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1);
+    if (slug === 'transfer' || slug === 'tools/http-client')
+      await expect(footer).not.toContainText('nothing uploaded');
+  }
+});

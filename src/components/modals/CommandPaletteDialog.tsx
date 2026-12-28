@@ -1,3 +1,4 @@
+import { spaces } from '../../flow/Workspace';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useT } from '../../i18n';
@@ -19,11 +20,7 @@ interface PaletteItem {
   accent: string;
 }
 
-export function CommandPaletteDialog({
-  open,
-  onClose,
-  onNavigate
-}: CommandPaletteDialogProps) {
+export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPaletteDialogProps) {
   const { t, toolMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,36 +55,96 @@ export function CommandPaletteDialog({
         title: meta.name,
         subtitle: `${t(`categories.${tool.category}.name`)} · /tools/${tool.slug}/`,
         path: `/tools/${tool.slug}/`,
-        accent: catMeta.accentVar
+        accent: catMeta.accentVar,
       };
     });
 
     const staticPages: PaletteItem[] = [
-      { id: 'page:home', kind: 'page', title: t('nav.home'), subtitle: '/', path: '/', accent: 'var(--accent-yellow)' },
-      { id: 'page:recent', kind: 'page', title: t('nav.recent'), subtitle: '/recent/', path: '/recent/', accent: 'var(--accent-mint)' },
-      { id: 'page:favorites', kind: 'page', title: t('nav.favorites'), subtitle: '/favorites/', path: '/favorites/', accent: 'var(--accent-yellow)' },
-      { id: 'page:contact', kind: 'page', title: t('nav.contact'), subtitle: '/contact/', path: '/contact/', accent: 'var(--accent-lavender)' },
-      { id: 'page:privacy', kind: 'page', title: t('nav.privacy'), subtitle: '/privacy/', path: '/privacy/', accent: 'var(--accent-mint)' },
-      { id: 'page:settings', kind: 'page', title: t('nav.settings'), subtitle: '/settings/', path: '/settings/', accent: 'var(--accent-orange)' },
+      {
+        id: 'page:all-tools',
+        kind: 'page',
+        title: 'All tools',
+        subtitle: 'Browse by category',
+        path: '/all-tools/',
+        accent: 'var(--accent-mint)',
+      },
+      ...Object.entries(spaces).map(([key, [title, subtitle, , color]]) => ({
+        id: 'page:' + key,
+        kind: 'page' as const,
+        title,
+        subtitle,
+        path: '/' + key + '/',
+        accent: 'var(--accent-' + color + ')',
+      })),
+      {
+        id: 'page:home',
+        kind: 'page',
+        title: t('nav.home'),
+        subtitle: '/',
+        path: '/',
+        accent: 'var(--accent-yellow)',
+      },
+      {
+        id: 'page:recent',
+        kind: 'page',
+        title: t('nav.recent'),
+        subtitle: '/recent/',
+        path: '/recent/',
+        accent: 'var(--accent-mint)',
+      },
+      {
+        id: 'page:favorites',
+        kind: 'page',
+        title: t('nav.favorites'),
+        subtitle: '/favorites/',
+        path: '/favorites/',
+        accent: 'var(--accent-yellow)',
+      },
+      {
+        id: 'page:contact',
+        kind: 'page',
+        title: t('nav.contact'),
+        subtitle: '/contact/',
+        path: '/contact/',
+        accent: 'var(--accent-lavender)',
+      },
+      {
+        id: 'page:privacy',
+        kind: 'page',
+        title: t('nav.privacy'),
+        subtitle: '/privacy/',
+        path: '/privacy/',
+        accent: 'var(--accent-mint)',
+      },
+      {
+        id: 'page:settings',
+        kind: 'page',
+        title: t('nav.settings'),
+        subtitle: '/settings/',
+        path: '/settings/',
+        accent: 'var(--accent-orange)',
+      },
       ...CATEGORY_METAS.map((cat) => ({
         id: `cat:${cat.id}`,
         kind: 'page' as const,
         title: t(`categories.${cat.id}.name`),
-        subtitle: `/${cat.id}/`,
+        subtitle: t(`categories.${cat.id}.description`),
         path: `/${cat.id}/`,
-        accent: cat.accentVar
-      }))
+        accent: cat.accentVar,
+      })),
     ];
 
     const filteredPages = q
-      ? staticPages.filter(
-          (p) =>
-            p.title.toLowerCase().includes(q) ||
-            p.path.toLowerCase().includes(q)
-        )
-      : staticPages.slice(0, 8);
+      ? staticPages.filter((p) => p.title.toLowerCase().includes(q) || p.path.toLowerCase().includes(q))
+      : staticPages.filter((item) => item.id.startsWith('cat:'));
 
-    return [...matchedTools, ...filteredPages].slice(0, 24);
+    return q
+      ? [
+          ...filteredPages.filter((p) => p.title.toLowerCase() === q),
+          ...matchedTools,
+          ...filteredPages.filter((p) => p.title.toLowerCase() !== q),
+        ].slice(0, 24)
+      : [...filteredPages, ...matchedTools].slice(0, 24);
   }, [query, t, toolMeta]);
 
   useEffect(() => {
@@ -135,9 +192,7 @@ export function CommandPaletteDialog({
                 setActiveIndex((i) => (items.length ? (i + 1) % items.length : 0));
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setActiveIndex((i) =>
-                  items.length ? (i - 1 + items.length) % items.length : 0
-                );
+                setActiveIndex((i) => (items.length ? (i - 1 + items.length) % items.length : 0));
               } else if (e.key === 'Enter' && items[activeIndex]) {
                 e.preventDefault();
                 handleSelect(items[activeIndex]);
@@ -176,7 +231,7 @@ export function CommandPaletteDialog({
                     borderRadius: 'var(--radius-sm)',
                     backgroundColor: selected ? 'var(--accent-yellow)' : 'transparent',
                     color: selected ? '#111111' : 'var(--ink)',
-                    border: selected ? '2px solid #111111' : '2px solid transparent'
+                    border: selected ? '2px solid #111111' : '2px solid transparent',
                   }}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -186,7 +241,7 @@ export function CommandPaletteDialog({
                         backgroundColor: item.accent,
                         color: '#111111',
                         border: '1.5px solid #111111',
-                        borderRadius: '5px'
+                        borderRadius: '5px',
                       }}
                     >
                       {item.id.startsWith('cat:') ? (

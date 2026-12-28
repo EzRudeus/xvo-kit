@@ -1,3 +1,4 @@
+import {ToolStatus} from './ToolStatus'
 import {
   Component,
   createContext,
@@ -233,21 +234,6 @@ export function ToolShell({
           </ToolErrorBoundary>
         </section>
 
-        {/* Bottom Status Bar */}
-        <div
-          className="px-4 py-2 bg-[var(--surface)] font-mono-jk text-xs flex flex-wrap items-center justify-between gap-2"
-          style={{ borderBlockStart: 'var(--border)', borderBlockEnd: 'var(--border)' }}
-        >
-          <span className="flex items-center gap-2 font-semibold">
-            <span
-              className="w-2 h-2 rounded-full bg-[var(--accent-mint)] border border-[#111111] inline-block"
-              aria-hidden="true"
-            />
-            <span>{statusText || t('toolShell.statusReady')}</span>
-          </span>
-          <span className="text-[var(--ink-muted)]">{t('toolShell.statusFooter')}</span>
-        </div>
-
         {/* 3-Step How To Use + 6 Related Tools */}
         <div className="px-4 sm:px-6 py-8 max-w-6xl w-full mx-auto space-y-8">
           <section
@@ -317,6 +303,7 @@ export function ToolShell({
             </section>
           )}
         </div>
+        <ToolStatus slug={tool.slug} status={statusText}/>
       </div>
     </ToolShellContext.Provider>
   );

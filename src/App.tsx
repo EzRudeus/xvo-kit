@@ -1,3 +1,6 @@
+import { ToolStatus } from './components/shell/ToolStatus';
+import { SpacePage, spaces } from './flow/Workspace';
+import { Directory } from './flow/Directory';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LocaleCode, ParsedRoute } from './types/tool';
 import { loadLocaleBundle, setLocale, useT } from './i18n';
@@ -140,7 +143,6 @@ export default function App() {
   // Global keyboard shortcuts: Cmd/Ctrl+K, Cmd/Ctrl+O
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (document.querySelector("dialog.xvo-space[open]")) return;
       const isMod = e.metaKey || e.ctrlKey;
       if (!isMod) return;
       const key = e.key.toLowerCase();
@@ -156,7 +158,7 @@ export default function App() {
     };
 
     const onPaste = (e: ClipboardEvent) => {
-      if (document.querySelector("dialog.xvo-space[open]")) return;
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -194,7 +196,10 @@ export default function App() {
       Boolean(dt && Array.from(dt.types || []).includes('Files'));
 
     const onDragEnter = (e: DragEvent) => {
-      if (document.querySelector("dialog.xvo-space[open]")) return;
+      if (e.defaultPrevented || document.querySelector('[data-space="flow"]')) {
+        e.preventDefault();
+        return;
+      }
       if (!hasFiles(e.dataTransfer)) return;
       e.preventDefault();
       dragCounter++;
@@ -202,7 +207,10 @@ export default function App() {
     };
 
     const onDragOver = (e: DragEvent) => {
-      if (document.querySelector("dialog.xvo-space[open]")) return;
+      if (e.defaultPrevented || document.querySelector('[data-space="flow"]')) {
+        e.preventDefault();
+        return;
+      }
       if (!hasFiles(e.dataTransfer)) return;
       e.preventDefault();
     };
@@ -213,7 +221,10 @@ export default function App() {
     };
 
     const onDrop = (e: DragEvent) => {
-      if (document.querySelector("dialog.xvo-space[open]")) return;
+      if (e.defaultPrevented || document.querySelector('[data-space="flow"]')) {
+        e.preventDefault();
+        return;
+      }
       if (!hasFiles(e.dataTransfer)) return;
       e.preventDefault();
       dragCounter = 0;
@@ -258,6 +269,10 @@ export default function App() {
   // View label & document.title
   const viewLabel = useMemo(() => {
     switch (route.kind) {
+      case 'space':
+        return spaces[route.name][0];
+      case 'directory':
+        return 'All tools';
       case 'home':
         return t('topBar.dashboard');
       case 'category':
@@ -282,7 +297,8 @@ export default function App() {
   }, [route, t, toolMeta]);
 
   useEffect(() => {
-    if (route.kind === 'home') {
+    if (route.kind === 'space' || route.kind === 'directory') document.title = viewLabel + ' — XVO Kit';
+    else if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
       document.title = `${toolMeta(route.slug).name} — XVO Kit`;
@@ -297,6 +313,16 @@ export default function App() {
 
   const renderPage = () => {
     switch (route.kind) {
+      case 'space':
+        return (
+          <SpacePage
+            name={route.name}
+            navigate={navigate}
+            open={(file) => openFileInRouter(file, 'pick')}
+          />
+        );
+      case 'directory':
+        return <Directory navigate={navigate} full />;
       case 'home':
         return (
           <HomePage
@@ -374,7 +400,7 @@ export default function App() {
           ) : undefined
         }
         toolActionsSlot={route.kind === 'tool' && activeTool ? toolHeaderActions : undefined}
-        hideFooter={route.kind === 'tool' && Boolean(activeTool)}
+        hideFooter={route.kind === 'space' || (route.kind === 'tool' && Boolean(activeTool))}
         onNavigate={navigate}
         onChangeLocale={(loc) => void handleChangeLocale(loc)}
         onOpenCommandPalette={() => setCommandOpen(true)}
@@ -382,6 +408,7 @@ export default function App() {
         onTriggerPaste={() => void triggerClipboardPaste()}
       >
         {renderPage()}
+        {route.kind === 'space' && <ToolStatus slug={route.name} />}
       </AppLayout>
 
       <CommandPaletteDialog

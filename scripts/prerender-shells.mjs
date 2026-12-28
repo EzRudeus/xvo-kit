@@ -14,7 +14,7 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 }
 
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
-const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
+const routes = ["/all-tools/","/flow/","/notes/","/whiteboard/","/transfer/"].concat(JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8')));
 const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
 const allLocales = ['en', ...extraLocales];
 const RTL_LOCALES = new Set(['ar', 'ur']);

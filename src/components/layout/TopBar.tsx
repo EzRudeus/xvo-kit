@@ -78,6 +78,15 @@ export function TopBar({
             </button>
           </div>
           <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
+            <button
+              className="kit-all"
+              onClick={() => {
+                picker.current?.close();
+                onNavigate('/all-tools/');
+              }}
+            >
+              All tools →
+            </button>
             {CATEGORY_METAS.map(({ id }) => (
               <button
                 key={id}

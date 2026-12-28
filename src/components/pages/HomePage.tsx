@@ -1,9 +1,10 @@
+import {Directory} from '../../flow/Directory'
 import Workspace from '../../flow/Workspace';
 import { useRef, useState } from 'react';
 import { ClipboardPaste, Plus, Star } from 'lucide-react';
 import { useT } from '../../i18n';
 import { toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import { CATEGORY_METAS, getToolBySlug, getToolsByCategory } from '../../tools/registry';
+import { getToolBySlug, getCategoryMeta } from '../../tools/registry';
 
 import { CategoryIcon } from '../layout/Icons';
 
@@ -158,7 +159,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
       </section>
 
       {/* Featured Tools (shown as category batches register) */}
-      <Workspace open={(file) => onFilePicked(file, 'pick')} />
+      <Workspace navigate={onNavigate} />
       {featuredTools.length > 0 && (
         <section aria-labelledby="featured-tools-heading" className="space-y-4">
           <h2 id="featured-tools-heading" className="text-xl font-black uppercase tracking-tight">
@@ -166,7 +167,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {featuredTools.map((tool) => {
-              const cat = CATEGORY_METAS.find((c) => c.id === tool.category) ?? CATEGORY_METAS[0];
+              const cat = getCategoryMeta(tool.category);
               const meta = toolMeta(tool.slug);
               const starred = favorites.includes(tool.slug);
               return (
@@ -218,54 +219,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
       )}
 
       {/* 12 Categories Overview Grid */}
-      <section aria-labelledby="categories-overview-heading" className="space-y-4">
-        <div>
-          <h2 id="categories-overview-heading" className="text-xl font-black uppercase tracking-tight">
-            {t('home.categoriesHeading')}
-          </h2>
-          <p className="text-sm text-[var(--ink-muted)]">{t('home.categoriesSub')}</p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {CATEGORY_METAS.map((cat) => {
-            const count = getToolsByCategory(cat.id).length;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onNavigate(`/${cat.id}/`)}
-                className="p-4 text-start bg-[var(--surface)] jk-tactile cursor-pointer flex flex-col justify-between gap-3"
-                style={{ borderRadius: 'var(--radius-md)' }}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-9 h-9 shrink-0 inline-flex items-center justify-center"
-                      style={{
-                        backgroundColor: cat.accentVar,
-                        color: '#111111',
-                        border: 'var(--border)',
-                        borderRadius: 'var(--radius-sm)',
-                      }}
-                    >
-                      <CategoryIcon category={cat.id} className="w-4 h-4" />
-                    </span>
-                    <h3 className="text-base font-extrabold uppercase tracking-tight">
-                      {t(`categories.${cat.id}.name`)}
-                    </h3>
-                  </div>
-                  <span className="font-mono-jk text-xs font-bold px-2 py-0.5 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
-                    {count}
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                  {t(`categories.${cat.id}.description`)}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <Directory navigate={onNavigate}/>
     </div>
   );
 }

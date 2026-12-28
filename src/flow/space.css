@@ -35,24 +35,6 @@
   opacity: 0.55;
   cursor: default;
 }
-dialog.xvo-space {
-  margin: auto;
-  width: min(96vw, 1080px);
-  max-height: 92vh;
-  max-height: 92dvh;
-  padding: clamp(12px, 2vw, 26px);
-  border-radius: 18px;
-  background: var(--bg);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  overscroll-behavior: contain;
-  font:
-    500 14px/1.5 ui-monospace,
-    monospace;
-}
-.xvo-space::backdrop {
-  background: #091910aa;
-}
 .xvo-space * {
   min-width: 0;
   max-width: 100%;
@@ -146,10 +128,7 @@ dialog.xvo-space {
   }
 }
 @media (horizontal-viewport-segments: 2) {
-  dialog.xvo-space {
-    width: calc(env(viewport-segment-width 0 0) - 24px);
-    margin-left: 12px;
-  }
+
   .flow-grid {
     grid-template-columns: minmax(0, 1fr);
   }
