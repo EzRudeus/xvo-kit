@@ -1,5 +1,35 @@
 export const tool = [
   [
+    "compress-video",
+    "Media",
+    "Compress Video",
+    "Choose bitrate and resolution for a smaller export.",
+  ],
+  [
+    "resize-video",
+    "Media",
+    "Resize Video",
+    "Downscale a video while preserving its aspect ratio.",
+  ],
+  [
+    "rotate-flip-video",
+    "Media",
+    "Rotate / Flip Video",
+    "Rotate or mirror a clip.",
+  ],
+  [
+    "change-video-speed",
+    "Media",
+    "Change Video Speed",
+    "Re-encode a clip at a different playback speed.",
+  ],
+  [
+    "video-converter",
+    "Media",
+    "Video Converter",
+    "Export MP4 or WebM when supported by your browser.",
+  ],
+  [
     "image",
     "Images",
     "Image Studio",

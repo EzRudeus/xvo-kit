@@ -1,55 +1,15 @@
 import { audioIds, audioUI, mountAudio } from "./audio.js";
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "./style.css";
 import {
   createElement,
-  Image,
-  FileText,
-  Film,
-  Music,
-  Braces,
-  Type,
-  Palette,
-  Folder,
-  Shapes,
-  LayoutGrid,
-  Star,
-  History,
-  Search,
-  Upload,
-  ArrowUpRight,
-  ShieldCheck,
   Download,
   Copy,
   ArrowUp,
   ArrowDown,
   X,
-  ChevronLeft,
-  ScanFace,
-  Scissors,
-  Crop,
-  FilePlus,
-  FileOutput,
-  RotateCw,
-  VolumeX,
-  Camera,
-  FileArchive,
-  QrCode,
-  Hash,
-  Clock,
-  Link,
-  Code,
-  AlignLeft,
-  ListOrdered,
-  Columns2,
-  CaseSensitive,
-  Table,
-  Contrast,
-  Layers,
+  Upload,
+  ArrowUpRight,
 } from "lucide";
-import { tool } from "./tools";
+import { tools as tool, form, perform } from "./kit/registry.js";
 import { controls } from "./controls";
 import { run } from "./process";
 import { mediaIds, mediaUI, mount } from "./media";
@@ -61,44 +21,6 @@ const $ = (q) => document.querySelector(q),
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
-const icons = {
-  Images: Image,
-  PDF: FileText,
-  Video: Film,
-  Audio: Music,
-  Data: Braces,
-  Text: Type,
-  Design: Palette,
-  Files: Folder,
-  Utilities: Shapes,
-  "All tools": LayoutGrid,
-  Favorites: Star,
-  Recent: History,
-  passport: ScanFace,
-  trim: Scissors,
-  crop: Crop,
-  vcrop: Crop,
-  merge: FilePlus,
-  split: FileOutput,
-  rotate: RotateCw,
-  mute: VolumeX,
-  still: Camera,
-  unzip: FileArchive,
-  zip: FileArchive,
-  qr: QrCode,
-  hash: Hash,
-  date: Clock,
-  url: Link,
-  base: Code,
-  words: AlignLeft,
-  sort: ListOrdered,
-  diff: Columns2,
-  case: CaseSensitive,
-  csv: Table,
-  jcsv: Table,
-  contrast: Contrast,
-  album: Layers,
-};
 const icon = (i) =>
   createElement(i, {
     width: 19,
@@ -106,14 +28,14 @@ const icon = (i) =>
     "stroke-width": 1.7,
     "aria-hidden": true,
   }).outerHTML;
-const get = (key, fallback) => {
+export const get = (key, fallback) => {
   try {
     return JSON.parse(localStorage.getItem("xvo:" + key)) ?? fallback;
   } catch {
     return fallback;
   }
 };
-const put = (key, value) => {
+export const put = (key, value) => {
   try {
     localStorage.setItem("xvo:" + key, JSON.stringify(value));
     return true;
@@ -121,25 +43,8 @@ const put = (key, value) => {
     return false;
   }
 };
-const saved = (k) =>
-  Array.isArray(get(k, []))
-    ? get(k, []).filter((id) => tool.some((t) => t.id === id))
-    : [];
-const groups = [
-  "All tools",
-  "Favorites",
-  "Recent",
-  "Images",
-  "Video",
-  "Audio",
-  "PDF",
-  "Data",
-  "Text",
-  "Design",
-  "Files",
-  "Utilities",
-];
 const fileTools = [
+  ...tool.filter((t) => t.accept).map((t) => t.id),
   "image",
   "album",
   "merge",
@@ -155,6 +60,9 @@ const fileTools = [
   ...audioIds,
 ];
 const choices = {
+  ...Object.fromEntries(
+    tool.filter((t) => t.accept).map((t) => [t.id, t.accept]),
+  ),
   atrim: "audio/*",
   wav: "audio/*",
   gain: "audio/*",
@@ -194,47 +102,19 @@ const actions = {
   words: "Count words",
 };
 let active = "",
-  view = "All tools",
   files = [],
   pending = [],
   epoch = 0,
   urls = [],
   editor;
 const multi = (id) =>
-  !id || ["image", "album", "merge", "zip", "hash"].includes(id);
+  !id ||
+  tool.find((t) => t.id === id)?.multi ||
+  ["image", "album", "merge", "zip", "hash"].includes(id);
 const status = (text) => {
   $("#status").textContent = text;
 };
-const mark = (id) =>
-  '<button class="star" data-star="' +
-  id +
-  '" aria-label="Favorite ' +
-  esc(tool.find((t) => t.id === id).name) +
-  '" aria-pressed="' +
-  saved("favorites").includes(id) +
-  '">' +
-  icon(Star) +
-  "</button>";
-const matches = () =>
-  view === "Favorites" || view === "Recent"
-    ? saved(view.toLowerCase()).map((id) => tool.find((t) => t.id === id))
-    : tool.filter((t) => view === "All tools" || view === t.group);
-function nav() {
-  $("#nav").innerHTML = groups
-    .map(
-      (x) =>
-        '<button data-view="' +
-        x +
-        '" ' +
-        (view === x && !active ? 'aria-current="page"' : "") +
-        ">" +
-        icon(icons[x]) +
-        x +
-        "</button>",
-    )
-    .join("");
-}
-const drop = () =>
+export const drop = () =>
   '<div class="drop" id="drop"><label for="files">' +
   icon(Upload) +
   "<b>" +
@@ -242,45 +122,11 @@ const drop = () =>
   "</b><span>" +
   (active ? "Drag here or paste from clipboard" : "We’ll suggest a tool") +
   '</span></label><input id="files" type="file" ' +
+  (current?.key === 370 ? "webkitdirectory " : "") +
   (multi(active) ? "multiple" : "") +
   ' accept="' +
   (choices[active] || (mediaIds.includes(active) ? "video/*" : "")) +
   '"></div>';
-function catalog() {
-  const list = matches();
-  $("#catalog").innerHTML =
-    "<h2>" +
-    view +
-    " <small>" +
-    list.length +
-    '</small></h2><div class="grid">' +
-    list
-      .map(
-        (t) =>
-          '<article class="card"><a href="#' +
-          t.id +
-          '"><div class="symbol">' +
-          icon(icons[t.id] || icons[t.group]) +
-          "</div><small>" +
-          t.group +
-          "</small><h3>" +
-          t.name +
-          "</h3><p>" +
-          t.desc +
-          "</p></a>" +
-          mark(t.id) +
-          "</article>",
-      )
-      .join("") +
-    (list.length
-      ? ""
-      : "<p>" +
-        (view === "Favorites"
-          ? "Star a tool to keep it here."
-          : "Open a tool to see it here.") +
-        "</p>") +
-    "</div>";
-}
 function clear() {
   epoch++;
   urls.forEach(URL.revokeObjectURL);
@@ -289,54 +135,37 @@ function clear() {
   if ($("#run")) $("#run").disabled = false;
   status("");
 }
-function render() {
+let current;
+export function render(t = current) {
+  current = t;
   editor?.dispose();
   editor = null;
   epoch++;
   urls.forEach(URL.revokeObjectURL);
   urls = [];
-  const t = tool.find((t) => t.id === location.hash.slice(1));
+
   active = t?.id || "";
   files = pending;
   pending = [];
-  nav();
-  document.title = t ? t.name + " · XVO Kit" : "XVO Kit · Browser tools";
+  if (!t) return;
   const message = '<div id="status" role="status"></div>';
-  if (!t) {
-    $("#workspace").innerHTML =
-      '<section class="hero"><div><small>' +
-      tool.length +
-      " TOOLS / ON DEVICE</small><h1>Your browser toolbox<span>.</span></h1><p>From a passport photo to a trimmed clip. Your files stay on this device.</p></div>" +
-      drop() +
-      "</section>" +
-      message +
-      '<div id="catalog"></div>';
-    catalog();
-    return;
-  }
-  put(
-    "recent",
-    [active, ...saved("recent").filter((i) => i !== active)].slice(0, 20),
-  );
   const media = mediaIds.includes(active);
-  $("#workspace").innerHTML =
-    '<div class="trail"><a href="#home">' +
-    icon(ChevronLeft) +
-    " All tools</a>" +
-    mark(active) +
-    '</div><section class="panel"><small>' +
+  $("#workbench").innerHTML =
+    '<section class="panel"><small>' +
     t.group +
     "</small><h1>" +
-    t.name +
+    esc(t.name) +
     "</h1><p>" +
-    t.desc +
+    esc(t.desc) +
     "</p>" +
     (fileTools.includes(active) ? drop() + '<div id="queue"></div>' : "") +
     (audioIds.includes(active)
       ? audioUI(active)
       : media
         ? mediaUI(active)
-        : controls(active, get, esc)) +
+        : t.engine
+          ? form(t, esc)
+          : controls(active, get, esc)) +
     '<div id="live"></div><div class="row"><button class="primary" id="run">' +
     (actions[active] || "Run tool") +
     " " +
@@ -389,13 +218,14 @@ function queue() {
   if (files.length) {
     const options = tool.filter(
       (t) =>
+        !t.engine &&
         t.id !== active &&
         ((choices[t.id] && choices[active] === choices[t.id]) ||
           (t.group === "Video" &&
             mediaIds.includes(active) &&
             !choices[active])),
     );
-    if (options.length)
+    if (!current.engine && options.length)
       box.insertAdjacentHTML(
         "beforeend",
         '<div class="row">' +
@@ -466,7 +296,31 @@ function output(text, name = "output.txt", type = "text/plain") {
       status("Clipboard blocked. Select the text manually.");
     }
   };
-  $("#out").append(pre, copy);
+  if (current?.key === 512) {
+    const grid = document.createElement("div");
+    grid.className = "metrics";
+    for (const [label, value] of Object.entries(JSON.parse(text))) {
+      const field = document.createElement("div"),
+        title = document.createElement("small"),
+        data = document.createElement("b");
+      title.textContent = label;
+      data.textContent = value;
+      field.append(title, data);
+      grid.append(field);
+    }
+    $("#out").append(grid, copy);
+  } else {
+    if ([267, 268, 269].includes(current?.key)) {
+      const preview = document.createElement("iframe");
+      preview.setAttribute("sandbox", "");
+      preview.title = "Preview";
+      preview.srcdoc =
+        '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src data:"><body>' +
+        text;
+      $("#out").append(preview);
+    }
+    $("#out").append(pre, copy);
+  }
   link(new Blob([text], { type }), name);
 }
 function preview() {
@@ -502,7 +356,9 @@ async function execute() {
     ].map((el) => [el.id, el.value]),
   );
   try {
-    if (mediaIds.includes(active) || audioIds.includes(active)) {
+    if (current.engine)
+      await perform(current, args, [...files], valid, link, output);
+    else if (mediaIds.includes(active) || audioIds.includes(active)) {
       if (!editor) throw Error("Choose a file first.");
       await editor.exportFile(link, (s) => {
         if (valid()) status(s);
@@ -601,25 +457,7 @@ async function execute() {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  const { star, view: v, move, index, send } = b.dataset;
-  if (star) {
-    const list = saved("favorites"),
-      on = list.includes(star);
-    if (
-      !put("favorites", on ? list.filter((x) => x !== star) : [star, ...list])
-    )
-      return status("Browser storage unavailable.");
-    b.setAttribute("aria-pressed", String(!on));
-    if (!active && view === "Favorites") catalog();
-  }
-  if (v) {
-    view = v;
-    if (active) location.hash = "home";
-    else {
-      render();
-      window.scrollTo(0, 0);
-    }
-  }
+  const { move, index, send } = b.dataset;
   if (move) {
     const i = Number(index),
       j = i + (move === "up" ? -1 : 1);
@@ -641,25 +479,24 @@ document.addEventListener("click", (e) => {
         ? "Recipe saved on this device."
         : "Storage unavailable.",
     );
-  if (b.id === "run") execute();
-  if (b.id === "reset") render();
-  if (b.id === "searchButton") openSearch();
+  if (current && b.id === "run") execute();
+  if (current && b.id === "reset") render();
 });
 document.addEventListener("input", (e) => {
-  if (e.target.closest(".panel") && !e.target.closest(".editor")) {
+  if (current && e.target.closest(".panel") && !e.target.closest(".editor")) {
     clear();
     preview();
   }
 });
 document.addEventListener("change", (e) => {
-  if (e.target.id === "files") {
+  if ($("#drop") && e.target.id === "files") {
     accept([...e.target.files]);
     e.target.value = "";
   }
 });
 for (const name of ["dragover", "dragleave", "drop"])
   document.addEventListener(name, (e) => {
-    if (!e.dataTransfer?.types.includes("Files")) return;
+    if (!$("#drop") || !e.dataTransfer?.types.includes("Files")) return;
     e.preventDefault();
     const d = $("#drop");
     if (!d) return;
@@ -667,57 +504,12 @@ for (const name of ["dragover", "dragleave", "drop"])
     if (name === "drop") accept([...e.dataTransfer.files]);
   });
 document.addEventListener("paste", (e) => {
-  if ((!active || fileTools.includes(active)) && e.clipboardData.files.length) {
+  if (
+    $("#drop") &&
+    (!active || fileTools.includes(active)) &&
+    e.clipboardData.files.length
+  ) {
     e.preventDefault();
     accept([...e.clipboardData.files]);
   }
 });
-function search() {
-  const q = $("#query").value.toLowerCase().trim();
-  $("#matches").innerHTML =
-    tool
-      .filter((t) =>
-        [t.name, t.group, t.desc].join(" ").toLowerCase().includes(q),
-      )
-      .map(
-        (t) =>
-          '<a href="#' +
-          t.id +
-          '">' +
-          icon(icons[t.id] || icons[t.group]) +
-          t.name +
-          "</a>",
-      )
-      .join("") || "<p>No matches.</p>";
-}
-function openSearch() {
-  $("#search").showModal();
-  $("#query").value = "";
-  search();
-  $("#query").focus();
-}
-$("#query").oninput = search;
-$("#query").onkeydown = (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    $("#matches a")?.click();
-  }
-};
-$("#matches").onclick = (e) => {
-  if (e.target.closest("a")) $("#search").close();
-};
-document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    openSearch();
-  }
-});
-$("#searchButton").insertAdjacentHTML("afterbegin", icon(Search));
-$(".local").innerHTML = icon(ShieldCheck) + " On device";
-window.addEventListener("hashchange", () => {
-  if (location.hash === "#workspace") return;
-  render();
-  window.scrollTo(0, 0);
-  $("#workspace").focus({ preventScroll: true });
-});
-render();

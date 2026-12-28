@@ -12,28 +12,7 @@
     <title>XVO Kit · Local browser tools</title>
   </head>
   <body>
-    <a class="skip" href="#workspace">Skip to workspace</a>
-    <header>
-      <a class="brand" href="#home"
-        ><img src="/xvo.svg" width="30" height="30" alt="" />XVO
-        <span>Kit</span></a
-      ><button id="searchButton">Search tools <kbd>Ctrl K</kbd></button
-      ><span class="local">● ON DEVICE</span>
-    </header>
-    <div class="layout">
-      <aside aria-label="Tool categories"><nav id="nav"></nav></aside>
-      <main id="workspace" tabindex="-1"></main>
-    </div>
-    <dialog id="search">
-      <form method="dialog"><button aria-label="Close search">×</button></form>
-      <label for="query">Find a tool</label
-      ><input
-        id="query"
-        type="search"
-        placeholder="Video, passport photo, PDF…"
-      />
-      <div id="matches"></div>
-    </dialog>
-    <script type="module" src="/src/app.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

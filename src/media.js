@@ -1,5 +1,18 @@
+import { timeline } from "./kit/timeline.js";
 import { cropBox, clipBounds } from "./logic.js";
-export const mediaIds = ["passport", "crop", "trim", "vcrop", "mute", "still"];
+export const mediaIds = [
+  "compress-video",
+  "resize-video",
+  "rotate-flip-video",
+  "change-video-speed",
+  "video-converter",
+  "passport",
+  "crop",
+  "trim",
+  "vcrop",
+  "mute",
+  "still",
+];
 const $ = (q) => document.querySelector(q);
 const slider = (id, name, min, max, start) =>
   "<label>" +
@@ -37,6 +50,15 @@ export function mediaUI(id) {
       : id === "still"
         ? "<p>Pause at the frame you want to save.</p>"
         : '<div class="row"><label>Start (s)<input id="start" type="number" step=".01" min="0" value="0"></label><label>End (s)<input id="end" type="number" step=".01" min="0"></label></div><div class="row"><button data-mark="start">Set start here</button><button data-mark="end">Set end here</button></div><p>Exports in real time up to 1080p. Keep this tab visible. Your browser selects WebM or MP4.</p>') +
+    (["compress-video", "resize-video"].includes(id)
+      ? '<label>Maximum long edge (px)<input id="edge" type="number" value="1280" min="2" max="1920"/></label><label>Bitrate (Mbps)<input id="mbps" type="number" value="2" min=".1" max="20" step=".1"/></label>'
+      : id === "rotate-flip-video"
+        ? '<label>Transform<select id="turnVideo"><option>90</option><option>180</option><option>270</option><option>Mirror</option></select></label>'
+        : id === "change-video-speed"
+          ? '<label>Playback multiplier<input id="rate" type="number" value="1.5" min=".25" max="4" step=".25"/></label>'
+          : id === "video-converter"
+            ? '<label>Format<select id="container"><option>video/webm</option><option>video/mp4</option></select></label>'
+            : "") +
     (passport
       ? "<p>Print at the selected physical dimensions. Check the photo rules for your application. Background and face position are up to you.</p>"
       : "") +
@@ -99,7 +121,11 @@ export function mount(id, file, fail) {
       ? Math.min(
           1,
           ...(video && id !== "still"
-            ? [1920 / Math.max(box[2], box[3]), 1080 / Math.min(box[2], box[3])]
+            ? [
+                Math.max(2, Math.min(1920, val("edge") || 1920)) /
+                  Math.max(box[2], box[3]),
+                1080 / Math.min(box[2], box[3]),
+              ]
             : [Math.sqrt(32000000 / (box[2] * box[3]))]),
         )
       : Math.min(1, 600 / Math.max(box[2], box[3]));
@@ -109,9 +135,14 @@ export function mount(id, file, fail) {
         : Math.max(1, Math.round(n));
     const width = full && passport ? a : dim(box[2] * scale),
       height = full && passport ? b : dim(box[3] * scale);
-    if (dest.width !== width || dest.height !== height) {
-      dest.width = width;
-      dest.height = height;
+    const turn = editor.querySelector("#turnVideo")?.value,
+      swap = Number(turn) % 180 === 90;
+    if (
+      dest.width !== (swap ? height : width) ||
+      dest.height !== (swap ? width : height)
+    ) {
+      dest.width = swap ? height : width;
+      dest.height = swap ? width : height;
     }
     const context = dest.getContext("2d");
     context.clearRect(0, 0, width, height);
@@ -119,7 +150,12 @@ export function mount(id, file, fail) {
       context.fillStyle = "#fff";
       context.fillRect(0, 0, width, height);
     }
-    context.drawImage(source, ...box, 0, 0, width, height);
+    context.save();
+    context.translate(dest.width / 2, dest.height / 2);
+    if (turn === "Mirror") context.scale(-1, 1);
+    else if (turn) context.rotate((+turn * Math.PI) / 180);
+    context.drawImage(source, ...box, -width / 2, -height / 2, width, height);
+    context.restore();
   }
   function setup() {
     if (signal.aborted) return;
@@ -165,6 +201,8 @@ export function mount(id, file, fail) {
           $("#" + e.target.dataset.mark).value = video.currentTime.toFixed(2);
       };
       setup();
+      if (id === "trim" && !signal.aborted)
+        timeline(video, file, editor, signal);
     };
     video.src = url;
   } else
@@ -232,13 +270,16 @@ export function mount(id, file, fail) {
       $("#end").value,
       video.duration,
     );
-    const mime = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(
-      (t) => MediaRecorder.isTypeSupported(t),
-    );
+    const mime = (
+      id === "video-converter"
+        ? [$("#container").value]
+        : ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]
+    ).find((t) => MediaRecorder.isTypeSupported(t));
     if (!mime) throw Error("No supported video encoder.");
     video.pause();
     video.controls = false;
-    video.playbackRate = 1;
+    const rate = Math.max(0.25, Math.min(4, val("rate") || 1));
+    video.playbackRate = rate;
     const options = editor.querySelectorAll("input,select,button");
     options.forEach((el) => (el.disabled = true));
     try {
@@ -261,12 +302,13 @@ export function mount(id, file, fail) {
         });
       if (signal.aborted) return;
       draw(out, true);
-      const feed = out.captureStream(30);
+      const feed = out.captureStream(val("fps") || 30);
       if (stream) feed.addTrack(stream.getAudioTracks()[0]);
       const parts = [];
       rec = new MediaRecorder(feed, {
         mimeType: mime,
-        videoBitsPerSecond: 6000000,
+        videoBitsPerSecond:
+          Math.min(20, Math.max(0.1, val("mbps") || 6)) * 1000000,
       });
       const complete = new Promise((resolve, reject) => {
         rec.ondataavailable = (e) => {
@@ -317,7 +359,7 @@ export function mount(id, file, fail) {
       let result = new Blob(parts, { type: mime });
       if (mime.includes("webm")) {
         const { default: fix } = await import("fix-webm-duration");
-        result = await fix(result, Math.round((end - start) * 1000), {
+        result = await fix(result, Math.round(((end - start) * 1000) / rate), {
           logger: false,
         });
       }
@@ -326,6 +368,7 @@ export function mount(id, file, fail) {
     } finally {
       video.pause();
       video.controls = true;
+      video.playbackRate = val("speed") || 1;
       video.muted = false;
       cancelAnimationFrame(raf);
       options.forEach((el) => (el.disabled = false));
@@ -335,6 +378,7 @@ export function mount(id, file, fail) {
     exportFile,
     dispose() {
       ctrl.abort();
+      editor.querySelector(".timeline")?.remove();
       abort?.();
       cancelAnimationFrame(raf);
       bitmap?.close();

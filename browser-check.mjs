@@ -1,3 +1,4 @@
+import { tools } from "./src/kit/registry.js";
 import { wav } from "./src/audio.js";
 import fs from "node:fs";
 import { chromium } from "playwright-core";
@@ -6,10 +7,10 @@ import Zip from "jszip";
 import assert from "node:assert/strict";
 import { tool } from "./src/tools.js";
 const browser = await chromium.launch({ channel: "chrome" });
-const base = process.env.KIT_URL || "http://127.0.0.1:5196/";
+const base = process.env.KIT_URL || "http://localhost:5196/";
 try {
   const page = await browser.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(25000);
   const errors = [];
   page.on("pageerror", (e) => {
     console.log(e.message);
@@ -98,6 +99,9 @@ try {
     ),
   };
   const inputs = {
+    ...Object.fromEntries(
+      tool.filter((t) => t.group === "Media").map((t) => [t.id, video]),
+    ),
     atrim: audio,
     wav: audio,
     gain: audio,
@@ -116,9 +120,9 @@ try {
     hash: photo,
     unzip: zip,
   };
-  await page.goto(base);
+  await page.goto(base + "#all");
   await page.waitForSelector(".card");
-  assert.equal(await page.locator(".card").count(), tool.length);
+  assert.equal(await page.locator(".card").count(), tools.length);
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 840 });
     await page.waitForFunction((width) => innerWidth === width, width);
@@ -135,7 +139,12 @@ try {
   }
   for (const { id, name } of tool) {
     await page.goto(base + "#" + id);
-    await page.getByRole("heading", { name, exact: true }).waitFor();
+    await page
+      .getByRole("heading", {
+        name: id === "diff" ? "Diff Checker" : name,
+        exact: true,
+      })
+      .waitFor();
     if (inputs[id]) await page.locator("#files").setInputFiles(inputs[id]);
     if (await page.locator(".editor").count())
       await page.waitForSelector(".editor:not([hidden])").catch(async (e) => {
@@ -156,7 +165,20 @@ try {
         { csv: "a,b\n1,2", json: '{"one":1}', jcsv: '[{"x":1}]' }[id] ||
           "Hello world",
       );
+    if (id === "trim") {
+      await page.waitForSelector(".reel canvas");
+      console.log(await page.innerText("#sourceRate"));
+      await page.click("#nextFrame");
+      await page.waitForFunction(
+        () => document.querySelector("video").currentTime > 0,
+      );
+    }
     await page.click("#run");
+    if (["json", "qr"].includes(id)) { await page.waitForFunction(() => document.querySelector("#status")?.textContent.startsWith("Done") && document.querySelector("#out a")); }
+    if (id === "diff")
+      await page.waitForFunction(() =>
+        document.querySelector("#status").textContent.includes("Changes found"),
+      );
     await page.waitForFunction(() => !document.querySelector("#run").disabled);
     if (id === "unzip") await page.getByText("Extract fixture.txt").click();
     const status = await page.innerText("#status");

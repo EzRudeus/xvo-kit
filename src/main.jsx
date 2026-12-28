@@ -1,0 +1,571 @@
+import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Home,
+  Star,
+  History,
+  LayoutGrid,
+  FileText,
+  Image,
+  Table,
+  Code,
+  Type,
+  Palette,
+  Folder,
+  Shapes,
+  Briefcase,
+  Share2,
+  Shield,
+  Film,
+  ArrowUpRight,
+  ArrowLeft,
+  Search,
+  Moon,
+  Sun,
+  PanelLeft,
+  ChevronRight,
+  Scissors,
+  Braces,
+  AudioLines,
+  Camera,
+  Scan,
+  FilePlus,
+  Columns2,
+  KeyRound,
+  Terminal,
+  Info,
+  X,
+  FileArchive,
+  ChartNoAxesColumn,
+  Hash,
+  Clock,
+  Video,
+} from "lucide-react";
+import "@fontsource/manrope/latin-500.css";
+import "@fontsource/manrope/latin-800.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "./style.css";
+import "./kit/shell.css";
+import { tools, categories } from "./kit/registry.js";
+import { get, put, drop, render } from "./app.js";
+import Studio from "./kit/Studios.jsx";
+import { FAQ, Settings, Privacy } from "./kit/Pages.jsx";
+import Live from "./kit/Live.jsx";
+import Diff from "./kit/Diff.jsx";
+const icons = [
+  Image,
+  FileText,
+  Table,
+  Code,
+  Type,
+  Palette,
+  Folder,
+  Shapes,
+  Briefcase,
+  Share2,
+  Shield,
+  Film,
+];
+const colors = [
+  "#93b9ed",
+  "#eba79c",
+  "#b5d78e",
+  "#bfb1ef",
+  "#edd077",
+  "#e8a8c8",
+  "#85c8ac",
+  "#f0b47c",
+  "#d4bd9d",
+  "#f09cad",
+  "#8fd1d6",
+  "#ce9cda",
+];
+const summary = [
+  "Resize, recolor and prepare your images.",
+  "Arrange pages and build documents.",
+  "Inspect tables and transform structured data.",
+  "Compare, encode and validate code.",
+  "Clean up drafts and work with lists.",
+  "Choose colors and generate CSS.",
+  "Inspect, compare and organize files.",
+  "Convert units and calculate everyday numbers.",
+  "Work out costs, margins and rates.",
+  "Prepare assets and captions for sharing.",
+  "Generate secrets and check files locally.",
+  "Trim clips, grab frames and shape audio.",
+];
+const byId = (id) => tools.find((t) => t.id === id);
+const specific = {
+  trim: Scissors,
+  still: Camera,
+  vcrop: Scan,
+  merge: FilePlus,
+  json: Braces,
+  diff: Columns2,
+  atrim: AudioLines,
+  zip: FileArchive,
+  hash: Hash,
+  date: Clock,
+  mute: Video,
+  uuid: KeyRound,
+  csv: ChartNoAxesColumn,
+};
+const groups = Object.fromEntries(
+  categories.map((g) => [g, tools.filter((t) => t.group === g)]),
+);
+const picks = {
+  Images: ["image", "passport", "image-compressor"],
+  Media: ["audio-inspector", "trim", "still"],
+  PDF: ["merge", "split-pdf", "pdf-viewer"],
+  Developer: ["regex-tester", "diff", "jwt-decoder"],
+  Data: ["csv-studio", "json-formatter", "csv"],
+  Text: ["words", "markdown-editor", "case"],
+  Security: ["password-generator", "text-redactor", "hash"],
+  Utilities: ["qr", "scientific-calculator", "unit-converter"],
+};
+const top = (g) =>
+  (picks[g]?.map(byId).filter(Boolean) ?? groups[g]).slice(0, 3);
+const pages = {
+  home: Home,
+  all: LayoutGrid,
+  favorites: Star,
+  recent: History,
+  about: Info,
+};
+const labels = {
+  home: "Home",
+  all: "All tools",
+  favorites: "Favorites",
+  recent: "Recent",
+  about: "About",
+  settings: "Settings",
+  privacy: "Privacy",
+};
+const route = () => location.hash.slice(1) || "home";
+function useStored(key, initial) {
+  const [value, set] = useState(() => {
+    const v = get(key, initial);
+    return Array.isArray(initial) && !Array.isArray(v) ? initial : v;
+  });
+  return [
+    value,
+    (x) => {
+      set(x);
+      put(key, x);
+    },
+  ];
+}
+function App() {
+  const [page, go] = useState(route),
+    [collapsed, toggle] = useState(false),
+    [theme, change] = useStored("theme", "light");
+  const [systemDark, setSystem] = useState(
+    () => matchMedia("(prefers-color-scheme: dark)").matches,
+  );
+  const dark = theme === "system" ? systemDark : theme === "dark";
+  const [remember, rememberChange] = useStored("remember", true);
+  const [stars, save] = useStored("favorites", []),
+    [recent, history] = useStored("recent", []);
+  const [query, search] = useState(""),
+    dialog = useRef();
+  const active = byId(page);
+  const category = categories.find(
+      (g) => page === "category/" + g.toLowerCase(),
+    ),
+    group = category || active?.group;
+  const idx = categories.indexOf(group);
+  const find = (s) =>
+    tools.filter((t) =>
+      s
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .every((x) =>
+          [t.name, t.group, t.desc].join(" ").toLowerCase().includes(x),
+        ),
+    );
+  const open = () => {
+    search("");
+    dialog.current.showModal();
+    document.querySelector("#query").focus();
+  };
+  useEffect(() => {
+    const visit = () => {
+      if (location.hash === "#workspace") return;
+      go(route());
+      dialog.current.close();
+      if (innerWidth <= 800) toggle(false);
+      window.scrollTo(0, 0);
+    };
+    const key = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open();
+      }
+      if (e.key === "Escape" && innerWidth <= 800) toggle(false);
+    };
+    addEventListener("hashchange", visit);
+    addEventListener("keydown", key);
+    return () => {
+      removeEventListener("hashchange", visit);
+      removeEventListener("keydown", key);
+    };
+  }, []);
+  const studio = active && [152, 163, 187, 420, 498].includes(active.key);
+  const title = active?.name || category || labels[page] || "Not found";
+  useLayoutEffect(() => {
+    document.title = title + " · XVO Kit";
+    render(
+      active &&
+        !studio &&
+        active.id !== "diff" &&
+        active.engine !== "interactive"
+        ? active
+        : null,
+    );
+    if (active && remember)
+      history([page, ...recent.filter((x) => x !== page)].slice(0, 24));
+    document.getElementById("workspace").focus({ preventScroll: true });
+  }, [page]);
+  useEffect(() => {
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => setSystem(system.matches);
+    system.addEventListener("change", sync);
+    return () => system.removeEventListener("change", sync);
+  }, []);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
+  const favorite = (t) => (
+    <button
+      className="star"
+      aria-label={"Favorite " + t.name}
+      aria-pressed={stars.includes(t.id)}
+      onClick={() =>
+        save(
+          stars.includes(t.id)
+            ? stars.filter((x) => x !== t.id)
+            : [t.id, ...stars],
+        )
+      }
+    >
+      <Star size={17} />
+    </button>
+  );
+  function cards(list, featured = false) {
+    return (
+      <div className={featured ? "features" : "grid"}>
+        {list.map((t) => {
+          const i = categories.indexOf(t.group),
+            Icon = specific[t.id] || icons[i] || Shapes;
+          return (
+            <article
+              key={t.id}
+              className={featured ? "feature" : "card"}
+              style={{ "--tone": colors[i] }}
+            >
+              <a href={"#" + t.id}>
+                {featured ? (
+                  <div className="art">
+                    <Icon size={58} strokeWidth={1.4} />
+                    <span>{t.group}</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="symbol">
+                      <Icon size={20} />
+                    </div>
+                    <small>{t.group}</small>
+                  </>
+                )}
+                <h3>
+                  {t.name}
+                  <ArrowUpRight size={15} />
+                </h3>
+                <p>{t.desc}</p>
+              </a>
+              {favorite(t)}
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
+  const featured = (
+    category ? top(category) : ["image", "trim", "merge"].map(byId)
+  ).slice(0, 3);
+  const list = category
+    ? groups[category]
+    : page === "favorites"
+      ? stars.map(byId).filter(Boolean)
+      : page === "recent"
+        ? recent.map(byId).filter(Boolean)
+        : tools;
+  const HeroIcon = icons[idx] || Terminal;
+  return (
+    <div
+      className={collapsed ? "shell switched" : "shell"}
+      style={{ "--accent": colors[idx] || "var(--lime)" }}
+    >
+      <a
+        className="skip"
+        href="#workspace"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector("#workspace").focus();
+        }}
+      >
+        Skip to tools
+      </a>
+      <aside>
+        <a
+          href="#home"
+          className="brand"
+          onClick={() => {
+            if (innerWidth <= 800) toggle(false);
+          }}
+        >
+          <span className="logo">
+            <Terminal size={22} />
+          </span>
+          XVO <span>Kit</span>
+        </a>
+        <nav>
+          {Object.entries(pages).map(([id, I]) => (
+            <a
+              key={id}
+              href={"#" + id}
+              aria-current={page === id ? "page" : undefined}
+            >
+              <I size={17} />
+              {labels[id]}
+            </a>
+          ))}
+          <small>Categories</small>
+          {categories.map((g, i) => {
+            const I = icons[i];
+            return groups[g].length ? (
+              <React.Fragment key={g}>
+                <a
+                  href={"#category/" + g.toLowerCase()}
+                  style={{ "--tone": colors[i] }}
+                  aria-current={g === group ? "page" : undefined}
+                >
+                  <I size={17} />
+                  {g}
+                  <small>{groups[g].length}</small>
+                  <ChevronRight className="chev" size={13} />
+                </a>
+                {g === group && (
+                  <div className="nested">
+                    {top(g).map((t) => (
+                      <a href={"#" + t.id} key={t.id}>
+                        {t.name}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </React.Fragment>
+            ) : null;
+          })}
+        </nav>
+        <div className="footlinks">
+          <a href="#settings">Settings</a>
+          <a href="#privacy">Privacy</a>
+        </div>
+        <a className="contact" href="mailto:avixwz@gmail.com">
+          Contact Rudy <ArrowUpRight size={15} />
+        </a>
+      </aside>
+      {collapsed && (
+        <button
+          className="scrim"
+          aria-label="Close navigation"
+          onClick={() => toggle(false)}
+        />
+      )}
+      <div className="body">
+        <header>
+          <button
+            onClick={() => toggle(!collapsed)}
+            aria-label="Toggle navigation"
+          >
+            <PanelLeft size={19} />
+          </button>
+          <a href="#home" className="crumb">
+            XVO Kit
+          </a>
+          <ChevronRight size={14} />
+          <b>{title}</b>
+          <button id="searchButton" onClick={open}>
+            <Search size={16} /> Search tools <kbd>Ctrl K</kbd>
+          </button>
+          <span className="local">
+            <Shield size={15} />
+            Local
+          </span>
+          <button
+            aria-label="Change theme"
+            onClick={() => change(dark ? "light" : "dark")}
+          >
+            {dark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </header>
+        <main id="workspace" tabIndex={-1} key={page}>
+          {page === "settings" ? (
+            <Settings
+              {...{ theme, change, remember, rememberChange, history, save }}
+            />
+          ) : page === "privacy" ? (
+            <Privacy />
+          ) : active ? (
+            <>
+              <div className="trail">
+                <a href={"#category/" + group.toLowerCase()}>
+                  <ArrowLeft size={16} />
+                  {group}
+                </a>
+                {favorite(active)}
+              </div>
+              {studio ? (
+                <Studio tool={active} />
+              ) : active.engine === "interactive" ? (
+                <Live tool={active} />
+              ) : page === "diff" ? (
+                <Diff />
+              ) : (
+                <div id="workbench" />
+              )}
+              <h2>Related tools</h2>
+              {cards(groups[group].filter((t) => t.id !== page).slice(0, 3))}
+            </>
+          ) : page === "about" ? (
+            <section className="panel">
+              <h1>About XVO Kit</h1>
+              <p>
+                Built by Rudy for quick, everyday work. Tools use your browser
+                to process files. Favorites, recent tool names and preferences
+                stay in this browser.
+              </p>
+              <a href="mailto:avixwz@gmail.com">Send feedback ↗</a>
+            </section>
+          ) : (
+            <>
+              {page === "home" ? (
+                <section className="hero">
+                  <div>
+                    <small>● ON DEVICE　/　{tools.length} TOOLS</small>
+                    <h1>
+                      Everyday tools.
+                      <br />
+                      <span>Right here.</span>
+                    </h1>
+                    <p>
+                      Edit a clip, fix a file or clean up code.
+                      <br />
+                      No account. No uploads.
+                    </p>
+                    <a className="browse" href="#all">
+                      Explore all tools <ArrowUpRight size={17} />
+                    </a>
+                  </div>
+                  <div
+                    className="dropArea"
+                    dangerouslySetInnerHTML={{ __html: drop() }}
+                  />
+                </section>
+              ) : (
+                <section className="hero banner">
+                  <div>
+                    <small>
+                      {category
+                        ? "CATEGORY " + String(idx + 1).padStart(2, "0")
+                        : "LIBRARY"}
+                      　/　{list.length} TOOLS
+                    </small>
+                    <h1>
+                      {title}
+                      {category ? " tools" : ""}
+                    </h1>
+                    <p>{summary[idx] || "Saved locally in this browser."}</p>
+                  </div>
+                  <HeroIcon />
+                </section>
+              )}
+              <div id="status" role="status" />
+              {(page === "home" || category) && (
+                <>
+                  <h2>Featured</h2>
+                  {cards(featured, true)}
+                </>
+              )}
+              {page === "home" ? (
+                categories.map((g) => (
+                  <section className="home-group" key={g}>
+                    <div className="category-title">
+                      <h2>{g}</h2>
+                      <a href={"#category/" + g.toLowerCase()}>
+                        All {groups[g].length} <ArrowUpRight size={14} />
+                      </a>
+                    </div>
+                    {cards(top(g))}
+                  </section>
+                ))
+              ) : (
+                <>
+                  <h2>
+                    {category || "Tools"} <small>{list.length}</small>
+                  </h2>
+                  {cards(list)}
+                </>
+              )}
+              {!list.length && (
+                <p>
+                  {page === "recent"
+                    ? "Open a tool to see it here."
+                    : "Use the star on a tool to pin it here."}
+                </p>
+              )}
+              {page === "home" && <FAQ />}
+            </>
+          )}
+        </main>
+      </div>
+      <dialog id="search" ref={dialog}>
+        <button
+          aria-label="Close search"
+          onClick={() => dialog.current.close()}
+        >
+          <X size={16} />
+        </button>
+        <label htmlFor="query">Find a tool</label>
+        <input
+          type="search"
+          id="query"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter")
+              document.querySelector("#matches a")?.click();
+          }}
+        />
+        <div id="matches">
+          {find(query)
+            .slice(0, 45)
+            .map((t) => (
+              <a
+                key={t.id}
+                href={"#" + t.id}
+                onClick={() => dialog.current.close()}
+              >
+                {t.name}
+                <small>{t.group}</small>
+              </a>
+            ))}
+          {!find(query).length && <p>No matching tools.</p>}
+        </div>
+      </dialog>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
