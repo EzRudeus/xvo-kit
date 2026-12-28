@@ -1,9 +1,9 @@
 import { usePreferences } from '../state/preferences';
 import controls from './controls.json';
 
-type Label = keyof typeof controls.en;
-export function ControlLabel({ name }: { name: Label }) {
+const dictionaries: Partial<Record<string, Record<string, string>>> = controls;
+export function ControlLabel({ name }: { name: string }) {
   const { locale } = usePreferences();
-  const dict: Partial<Record<string, typeof controls.en>> = controls;
-  return <>{dict[locale]?.[name] ?? name}</>;
+  const dictionary = dictionaries[locale];
+  return <>{dictionary && Object.hasOwn(dictionary, name) ? dictionary[name] : name}</>;
 }

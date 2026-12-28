@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Download, FileUp, Play, CheckCircle2, AlertTriangle } from 'lucide-react';
 import {
@@ -194,7 +195,7 @@ export function PdfSourceToolbar({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{sampleLabel}</span>
+          <span><ControlLabel name={sampleLabel}/></span>
         </button>
 
         {session && (

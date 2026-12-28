@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Download, FileUp, Sparkles } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -163,7 +164,7 @@ export function PdfUploadBar({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{sampleLabel}</span>
+          <span><ControlLabel name={sampleLabel}/></span>
         </button>
 
         {hasPdf && fileName && (

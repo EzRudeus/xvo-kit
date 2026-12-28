@@ -237,7 +237,7 @@ export function EmptyDropPrompt({
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Play className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{sampleLabel}</span>
+        <span><ControlLabel name={sampleLabel}/></span>
       </button>
     </div>
   );

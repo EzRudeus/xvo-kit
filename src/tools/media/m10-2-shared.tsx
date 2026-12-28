@@ -238,7 +238,7 @@ export function MediaDropBar({
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{uploadLabel}</span>
+        <span><ControlLabel name={uploadLabel}/></span>
       </button>
 
       <button
@@ -249,7 +249,7 @@ export function MediaDropBar({
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Play className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{busy ? 'Loading...' : sampleLabel}</span>
+        <span><ControlLabel name={busy ? 'Loading...' : sampleLabel}/></span>
       </button>
 
       {secondarySampleLabel && onLoadSecondarySample && (

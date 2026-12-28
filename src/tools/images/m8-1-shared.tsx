@@ -1,3 +1,4 @@
+import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { Image as ImageIcon, Play, Trash2, Upload } from 'lucide-react';
 import {
@@ -296,7 +297,7 @@ export function ImageDropBar({
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{uploadLabel || (multiple ? 'Add Images' : 'Choose Image')}</span>
+        <span><ControlLabel name={uploadLabel || (multiple ? 'Add Images' : 'Choose Image')}/></span>
       </button>
 
       <button
@@ -306,7 +307,7 @@ export function ImageDropBar({
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Play className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{sampleLabel}</span>
+        <span><ControlLabel name={sampleLabel}/></span>
       </button>
 
       <span className="text-xs text-[var(--ink-muted)] hidden sm:inline">

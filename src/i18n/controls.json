@@ -39,7 +39,17 @@
     "Options": "Options",
     "Open": "Open",
     "Close": "Close",
-    "Delete": "Delete"
+    "Delete": "Delete",
+    "Choose Video": "Choose Video",
+    "Choose Audio": "Choose Audio",
+    "Choose PDF": "Choose PDF",
+    "Add Images": "Add Images",
+    "Loading...": "Loading...",
+    "Load Sample Audio": "Load Sample Audio",
+    "Load Sample Video": "Load Sample Video",
+    "Load Sample Image": "Load Sample Image",
+    "Load Sample PDF": "Load Sample PDF",
+    "Load Sample Images": "Load Sample Images"
   },
   "hi": {
     "Clear": "साफ़ करें",
@@ -81,7 +91,17 @@
     "Options": "विकल्प",
     "Open": "खोलें",
     "Close": "बंद करें",
-    "Delete": "मिटाएँ"
+    "Delete": "मिटाएँ",
+    "Choose Video": "वीडियो चुनें",
+    "Choose Audio": "ऑडियो चुनें",
+    "Choose PDF": "PDF चुनें",
+    "Add Images": "चित्र जोड़ें",
+    "Loading...": "लोड हो रहा है…",
+    "Load Sample Audio": "नमूना लोड करें",
+    "Load Sample Video": "नमूना लोड करें",
+    "Load Sample Image": "नमूना लोड करें",
+    "Load Sample PDF": "नमूना लोड करें",
+    "Load Sample Images": "नमूना लोड करें"
   },
   "es": {
     "Clear": "Limpiar",
@@ -123,7 +143,17 @@
     "Options": "Opciones",
     "Open": "Abrir",
     "Close": "Cerrar",
-    "Delete": "Eliminar"
+    "Delete": "Eliminar",
+    "Choose Video": "Elegir vídeo",
+    "Choose Audio": "Elegir audio",
+    "Choose PDF": "Elegir PDF",
+    "Add Images": "Añadir imágenes",
+    "Loading...": "Cargando…",
+    "Load Sample Audio": "Cargar ejemplo",
+    "Load Sample Video": "Cargar ejemplo",
+    "Load Sample Image": "Cargar ejemplo",
+    "Load Sample PDF": "Cargar ejemplo",
+    "Load Sample Images": "Cargar ejemplo"
   },
   "fr": {
     "Clear": "Effacer",
@@ -165,7 +195,17 @@
     "Options": "Options",
     "Open": "Ouvrir",
     "Close": "Fermer",
-    "Delete": "Supprimer"
+    "Delete": "Supprimer",
+    "Choose Video": "Choisir une vidéo",
+    "Choose Audio": "Choisir un fichier audio",
+    "Choose PDF": "Choisir un PDF",
+    "Add Images": "Ajouter des images",
+    "Loading...": "Chargement…",
+    "Load Sample Audio": "Charger un exemple",
+    "Load Sample Video": "Charger un exemple",
+    "Load Sample Image": "Charger un exemple",
+    "Load Sample PDF": "Charger un exemple",
+    "Load Sample Images": "Charger un exemple"
   },
   "de": {
     "Clear": "Leeren",
@@ -207,7 +247,17 @@
     "Options": "Optionen",
     "Open": "Öffnen",
     "Close": "Schließen",
-    "Delete": "Löschen"
+    "Delete": "Löschen",
+    "Choose Video": "Video wählen",
+    "Choose Audio": "Audio wählen",
+    "Choose PDF": "PDF wählen",
+    "Add Images": "Bilder hinzufügen",
+    "Loading...": "Wird geladen…",
+    "Load Sample Audio": "Beispiel laden",
+    "Load Sample Video": "Beispiel laden",
+    "Load Sample Image": "Beispiel laden",
+    "Load Sample PDF": "Beispiel laden",
+    "Load Sample Images": "Beispiel laden"
   },
   "pt": {
     "Clear": "Limpar",
@@ -249,7 +299,17 @@
     "Options": "Opções",
     "Open": "Abrir",
     "Close": "Fechar",
-    "Delete": "Excluir"
+    "Delete": "Excluir",
+    "Choose Video": "Escolher vídeo",
+    "Choose Audio": "Escolher áudio",
+    "Choose PDF": "Escolher PDF",
+    "Add Images": "Adicionar imagens",
+    "Loading...": "Carregando…",
+    "Load Sample Audio": "Carregar exemplo",
+    "Load Sample Video": "Carregar exemplo",
+    "Load Sample Image": "Carregar exemplo",
+    "Load Sample PDF": "Carregar exemplo",
+    "Load Sample Images": "Carregar exemplo"
   },
   "ar": {
     "Clear": "مسح",
@@ -291,7 +351,17 @@
     "Options": "الخيارات",
     "Open": "فتح",
     "Close": "إغلاق",
-    "Delete": "حذف"
+    "Delete": "حذف",
+    "Choose Video": "اختيار فيديو",
+    "Choose Audio": "اختيار صوت",
+    "Choose PDF": "اختيار PDF",
+    "Add Images": "إضافة صور",
+    "Loading...": "جارٍ التحميل…",
+    "Load Sample Audio": "تحميل مثال",
+    "Load Sample Video": "تحميل مثال",
+    "Load Sample Image": "تحميل مثال",
+    "Load Sample PDF": "تحميل مثال",
+    "Load Sample Images": "تحميل مثال"
   },
   "zh": {
     "Clear": "清空",
@@ -333,7 +403,17 @@
     "Options": "选项",
     "Open": "打开",
     "Close": "关闭",
-    "Delete": "删除"
+    "Delete": "删除",
+    "Choose Video": "选择视频",
+    "Choose Audio": "选择音频",
+    "Choose PDF": "选择 PDF",
+    "Add Images": "添加图片",
+    "Loading...": "加载中…",
+    "Load Sample Audio": "加载示例",
+    "Load Sample Video": "加载示例",
+    "Load Sample Image": "加载示例",
+    "Load Sample PDF": "加载示例",
+    "Load Sample Images": "加载示例"
   },
   "ja": {
     "Clear": "クリア",
@@ -375,7 +455,17 @@
     "Options": "オプション",
     "Open": "開く",
     "Close": "閉じる",
-    "Delete": "削除"
+    "Delete": "削除",
+    "Choose Video": "動画を選択",
+    "Choose Audio": "音声を選択",
+    "Choose PDF": "PDFを選択",
+    "Add Images": "画像を追加",
+    "Loading...": "読み込み中…",
+    "Load Sample Audio": "サンプルを読み込む",
+    "Load Sample Video": "サンプルを読み込む",
+    "Load Sample Image": "サンプルを読み込む",
+    "Load Sample PDF": "サンプルを読み込む",
+    "Load Sample Images": "サンプルを読み込む"
   },
   "ru": {
     "Clear": "Очистить",
@@ -417,7 +507,17 @@
     "Options": "Параметры",
     "Open": "Открыть",
     "Close": "Закрыть",
-    "Delete": "Удалить"
+    "Delete": "Удалить",
+    "Choose Video": "Выбрать видео",
+    "Choose Audio": "Выбрать аудио",
+    "Choose PDF": "Выбрать PDF",
+    "Add Images": "Добавить изображения",
+    "Loading...": "Загрузка…",
+    "Load Sample Audio": "Загрузить пример",
+    "Load Sample Video": "Загрузить пример",
+    "Load Sample Image": "Загрузить пример",
+    "Load Sample PDF": "Загрузить пример",
+    "Load Sample Images": "Загрузить пример"
   },
   "bn": {
     "Clear": "পরিষ্কার করুন",
@@ -459,7 +559,17 @@
     "Options": "বিকল্প",
     "Open": "খুলুন",
     "Close": "বন্ধ করুন",
-    "Delete": "মুছুন"
+    "Delete": "মুছুন",
+    "Choose Video": "ভিডিও বাছুন",
+    "Choose Audio": "অডিও বাছুন",
+    "Choose PDF": "PDF বাছুন",
+    "Add Images": "ছবি যোগ করুন",
+    "Loading...": "লোড হচ্ছে…",
+    "Load Sample Audio": "নমুনা লোড করুন",
+    "Load Sample Video": "নমুনা লোড করুন",
+    "Load Sample Image": "নমুনা লোড করুন",
+    "Load Sample PDF": "নমুনা লোড করুন",
+    "Load Sample Images": "নমুনা লোড করুন"
   },
   "ur": {
     "Clear": "صاف کریں",
@@ -501,6 +611,16 @@
     "Options": "اختیارات",
     "Open": "کھولیں",
     "Close": "بند کریں",
-    "Delete": "حذف کریں"
+    "Delete": "حذف کریں",
+    "Choose Video": "ویڈیو منتخب کریں",
+    "Choose Audio": "آڈیو منتخب کریں",
+    "Choose PDF": "PDF منتخب کریں",
+    "Add Images": "تصاویر شامل کریں",
+    "Loading...": "لوڈ ہو رہا ہے…",
+    "Load Sample Audio": "نمونہ لوڈ کریں",
+    "Load Sample Video": "نمونہ لوڈ کریں",
+    "Load Sample Image": "نمونہ لوڈ کریں",
+    "Load Sample PDF": "نمونہ لوڈ کریں",
+    "Load Sample Images": "نمونہ لوڈ کریں"
   }
 }

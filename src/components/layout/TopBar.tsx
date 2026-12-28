@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   Globe,
   Search,
@@ -12,6 +12,9 @@ import {
   Sun,
 } from 'lucide-react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
+import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
+import { ControlLabel } from '../../i18n/ControlLabel';
+import { CategoryIcon } from './Icons';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
 import { toggleLightDarkTheme, usePreferences } from '../../state/preferences';
 
@@ -37,18 +40,59 @@ export function TopBar({
   onOpenFilePicker,
   onTriggerPaste,
 }: TopBarProps) {
+  const picker = useRef<HTMLDialogElement>(null);
   const { t, locale } = useT();
   const { resolvedTheme } = usePreferences();
   const isToolRoute = route.kind === 'tool' && Boolean(toolHeaderSlot);
 
   return (
     <>
+      <dialog
+        className="jk-dialog xvo-categories"
+        ref={picker}
+        aria-labelledby="category-dialog-heading"
+        onClick={(e) => {
+          if (e.target === picker.current) picker.current.close();
+        }}
+      >
+        <div className="p-4">
+          <div className="flex items-center justify-between mb-4">
+            <h2 id="category-dialog-heading">{t('nav.toolsHeading')}</h2>
+            <button className="px-3 cursor-pointer" onClick={() => picker.current?.close()}>
+              <span className="sr-only">
+                <ControlLabel name="Close" />
+              </span>
+              ×
+            </button>
+          </div>
+          <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
+            {CATEGORY_METAS.map(({ id }) => (
+              <button
+                key={id}
+                className="jk-tactile-sm flex items-center gap-3 p-3 rounded-lg cursor-pointer"
+                onClick={() => {
+                  picker.current?.close();
+                  onNavigate('/' + id + '/');
+                }}
+              >
+                <CategoryIcon category={id} />
+                {t('categories.' + id + '.name')}
+                <span className="ms-auto text-xs">{getToolsByCategory(id).length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </dialog>
       <header className="xvo-nav">
         <button className="xvo-brand" onClick={() => onNavigate('/')} aria-label={t('nav.home')}>
           <img alt="" src="/xvo.svg" width="32" height="32" />
           XVO Kit
         </button>
-        <button onClick={onOpenCommandPalette} aria-label={t('nav.toolsHeading')}>
+        <button
+          onClick={() => picker.current?.showModal()}
+          aria-haspopup="dialog"
+          aria-label={t('nav.toolsHeading')}
+        >
           <LayoutGrid />
           <span>{t('nav.toolsHeading')}</span>
         </button>

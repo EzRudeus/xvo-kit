@@ -276,3 +276,18 @@ main section[aria-label] {
     transition: none;
   }
 }
+dialog.xvo-categories {
+  width: min(600px, 94vw);
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+.xvo-categories button:hover {
+  background: var(--mint);
+}
+.xvo-categories button svg {
+  flex: none;
+}
+[dir='rtl'] :is(h1, h2, h3, button) {
+  letter-spacing: normal;
+  line-height: 1.4;
+}
