@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548種類以上の無料オフラインブラウザツール",
+    "homeTitle": "XVO Kit — 548種類以上の無料オフラインブラウザツール",
     "homeDescription": "画像、PDF、データ、コード、ファイル、LaTeX をブラウザ内で100%ローカル処理。アップロードなし、トラッキングなし。"
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "すべてを検索",
     "home": "ホーム",
     "recent": "最近使ったツール",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · ブラウザ上で動作",
+    "eyebrow": "XVO Kit · ブラウザ上で動作",
     "usersBadge": "3.0000000+ ユーザー",
     "headlinePart1": "必要なツールがすべて。",
     "headlinePart2": "すべてあなたの",
@@ -99,7 +99,7 @@
     "pasteBtn": "貼り付け",
     "nothingLeaves": "データはこの端末から一切送信されません",
     "statToolsLabel": "ツール数",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "カテゴリー",
     "statCategoriesValue": "12",
     "statUploadsLabel": "アップロード",
@@ -107,11 +107,11 @@
     "sponsoredBy": "スポンサー",
     "sponsorSlots": "スポンサー枠",
     "sponsorAvailable": "スポンサー枠 空きあり",
-    "sponsorTitle": "掲載のご相談は wickedcroc までメールでどうぞ",
-    "sponsorTitleUpper": "掲載のご相談は wickedcroc までメールでどうぞ",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ ユーザー →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "ToolBox の 3.0000000+ ユーザーにリーチ",
+    "sponsorTitle": "掲載のご相談は XVO Kit までメールでどうぞ",
+    "sponsorTitleUpper": "掲載のご相談は XVO Kit までメールでどうぞ",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ ユーザー →",
+    "sponsorEmailArrow": "avixwz@gmail.com →",
+    "sponsorReach": "XVO Kit の 3.0000000+ ユーザーにリーチ",
     "categoriesHeading": "12 のローカルカテゴリーから探す",
     "categoriesSub": "すべてのツールがブラウザのタブ内でオフライン動作します。",
     "popularHeading": "注目のローカルツール"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "キャリア＆スポンサー",
-      "subtitle": "ToolBox へのスポンサー協賛や、サーバーレスなブラウザソフトウェアでの連携について。",
-      "reachBadge": "3.0000000+ ユーザー · 548+ ローカルツール · 100% オフライン＆プライベート",
+      "subtitle": "XVO Kit へのスポンサー協賛や、サーバーレスなブラウザソフトウェアでの連携について。",
+      "reachBadge": "3.0000000+ ユーザー · 549 ローカルツール · 100% オフライン＆プライベート",
       "sponsorCardTitle": "スポンサー枠 空きあり",
-      "sponsorCardBody": "ToolBox はバックエンドサーバーもトラッキングも一切なしで動作します。開発者、デザイナー、ライター、プライバシー重視のユーザーへダッシュボード上から直接リーチできます。",
-      "sponsorCta": "スポンサー枠について wickedcroc にメールする",
+      "sponsorCardBody": "XVO Kit はバックエンドサーバーもトラッキングも一切なしで動作します。開発者、デザイナー、ライター、プライバシー重視のユーザーへダッシュボード上から直接リーチできます。",
+      "sponsorCta": "スポンサー枠について XVO Kit にメールする",
       "collabTitle": "オープンソース＆クラフト",
-      "collabBody": "Vishal Arora (@arorabuilds) が開発しています。スポンサー枠の掲載、ローカルファーストなツール連携の提案、コラボレーションにご興味がある場合は、メールまたは X からお気軽にご連絡ください。"
+      "collabBody": "Rudy (@EzRudeus) が開発しています。スポンサー枠の掲載、ローカルファーストなツール連携の提案、コラボレーションにご興味がある場合は、メールまたは X からお気軽にご連絡ください。"
     },
     "contact": {
       "title": "お問い合わせ",
       "subtitle": "ご質問、不具合の報告、スポンサーのご相談、新ツールのリクエストなどをお受けしています。",
       "emailTitle": "直接メール",
-      "emailDesc": "スポンサー協賛、フィードバック、プライバシーに関するお問い合わせで Vishal Arora へ最も早く連絡できます。",
+      "emailDesc": "スポンサー協賛、フィードバック、プライバシーに関するお問い合わせで Rudy へ最も早く連絡できます。",
       "xTitle": "X でフォロー",
-      "xDesc": "@arorabuilds の最新情報、新しいオフラインブラウザツール、開発ログを公開中です。",
+      "xDesc": "@EzRudeus の最新情報、新しいオフラインブラウザツール、開発ログを公開中です。",
       "githubTitle": "GitHub リポジトリ",
       "githubDesc": "クリーンルーム実装のソースコード閲覧、Issue の登録、リリースの確認ができます。"
     },
@@ -161,12 +161,12 @@
       "title": "プライバシーポリシー",
       "subtitle": "100% クライアントサイド実行。アップロードなし、アクセス解析なし、トラッキングなし。",
       "promiseTitle": "ファイルが端末の外に出ることはありません",
-      "promiseBody": "ToolBox は、画像、PDF、音声、動画、CSV/JSON データ、暗号処理、LaTeX 文書を Web API と WebAssembly のみを使ってブラウザのタブ内で完結して処理します。",
+      "promiseBody": "XVO Kit は、画像、PDF、音声、動画、CSV/JSON データ、暗号処理、LaTeX 文書を Web API と WebAssembly のみを使ってブラウザのタブ内で完結して処理します。",
       "storageTitle": "お使いの端末にローカル保存されるデータ",
       "storageItems": [
         "UI 設定のため localStorage に jk_theme、jk_locale、jk_sidebar_collapsed、jk_support_dismissed を保存します。",
         "素早い移動のため localStorage に jk_favorites と jk_recents（最近使ったスラッグ最大50件）を保存します。",
-        "任意の複数ファイル LaTeX プロジェクト、最近のファイル状態、キャッシュされたローカル TeX Live WASM バンドルのために IndexedDB に jellykit-local-db を保存します。"
+        "任意の複数ファイル LaTeX プロジェクト、最近のファイル状態、キャッシュされたローカル TeX Live WASM バンドルのために IndexedDB に XVO Kit を保存します。"
       ],
       "manageBtn": "設定でローカルデータを管理・削除する"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "X フォロー案内ダイアログを表示する",
       "supportResetBtn": "今すぐ案内を開く",
       "dataTitle": "ローカルブラウザデータ",
-      "dataDesc": "すべての jk_* localStorage キーを削除し、jellykit-local-db IndexedDB データベースを消去します。",
+      "dataDesc": "すべての jk_* localStorage キーを削除し、XVO Kit IndexedDB データベースを消去します。",
       "clearDataBtn": "すべてのローカルデータを削除",
       "clearedNotice": "すべてのローカル設定、お気に入り、履歴、IndexedDB データが削除されました。"
     },
@@ -209,7 +209,7 @@
     "statusReady": "準備完了 · ローカル実行",
     "loadingTool": "ローカルツールモジュールを読み込み中...",
     "toolUnavailableTitle": "ツールモジュールはバッチ読み込み待ちです",
-    "toolUnavailableDesc": "このツールルートは ToolBox カタログに予約されており、対応するカテゴリーバッチが読み込まれると有効になります。",
+    "toolUnavailableDesc": "このツールルートは XVO Kit カタログに予約されており、対応するカテゴリーバッチが読み込まれると有効になります。",
     "favoriteAdd": "お気に入りに追加",
     "favoriteRemove": "お気に入りから削除"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "サーバー費用ゼロ",
-      "title": "ToolBox を応援する",
+      "title": "XVO Kit を応援する",
       "message": "サーバー費用がかかっていないのでコーヒーの差し入れは不要です。代わりに X でフォローしてもらえると嬉しいです！",
-      "cta": "X で @arorabuilds をフォロー",
+      "cta": "X で @EzRudeus をフォロー",
       "later": "あとで",
       "dismiss": "今後表示しない"
     }
   },
   "footer": {
-    "attribution": "Vishal Arora によるバイブコーディング",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ ローカルツール · 100% オフライン＆プライベート · 3.0000000+ ユーザー"
+    "attribution": "Rudy によるバイブコーディング",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 ローカルツール · 100% オフライン＆プライベート · 3.0000000+ ユーザー"
   },
   "tools": {
     "camel-case": {

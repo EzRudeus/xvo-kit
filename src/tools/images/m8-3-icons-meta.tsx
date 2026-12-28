@@ -47,8 +47,8 @@ export function IconPackGeneratorTool({
 }) {
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, 'portrait');
-  const [appName, setAppName] = useState('Jellykit App');
-  const [shortName, setShortName] = useState('Jellykit');
+  const [appName, setAppName] = useState('XVOKIT App');
+  const [shortName, setShortName] = useState('XVOKIT');
   const [themeColor, setThemeColor] = useState('#ffd84d');
   const [bgColor, setBgColor] = useState('#f4f0e8');
   const [radiusPct, setRadiusPct] = useState(mode === 'app-icon' ? 18 : 10);
@@ -232,7 +232,7 @@ export function IconPackGeneratorTool({
 export function TextFaviconTool() {
   const { setStatusText } = useToolShell();
   const [opts, setOpts] = useState<TextFaviconOptions>({
-    text: 'JK',
+    text: 'XVO',
     bgColor: '#ffd84d',
     textColor: '#111111',
     shape: 'rounded',

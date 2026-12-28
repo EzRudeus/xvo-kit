@@ -32,8 +32,8 @@ const JKENC_SALT_LEN = 16;
 const JKENC_IV_LEN = 12;
 export const DEFAULT_PBKDF2_ITERATIONS = 250_000;
 
-const ARMOR_HEADER = '-----BEGIN JELLYKIT ENCRYPTED MESSAGE-----';
-const ARMOR_FOOTER = '-----END JELLYKIT ENCRYPTED MESSAGE-----';
+const ARMOR_HEADER = '-----BEGIN XVOKIT ENCRYPTED MESSAGE-----';
+const ARMOR_FOOTER = '-----END XVOKIT ENCRYPTED MESSAGE-----';
 
 function getSubtle(): SubtleCrypto {
   const subtle = globalThis.crypto?.subtle;
@@ -232,6 +232,9 @@ function decodeTextEnvelopeInput(input: string): Uint8Array {
     throw new Error('Paste an encrypted Base64 or armored JKENC message.');
   }
   let body = trimmed;
+  // Accept previously exported envelopes without changing the encrypted payload.
+  body = body.replace('-----BEGIN JELLYKIT ENCRYPTED MESSAGE-----', ARMOR_HEADER)
+    .replace('-----END JELLYKIT ENCRYPTED MESSAGE-----', ARMOR_FOOTER);
   if (body.includes(ARMOR_HEADER)) {
     body = body
       .replace(ARMOR_HEADER, '')
@@ -534,7 +537,7 @@ export async function generateRsaKeyPair(options?: {
   const algorithm = options?.algorithm ?? 'RSA-OAEP';
   const modulusLength = options?.modulusBits ?? 2048;
   const hash = options?.hash ?? 'SHA-256';
-  const comment = options?.comment?.trim() || 'jellykit-local';
+  const comment = options?.comment?.trim() || 'xvokit-local';
   const usages: KeyUsage[] = algorithm === 'RSA-OAEP' ? ['encrypt', 'decrypt'] : ['sign', 'verify'];
   const subtle = getSubtle();
 
@@ -610,7 +613,7 @@ export async function generateAsymmetricKeyPair(options?: {
   comment?: string;
 }): Promise<GeneratedKeyPairResult> {
   const choice = options?.algorithm ?? 'ECDSA-P256';
-  const comment = options?.comment?.trim() || 'jellykit-local';
+  const comment = options?.comment?.trim() || 'xvokit-local';
 
   if (choice === 'RSA-OAEP' || choice === 'RSA-PSS') {
     return generateRsaKeyPair({
@@ -736,7 +739,7 @@ export async function generateSshKeyPair(options?: {
   comment?: string;
 }): Promise<GeneratedKeyPairResult> {
   const keyType = options?.keyType ?? 'ed25519';
-  const comment = options?.comment?.trim() || 'user@jellykit.local';
+  const comment = options?.comment?.trim() || 'user@xvokit.local';
   switch (keyType) {
     case 'ed25519':
       return generateAsymmetricKeyPair({ algorithm: 'Ed25519', comment });
@@ -827,7 +830,7 @@ export function buildOtpAuthUri(options: {
   period?: number;
 }): string {
   const secretClean = base32Encode(base32Decode(options.secret));
-  const issuer = (options.issuer ?? 'Jellykit Site').trim() || 'Jellykit Site';
+  const issuer = (options.issuer ?? 'XVOKIT').trim() || 'XVOKIT';
   const account = (options.account ?? 'user@example.com').trim() || 'user';
   const algorithm = options.algorithm ?? 'SHA-1';
   const digits = options.digits ?? 6;

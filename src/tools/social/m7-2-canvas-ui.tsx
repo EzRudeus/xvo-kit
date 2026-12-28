@@ -67,10 +67,10 @@ export function SocialCanvasWorkspace({
   const [ringColor, setRingColor] = useState('#111111');
   const [showSafeZones, setShowSafeZones] = useState(true);
 
-  const [ogUrl, setOgUrl] = useState('https://jellykitsite.github.io/');
-  const [ogImageUrl, setOgImageUrl] = useState('https://jellykitsite.github.io/og.png');
-  const [ogSiteName, setOgSiteName] = useState('Jellykit Site');
-  const [ogTwitter, setOgTwitter] = useState('@arorabuilds');
+  const [ogUrl, setOgUrl] = useState('https://xvokit.vercel.app/');
+  const [ogImageUrl, setOgImageUrl] = useState('https://xvokit.vercel.app/og.png');
+  const [ogSiteName, setOgSiteName] = useState('XVOKIT');
+  const [ogTwitter, setOgTwitter] = useState('@EzRudeus');
   const [copiedOg, setCopiedOg] = useState(false);
 
   const isAvatar = toolKind === 'profile-picture-maker';

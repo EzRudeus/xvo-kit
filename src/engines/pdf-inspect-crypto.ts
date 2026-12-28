@@ -195,23 +195,23 @@ export async function createSamplePdf(
   const doc = await PDFDocument.create();
   doc.setTitle(
     variant === 'deck'
-      ? 'Jellykit Local Presentation Deck'
+      ? 'XVOKIT Local Presentation Deck'
       : variant === 'modified'
-        ? 'Jellykit Q4 Engineering Summary (Revised)'
-        : 'Jellykit Q4 Engineering Summary'
+        ? 'XVOKIT Q4 Engineering Summary (Revised)'
+        : 'XVOKIT Q4 Engineering Summary'
   );
-  doc.setAuthor('Vishal Arora');
+  doc.setAuthor('Rudy');
   doc.setSubject('Offline Browser PDF Processing & Inspection');
-  doc.setKeywords(['jellykit', 'offline', 'pdf', 'local']);
-  doc.setCreator('Jellykit Site Local Engine');
-  doc.setProducer('pdf-lib + Jellykit');
+  doc.setKeywords(['xvokit', 'offline', 'pdf', 'local']);
+  doc.setCreator('XVOKIT Local Engine');
+  doc.setProducer('pdf-lib + XVOKIT');
 
   const xmpPayload = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
     <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">
-      <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Jellykit Local Sample PDF</rdf:li></rdf:Alt></dc:title>
-      <dc:creator><rdf:Seq><rdf:li>Vishal Arora</rdf:li></rdf:Seq></dc:creator>
+      <dc:title><rdf:Alt><rdf:li xml:lang="x-default">XVOKIT Local Sample PDF</rdf:li></rdf:Alt></dc:title>
+      <dc:creator><rdf:Seq><rdf:li>Rudy</rdf:li></rdf:Seq></dc:creator>
     </rdf:Description>
   </rdf:RDF>
 </x:xmpmeta>
@@ -230,7 +230,7 @@ export async function createSamplePdf(
   if (variant === 'deck') {
     const slides: Array<{ title: string; subtitle: string; bullets: string[]; accent: [number, number, number] }> = [
       {
-        title: 'Jellykit Site: Offline First',
+        title: 'XVOKIT: Offline First',
         subtitle: 'Slide 1 — Zero-Upload Browser Architecture',
         bullets: [
           'Every PDF tool runs strictly in local browser memory',
@@ -315,8 +315,8 @@ export async function createSamplePdf(
   });
   p1.drawText(
     variant === 'modified'
-      ? 'JELLYKIT ENGINEERING REPORT (REV B)'
-      : 'JELLYKIT ENGINEERING REPORT',
+      ? 'XVOKIT ENGINEERING REPORT (REV B)'
+      : 'XVOKIT ENGINEERING REPORT',
     { x: 58, y: 752, size: 18, font: helveticaBold, color: rgb(0.07, 0.07, 0.07) }
   );
   p1.drawText('Local Browser PDF Inspection & Encryption Fixture', {
@@ -378,7 +378,7 @@ export async function createSamplePdf(
       : 'Benchmark figures confirm offline rendering stability across desktop and extension targets.',
     { x: 48, y: 472, size: 12, font: helvetica, color: rgb(0.1, 0.1, 0.1) }
   );
-  p2.drawText('Monospace Audit Token: JK-M93-LOCAL-VERIFIED', {
+  p2.drawText('Monospace Audit Token: XVO-M93-LOCAL-VERIFIED', {
     x: 48,
     y: 432,
     size: 11,
@@ -388,7 +388,7 @@ export async function createSamplePdf(
 
   await doc.attach(
     new TextEncoder().encode(
-      JSON.stringify({ generatedBy: 'Jellykit Site', localOnly: true, variant }, null, 2)
+      JSON.stringify({ generatedBy: 'XVOKIT', localOnly: true, variant }, null, 2)
     ),
     'manifest-sample.json',
     { mimeType: 'application/json', description: 'Sample JSON attachment' }
@@ -398,8 +398,8 @@ export async function createSamplePdf(
 }
 
 export async function createSampleEncryptedPdf(
-  userPassword = 'jellykit',
-  ownerPassword = 'jellykit-owner'
+  userPassword = 'xvokit',
+  ownerPassword = 'xvokit-owner'
 ): Promise<Uint8Array> {
   const base = await createSamplePdf('report');
   return encryptPDF(base, userPassword, {

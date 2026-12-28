@@ -81,9 +81,9 @@ function getDefaultSample(slug: TextToolSlug): string {
     case 'title-case':
       return 'a guide to building fast offline tools in the browser';
     case 'uppercase':
-      return 'Hello Jellykit! Everything runs locally.';
+      return 'Hello XVOKIT! Everything runs locally.';
     case 'lowercase':
-      return 'HELLO JELLYKIT! EVERYTHING RUNS LOCALLY.';
+      return 'HELLO XVOKIT! EVERYTHING RUNS LOCALLY.';
     case 'camel-case':
     case 'pascal-case':
     case 'snake-case':
@@ -94,7 +94,7 @@ function getDefaultSample(slug: TextToolSlug): string {
     case 'case-converter':
       return 'userProfile_settings\nAPI response parser\nget-http-status-code';
     default:
-      return 'Jellykit Site — 100% Offline Text Lab 2026!';
+      return 'XVOKIT — 100% Offline Text Lab 2026!';
   }
 }
 

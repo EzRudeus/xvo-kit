@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — +548 أداة متصفح مجانية بدون إنترنت",
+    "homeTitle": "XVO Kit — +548 أداة متصفح مجانية بدون إنترنت",
     "homeDescription": "تُعالَج الصور وملفات PDF والبيانات والأكواد والملفات وLaTeX محلياً بنسبة 100% داخل متصفحك. بلا رفع للملفات وبلا تتبع."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "ابحث في كل شيء",
     "home": "الرئيسية",
     "recent": "الأخيرة",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · يعمل داخل متصفحك",
+    "eyebrow": "XVO Kit · يعمل داخل متصفحك",
     "usersBadge": "3.0000000+ مستخدم",
     "headlinePart1": "كل ما تحتاج إليه.",
     "headlinePart2": "مباشرةً داخل",
@@ -99,7 +99,7 @@
     "pasteBtn": "لصق",
     "nothingLeaves": "لا شيء يغادر هذا الجهاز",
     "statToolsLabel": "أداة",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "تصنيفاً",
     "statCategoriesValue": "12",
     "statUploadsLabel": "عمليات رفع",
@@ -107,11 +107,11 @@
     "sponsoredBy": "برعاية",
     "sponsorSlots": "مساحات الرعاية",
     "sponsorAvailable": "مساحة رعاية متاحة",
-    "sponsorTitle": "راسل wickedcroc عبر البريد لحجز مساحة",
-    "sponsorTitleUpper": "راسل WICKEDCROC عبر البريد لحجز مساحة",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ مستخدم ←",
-    "sponsorEmailArrow": "wickedcroc@gmail.com ←",
-    "sponsorReach": "اوصل إلى 3.0000000+ مستخدم على ToolBox",
+    "sponsorTitle": "راسل XVO Kit عبر البريد لحجز مساحة",
+    "sponsorTitleUpper": "راسل XVO KIT عبر البريد لحجز مساحة",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ مستخدم ←",
+    "sponsorEmailArrow": "avixwz@gmail.com ←",
+    "sponsorReach": "اوصل إلى 3.0000000+ مستخدم على XVO Kit",
     "categoriesHeading": "تصفّح 12 تصنيفاً محلياً",
     "categoriesSub": "تعمل كل أداة دون اتصال بالإنترنت داخل تبويب متصفحك.",
     "popularHeading": "أدوات محلية مميزة"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "الفرص والرعاية",
-      "subtitle": "ارعَ ToolBox أو تعاون في بناء برمجيات متصفح بلا خوادم.",
-      "reachBadge": "3.0000000+ مستخدم · 548+ أداة محلية · 100% دون إنترنت وبخصوصية تامة",
+      "subtitle": "ارعَ XVO Kit أو تعاون في بناء برمجيات متصفح بلا خوادم.",
+      "reachBadge": "3.0000000+ مستخدم · 549 أداة محلية · 100% دون إنترنت وبخصوصية تامة",
       "sponsorCardTitle": "مساحة رعاية متاحة",
-      "sponsorCardBody": "يعمل ToolBox دون خوادم خلفية ودون أي تتبع. اوصل مباشرة إلى المطورين والمصممين والكتّاب والمستخدمين المهتمين بالخصوصية في لوحة التحكم.",
-      "sponsorCta": "راسل wickedcroc عبر البريد لحجز مساحة",
+      "sponsorCardBody": "يعمل XVO Kit دون خوادم خلفية ودون أي تتبع. اوصل مباشرة إلى المطورين والمصممين والكتّاب والمستخدمين المهتمين بالخصوصية في لوحة التحكم.",
+      "sponsorCta": "راسل XVO Kit عبر البريد لحجز مساحة",
       "collabTitle": "المصدر المفتوح والإتقان",
-      "collabBody": "من تطوير Vishal Arora (@arorabuilds). هل تهتم برعاية مساحة إعلانية، أو اقتراح تكامل أداة محلية أولاً، أو التعاون؟ تواصل مباشرة عبر البريد الإلكتروني أو على X."
+      "collabBody": "من تطوير Rudy (@EzRudeus). هل تهتم برعاية مساحة إعلانية، أو اقتراح تكامل أداة محلية أولاً، أو التعاون؟ تواصل مباشرة عبر البريد الإلكتروني أو على X."
     },
     "contact": {
       "title": "تواصل معنا",
       "subtitle": "للأسئلة، الإبلاغ عن الأخطاء، استفسارات الرعاية، أو اقتراحات الأدوات.",
       "emailTitle": "البريد الإلكتروني المباشر",
-      "emailDesc": "أسرع طريقة للتواصل مع Vishal Arora بخصوص الرعاية أو الملاحظات أو استفسارات الخصوصية.",
+      "emailDesc": "أسرع طريقة للتواصل مع Rudy بخصوص الرعاية أو الملاحظات أو استفسارات الخصوصية.",
       "xTitle": "تابعنا على X",
-      "xDesc": "التحديثات، وأدوات المتصفح الجديدة دون إنترنت، وملاحظات البناء العلني من @arorabuilds.",
+      "xDesc": "التحديثات، وأدوات المتصفح الجديدة دون إنترنت، وملاحظات البناء العلني من @EzRudeus.",
       "githubTitle": "مستودع GitHub",
       "githubDesc": "افحص الشيفرة المصدرية النظيفة، أو أبلغ عن المشكلات، أو تابع الإصدارات."
     },
@@ -161,12 +161,12 @@
       "title": "سياسة الخصوصية",
       "subtitle": "تنفيذ على جهاز العميل بنسبة 100%. بلا رفع، بلا تحليلات، وبلا تتبع.",
       "promiseTitle": "ملفاتك لا تغادر هذا الجهاز أبداً",
-      "promiseBody": "يعالج ToolBox الصور وملفات PDF والصوت والفيديو وبيانات CSV/JSON والتشفير ومستندات LaTeX حصرياً داخل تبويب متصفحك باستخدام Web APIs وWebAssembly.",
+      "promiseBody": "يعالج XVO Kit الصور وملفات PDF والصوت والفيديو وبيانات CSV/JSON والتشفير ومستندات LaTeX حصرياً داخل تبويب متصفحك باستخدام Web APIs وWebAssembly.",
       "storageTitle": "ما الذي يُحفَظ محلياً على جهازك",
       "storageItems": [
         "jk_theme وjk_locale وjk_sidebar_collapsed وjk_support_dismissed في localStorage لحفظ تفضيلات الواجهة.",
         "jk_favorites وjk_recents (حتى 50 أداة مفتوحة مؤخراً) في localStorage للتنقل السريع.",
-        "jellykit-local-db في IndexedDB لمشاريع LaTeX الاختيارية متعددة الملفات وحالة الملفات الأخيرة وحزم TeX Live WASM المخزنة مؤقتاً."
+        "XVO Kit في IndexedDB لمشاريع LaTeX الاختيارية متعددة الملفات وحالة الملفات الأخيرة وحزم TeX Live WASM المخزنة مؤقتاً."
       ],
       "manageBtn": "إدارة أو مسح البيانات المحلية في الإعدادات"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "إظهار نافذة التذكير بالمتابعة على X",
       "supportResetBtn": "فتح التذكير الآن",
       "dataTitle": "بيانات المتصفح المحلية",
-      "dataDesc": "يمسح جميع مفاتيح jk_* من localStorage ويحذف قاعدة بيانات jellykit-local-db في IndexedDB.",
+      "dataDesc": "يمسح جميع مفاتيح jk_* من localStorage ويحذف قاعدة بيانات XVO Kit في IndexedDB.",
       "clearDataBtn": "مسح جميع البيانات المحلية",
       "clearedNotice": "تم مسح جميع التفضيلات المحلية والمفضلة والسجل الأخير وبيانات IndexedDB."
     },
@@ -209,7 +209,7 @@
     "statusReady": "جاهز · تنفيذ محلي",
     "loadingTool": "جارٍ تحميل وحدة الأداة المحلية...",
     "toolUnavailableTitle": "وحدة الأداة بانتظار التحميل الدفعي",
-    "toolUnavailableDesc": "مسار هذه الأداة محجوز في فهرس ToolBox وسيعمل فور تحميل حزمة التصنيف الخاصة به.",
+    "toolUnavailableDesc": "مسار هذه الأداة محجوز في فهرس XVO Kit وسيعمل فور تحميل حزمة التصنيف الخاصة به.",
     "favoriteAdd": "إضافة إلى المفضلة",
     "favoriteRemove": "إزالة من المفضلة"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "بلا تكاليف خادم",
-      "title": "ادعم ToolBox",
+      "title": "ادعم XVO Kit",
       "message": "لا أتحمل أي تكاليف خادم، لذا لا تشترِ لي قهوة — تابعني على X بدلاً من ذلك!",
-      "cta": "تابع @arorabuilds على X",
+      "cta": "تابع @EzRudeus على X",
       "later": "ربما لاحقاً",
       "dismiss": "عدم الإظهار مجدداً"
     }
   },
   "footer": {
-    "attribution": "تمت البرمجة بواسطة Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ أداة محلية · 100% دون إنترنت وبخصوصية تامة · 3.0000000+ مستخدم"
+    "attribution": "تمت البرمجة بواسطة Rudy",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 أداة محلية · 100% دون إنترنت وبخصوصية تامة · 3.0000000+ مستخدم"
   },
   "tools": {
     "audio-converter": {

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ 무료 오프라인 브라우저 도구",
+    "homeTitle": "XVO Kit — 549 무료 오프라인 브라우저 도구",
     "homeDescription": "이미지, PDF, 데이터, 코드, 파일 및 LaTeX를 브라우저에서 100% 로컬로 처리합니다. 업로드 없음, 추적 없음."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "전체 검색",
     "home": "홈",
     "recent": "최근 기록",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · 브라우저에서 바로 실행",
+    "eyebrow": "XVO Kit · 브라우저에서 바로 실행",
     "usersBadge": "3.0000000+ 사용자",
     "headlinePart1": "필요한 모든 도구.",
     "headlinePart2": "바로 당신의",
@@ -99,7 +99,7 @@
     "pasteBtn": "붙여넣기",
     "nothingLeaves": "어떠한 데이터도 기기를 떠나지 않습니다",
     "statToolsLabel": "도구",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "카테고리",
     "statCategoriesValue": "12",
     "statUploadsLabel": "업로드",
@@ -107,11 +107,11 @@
     "sponsoredBy": "스폰서",
     "sponsorSlots": "스폰서 슬롯",
     "sponsorAvailable": "스폰서 자리 가능",
-    "sponsorTitle": "스폰서 문의를 위해 wickedcroc에게 이메일 보내기",
-    "sponsorTitleUpper": "스폰서 문의를 위해 WICKEDCROC에게 이메일 보내기",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ 사용자 →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "ToolBox에서 3.0000000+명의 사용자에게 도달하세요",
+    "sponsorTitle": "스폰서 문의를 위해 XVO Kit에게 이메일 보내기",
+    "sponsorTitleUpper": "스폰서 문의를 위해 XVO KIT에게 이메일 보내기",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ 사용자 →",
+    "sponsorEmailArrow": "avixwz@gmail.com →",
+    "sponsorReach": "XVO Kit에서 3.0000000+명의 사용자에게 도달하세요",
     "categoriesHeading": "12개 로컬 카테고리 둘러보기",
     "categoriesSub": "모든 도구는 브라우저 탭 안에서 오프라인으로 실행됩니다.",
     "popularHeading": "추천 로컬 도구"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "커리어 및 스폰서",
-      "subtitle": "ToolBox를 후원하거나 서버 없는 브라우저 소프트웨어 개발에 협업하세요.",
-      "reachBadge": "3.0000000+ 사용자 · 548+ 로컬 도구 · 100% 오프라인 및 프라이빗",
+      "subtitle": "XVO Kit를 후원하거나 서버 없는 브라우저 소프트웨어 개발에 협업하세요.",
+      "reachBadge": "3.0000000+ 사용자 · 549 로컬 도구 · 100% 오프라인 및 프라이빗",
       "sponsorCardTitle": "스폰서 자리 가능",
-      "sponsorCardBody": "ToolBox는 백엔드 서버와 추적 없이 실행됩니다. 대시보드에서 개발자, 디자이너, 작가 및 개인정보 보호를 중시하는 사용자들에게 직접 다가가 보세요.",
-      "sponsorCta": "스폰서 문의를 위해 wickedcroc에게 이메일 보내기",
+      "sponsorCardBody": "XVO Kit는 백엔드 서버와 추적 없이 실행됩니다. 대시보드에서 개발자, 디자이너, 작가 및 개인정보 보호를 중시하는 사용자들에게 직접 다가가 보세요.",
+      "sponsorCta": "스폰서 문의를 위해 XVO Kit에게 이메일 보내기",
       "collabTitle": "오픈 소스 및 장인정신",
-      "collabBody": "Vishal Arora (@arorabuilds) 제작. 스폰서 슬롯 후원, 로컬 우선 도구 통합 제안 또는 협업에 관심이 있으신가요? 이메일이나 X로 직접 연락해 주세요."
+      "collabBody": "Rudy (@EzRudeus) 제작. 스폰서 슬롯 후원, 로컬 우선 도구 통합 제안 또는 협업에 관심이 있으신가요? 이메일이나 X로 직접 연락해 주세요."
     },
     "contact": {
       "title": "문의하기",
       "subtitle": "질문, 버그 신고, 스폰서 문의 또는 도구 제안.",
       "emailTitle": "직접 이메일",
-      "emailDesc": "스폰서십, 피드백 또는 개인정보 관련 문의 시 Vishal Arora에게 가장 빠르게 연락하는 방법입니다.",
+      "emailDesc": "스폰서십, 피드백 또는 개인정보 관련 문의 시 Rudy에게 가장 빠르게 연락하는 방법입니다.",
       "xTitle": "X에서 팔로우",
-      "xDesc": "@arorabuilds의 업데이트, 새로운 오프라인 브라우저 도구 및 공개 개발 노트.",
+      "xDesc": "@EzRudeus의 업데이트, 새로운 오프라인 브라우저 도구 및 공개 개발 노트.",
       "githubTitle": "GitHub 저장소",
       "githubDesc": "클린룸 소스 코드를 살펴보거나 이슈를 등록하고 릴리스를 확인하세요."
     },
@@ -161,12 +161,12 @@
       "title": "개인정보 처리방침",
       "subtitle": "100% 클라이언트 측 실행. 업로드 없음, 애널리틱스 없음, 추적 없음.",
       "promiseTitle": "파일은 이 기기를 절대 떠나지 않습니다",
-      "promiseBody": "ToolBox는 Web API와 WebAssembly를 사용하여 브라우저 탭 내부에서만 이미지, PDF, 오디오, 비디오, CSV/JSON 데이터, 암호화 및 LaTeX 문서를 처리합니다.",
+      "promiseBody": "XVO Kit는 Web API와 WebAssembly를 사용하여 브라우저 탭 내부에서만 이미지, PDF, 오디오, 비디오, CSV/JSON 데이터, 암호화 및 LaTeX 문서를 처리합니다.",
       "storageTitle": "기기에 로컬로 저장되는 항목",
       "storageItems": [
         "UI 환경설정을 위해 localStorage에 저장되는 jk_theme, jk_locale, jk_sidebar_collapsed 및 jk_support_dismissed.",
         "빠른 탐색을 위해 localStorage에 저장되는 jk_favorites 및 jk_recents (최대 50개의 최근 슬러그).",
-        "선택적 다중 파일 LaTeX 프로젝트, 최근 파일 상태 및 캐시된 로컬 TeX Live WASM 번들을 위해 IndexedDB에 저장되는 jellykit-local-db."
+        "선택적 다중 파일 LaTeX 프로젝트, 최근 파일 상태 및 캐시된 로컬 TeX Live WASM 번들을 위해 IndexedDB에 저장되는 XVO Kit."
       ],
       "manageBtn": "설정에서 로컬 데이터 관리 또는 삭제"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "X 팔로우 알림 대화상자 표시",
       "supportResetBtn": "지금 알림 열기",
       "dataTitle": "로컬 브라우저 데이터",
-      "dataDesc": "모든 jk_* localStorage 키를 지우고 jellykit-local-db IndexedDB 데이터베이스를 삭제합니다.",
+      "dataDesc": "모든 jk_* localStorage 키를 지우고 XVO Kit IndexedDB 데이터베이스를 삭제합니다.",
       "clearDataBtn": "모든 로컬 데이터 지우기",
       "clearedNotice": "모든 로컬 환경설정, 즐겨찾기, 최근 기록 및 IndexedDB 데이터가 삭제되었습니다."
     },
@@ -209,7 +209,7 @@
     "statusReady": "준비 완료 · 로컬 실행",
     "loadingTool": "로컬 도구 모듈 불러오는 중...",
     "toolUnavailableTitle": "도구 모듈 배치 로드 대기 중",
-    "toolUnavailableDesc": "이 도구 경로는 ToolBox 카탈로그에 예약되어 있으며 해당 카테고리 배치가 로드되면 활성화됩니다.",
+    "toolUnavailableDesc": "이 도구 경로는 XVO Kit 카탈로그에 예약되어 있으며 해당 카테고리 배치가 로드되면 활성화됩니다.",
     "favoriteAdd": "즐겨찾기에 추가",
     "favoriteRemove": "즐겨찾기에서 제거"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "서버 비용 없음",
-      "title": "ToolBox 응원하기",
+      "title": "XVO Kit 응원하기",
       "message": "서버 비용이 전혀 들지 않으니 커피는 사주지 마시고 — 대신 X에서 팔로우해 주세요!",
-      "cta": "X에서 @arorabuilds 팔로우하기",
+      "cta": "X에서 @EzRudeus 팔로우하기",
       "later": "나중에 하기",
       "dismiss": "다시 표시하지 않기"
     }
   },
   "footer": {
-    "attribution": "Vishal Arora 제작",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ 로컬 도구 · 100% 오프라인 및 프라이빗 · 3.0000000+ 사용자"
+    "attribution": "Rudy 제작",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 로컬 도구 · 100% 오프라인 및 프라이빗 · 3.0000000+ 사용자"
   },
   "tools": {
     "audio-converter": {

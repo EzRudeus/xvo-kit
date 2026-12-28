@@ -30,8 +30,8 @@ function downloadUint8(bytes: Uint8Array, fileName: string, mime = 'application/
 function buildSampleZipBytes(): Uint8Array {
   return createZipArchive(
     [
-      { path: 'README.md', data: '# Jellykit Sample Archive\n\nGenerated 100% locally in your browser with fflate.\n' },
-      { path: 'src/config.json', data: JSON.stringify({ app: 'jellykit', local: true, level: 6 }, null, 2) },
+      { path: 'README.md', data: '# XVOKIT Sample Archive\n\nGenerated 100% locally in your browser with fflate.\n' },
+      { path: 'src/config.json', data: JSON.stringify({ app: 'xvokit', local: true, level: 6 }, null, 2) },
       { path: 'src/hello.txt', data: 'Hello from inside the ZIP archive!\nLine two.\n' }
     ],
     6

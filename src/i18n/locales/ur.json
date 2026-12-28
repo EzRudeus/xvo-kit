@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ مفت آف لائن براؤزر ٹولز",
+    "homeTitle": "XVO Kit — 549 مفت آف لائن براؤزر ٹولز",
     "homeDescription": "تصاویر، PDFs، ڈیٹا، کوڈ، فائلیں اور LaTeX آپ کے براؤزر میں 100% مقامی طور پر پروسیس ہوتے ہیں۔ کوئی اپ لوڈ نہیں، کوئی ٹریکنگ نہیں۔"
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "ہر چیز تلاش کریں",
     "home": "ہوم",
     "recent": "حالیہ",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · آپ کے براؤزر میں چلتا ہے",
+    "eyebrow": "XVO Kit · آپ کے براؤزر میں چلتا ہے",
     "usersBadge": "3.0000000+ صارفین",
     "headlinePart1": "ہر وہ چیز جو آپ کو چاہیے۔",
     "headlinePart2": "سیدھا آپ کے",
@@ -99,7 +99,7 @@
     "pasteBtn": "چسپاں کریں",
     "nothingLeaves": "کچھ بھی اس ڈیوائس سے باہر نہیں جاتا",
     "statToolsLabel": "ٹولز",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "زمرے",
     "statCategoriesValue": "12",
     "statUploadsLabel": "اپ لوڈز",
@@ -107,11 +107,11 @@
     "sponsoredBy": "اسپانسر کردہ",
     "sponsorSlots": "اسپانسر سلاٹس",
     "sponsorAvailable": "اسپانسر جگہ دستیاب ہے",
-    "sponsorTitle": "جگہ کے لیے wickedcroc کو ای میل کریں",
-    "sponsorTitleUpper": "جگہ کے لیے WICKEDCROC کو ای میل کریں",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ صارفین ←",
-    "sponsorEmailArrow": "wickedcroc@gmail.com ←",
-    "sponsorReach": "ToolBox پر 3.0000000+ صارفین تک پہنچیں",
+    "sponsorTitle": "جگہ کے لیے XVO Kit کو ای میل کریں",
+    "sponsorTitleUpper": "جگہ کے لیے XVO KIT کو ای میل کریں",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ صارفین ←",
+    "sponsorEmailArrow": "avixwz@gmail.com ←",
+    "sponsorReach": "XVO Kit پر 3.0000000+ صارفین تک پہنچیں",
     "categoriesHeading": "12 مقامی زمرے دیکھیں",
     "categoriesSub": "ہر ٹول آپ کے براؤزر ٹیب کے اندر آف لائن چلتا ہے۔",
     "popularHeading": "نمایاں مقامی ٹولز"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "کیرئیر اور اسپانسرز",
-      "subtitle": "ToolBox کو اسپانسر کریں یا زیرو سرور براؤزر سافٹ ویئر پر تعاون کریں۔",
-      "reachBadge": "3.0000000+ صارفین · 548+ مقامی ٹولز · 100% آف لائن اور نجی",
+      "subtitle": "XVO Kit کو اسپانسر کریں یا زیرو سرور براؤزر سافٹ ویئر پر تعاون کریں۔",
+      "reachBadge": "3.0000000+ صارفین · 549 مقامی ٹولز · 100% آف لائن اور نجی",
       "sponsorCardTitle": "اسپانسر جگہ دستیاب ہے",
-      "sponsorCardBody": "ToolBox بغیر کسی بیک اینڈ سرور اور بغیر کسی ٹریکنگ کے چلتا ہے۔ ڈیش بورڈ پر براہِ راست ڈویلپرز، ڈیزائنرز، مصنفین اور رازداری پسند صارفین تک پہنچیں۔",
-      "sponsorCta": "جگہ کے لیے wickedcroc کو ای میل کریں",
+      "sponsorCardBody": "XVO Kit بغیر کسی بیک اینڈ سرور اور بغیر کسی ٹریکنگ کے چلتا ہے۔ ڈیش بورڈ پر براہِ راست ڈویلپرز، ڈیزائنرز، مصنفین اور رازداری پسند صارفین تک پہنچیں۔",
+      "sponsorCta": "جگہ کے لیے XVO Kit کو ای میل کریں",
       "collabTitle": "اوپن سورس اور مہارت",
-      "collabBody": "Vishal Arora (@arorabuilds) کا تیار کردہ۔ اسپانسر سلاٹ لینے، لوکل فرسٹ ٹول انضمام تجویز کرنے، یا تعاون کرنے میں دلچسپی رکھتے ہیں؟ ای میل یا X پر براہِ راست رابطہ کریں۔"
+      "collabBody": "Rudy (@EzRudeus) کا تیار کردہ۔ اسپانسر سلاٹ لینے، لوکل فرسٹ ٹول انضمام تجویز کرنے، یا تعاون کرنے میں دلچسپی رکھتے ہیں؟ ای میل یا X پر براہِ راست رابطہ کریں۔"
     },
     "contact": {
       "title": "رابطہ",
       "subtitle": "سوالات، بگ رپورٹس، اسپانسرشپ کی معلومات، یا ٹول کی تجاویز۔",
       "emailTitle": "براہِ راست ای میل",
-      "emailDesc": "اسپانسرشپ، تاثرات، یا رازداری سے متعلق سوالات کے لیے Vishal Arora تک پہنچنے کا تیز ترین طریقہ۔",
+      "emailDesc": "اسپانسرشپ، تاثرات، یا رازداری سے متعلق سوالات کے لیے Rudy تک پہنچنے کا تیز ترین طریقہ۔",
       "xTitle": "X پر فالو کریں",
-      "xDesc": "@arorabuilds کی جانب سے اپ ڈیٹس، نئے آف لائن براؤزر ٹولز اور عوامی تعمیر کے نوٹس۔",
+      "xDesc": "@EzRudeus کی جانب سے اپ ڈیٹس، نئے آف لائن براؤزر ٹولز اور عوامی تعمیر کے نوٹس۔",
       "githubTitle": "GitHub ریپوزٹری",
       "githubDesc": "کلین روم سورس کوڈ دیکھیں، مسائل درج کریں، یا ریلیزز کی پیروی کریں۔"
     },
@@ -161,12 +161,12 @@
       "title": "رازداری کی پالیسی",
       "subtitle": "100% کلائنٹ سائیڈ عمل درآمد۔ صفر اپ لوڈز، صفر اینالیٹکس، صفر ٹریکنگ۔",
       "promiseTitle": "آپ کی فائلیں کبھی اس ڈیوائس سے باہر نہیں جاتیں",
-      "promiseBody": "ToolBox آپ کے براؤزر ٹیب کے اندر ہی Web APIs اور WebAssembly کے ذریعے تصاویر، PDFs، آڈیو، ویڈیو، CSV/JSON ڈیٹا، کرپٹوگرافی اور LaTeX دستاویزات کو پروسیس کرتا ہے۔",
+      "promiseBody": "XVO Kit آپ کے براؤزر ٹیب کے اندر ہی Web APIs اور WebAssembly کے ذریعے تصاویر، PDFs، آڈیو، ویڈیو، CSV/JSON ڈیٹا، کرپٹوگرافی اور LaTeX دستاویزات کو پروسیس کرتا ہے۔",
       "storageTitle": "آپ کی ڈیوائس پر مقامی طور پر کیا محفوظ ہوتا ہے",
       "storageItems": [
         "UI ترجیحات کے لیے localStorage میں jk_theme، jk_locale، jk_sidebar_collapsed اور jk_support_dismissed۔",
         "فوری نیویگیشن کے لیے localStorage میں jk_favorites اور jk_recents (زیادہ سے زیادہ 50 حالیہ سلگز)۔",
-        "اختیاری ملٹی فائل LaTeX پروجیکٹس، حالیہ فائل کی حالت اور کیش کردہ مقامی TeX Live WASM بنڈلز کے لیے IndexedDB میں jellykit-local-db۔"
+        "اختیاری ملٹی فائل LaTeX پروجیکٹس، حالیہ فائل کی حالت اور کیش کردہ مقامی TeX Live WASM بنڈلز کے لیے IndexedDB میں XVO Kit۔"
       ],
       "manageBtn": "ترتیبات میں مقامی ڈیٹا کا نظم کریں یا صاف کریں"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "X فالو یاددہانی ڈائیلاگ دکھائیں",
       "supportResetBtn": "ابھی یاددہانی کھولیں",
       "dataTitle": "مقامی براؤزر ڈیٹا",
-      "dataDesc": "تمام jk_* localStorage کلیدیں مٹا دیتا ہے اور jellykit-local-db IndexedDB ڈیٹا بیس کو حذف کر دیتا ہے۔",
+      "dataDesc": "تمام jk_* localStorage کلیدیں مٹا دیتا ہے اور XVO Kit IndexedDB ڈیٹا بیس کو حذف کر دیتا ہے۔",
       "clearDataBtn": "تمام مقامی ڈیٹا صاف کریں",
       "clearedNotice": "تمام مقامی ترجیحات، پسندیدہ، حالیہ اور IndexedDB ڈیٹا صاف کر دیا گیا ہے۔"
     },
@@ -209,7 +209,7 @@
     "statusReady": "تیار · مقامی عمل درآمد",
     "loadingTool": "مقامی ٹول ماڈیول لوڈ ہو رہا ہے...",
     "toolUnavailableTitle": "ٹول ماڈیول بیچ لوڈ کے انتظار میں ہے",
-    "toolUnavailableDesc": "اس ٹول کا راستہ ToolBox کیٹلاگ میں محفوظ ہے اور اس کا زمرہ بیچ لوڈ ہونے پر فعال ہو جائے گا۔",
+    "toolUnavailableDesc": "اس ٹول کا راستہ XVO Kit کیٹلاگ میں محفوظ ہے اور اس کا زمرہ بیچ لوڈ ہونے پر فعال ہو جائے گا۔",
     "favoriteAdd": "پسندیدہ میں شامل کریں",
     "favoriteRemove": "پسندیدہ سے ہٹائیں"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "کوئی سرور لاگت نہیں",
-      "title": "ToolBox کو سپورٹ کریں",
+      "title": "XVO Kit کو سپورٹ کریں",
       "message": "میرے کوئی سرور اخراجات نہیں ہیں، اس لیے مجھے کافی مت پلائیں — اس کے بجائے مجھے X پر فالو کریں!",
-      "cta": "X پر @arorabuilds کو فالو کریں",
+      "cta": "X پر @EzRudeus کو فالو کریں",
       "later": "شاید بعد میں",
       "dismiss": "دوبارہ نہ دکھائیں"
     }
   },
   "footer": {
-    "attribution": "Vishal Arora کا تیار کردہ",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ مقامی ٹولز · 100% آف لائن اور نجی · 3.0000000+ صارفین"
+    "attribution": "Rudy کا تیار کردہ",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 مقامی ٹولز · 100% آف لائن اور نجی · 3.0000000+ صارفین"
   },
   "tools": {
     "audio-converter": {

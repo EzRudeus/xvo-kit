@@ -57,8 +57,8 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, ?support=1, theme pers
   await expect(page.getByText('3.0000000+ USERS', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: /EVERYTHING YOU NEED/i })).toBeVisible();
   await expect(page.getByText('DROP ANYTHING', { exact: true })).toBeVisible();
-  await expect(page.getByText('548+', { exact: true })).toBeVisible();
-  await expect(page.getByText('Vibe Coded By Vishal Arora')).toBeVisible();
+  await expect(page.locator('.xvo-brand')).toHaveText('XVO Kit');
+  await expect(page.getByText('XVO Kit · Rudy')).toBeVisible();
 
   // 3. Verify Command Palette (Ctrl+K / Cmd+K) opens, filters, and navigates
   await page.keyboard.press('Control+k');
@@ -75,7 +75,7 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, ?support=1, theme pers
   await fileInput.setInputFiles({
     name: 'sample.json',
     mimeType: 'application/json',
-    buffer: Buffer.from('{"app":"Jellykit Site","offline":true}')
+    buffer: Buffer.from('{"app":"XVOKIT","offline":true}')
   });
   await expect(page.getByText('Universal File Router')).toBeVisible();
   await expect(page.getByText('JSON · heuristic')).toBeVisible();

@@ -191,12 +191,14 @@ describe('M6.2 AES-256-GCM + PBKDF2-SHA256 Text & File Encryption', () => {
     expect(enc1.envelope.iterations).toBe(DEFAULT_PBKDF2_ITERATIONS);
     expect(enc1.envelope.saltHex).not.toBe(enc2.envelope.saltHex);
     expect(enc1.envelope.ivHex).not.toBe(enc2.envelope.ivHex);
-    expect(enc2.ciphertext).toContain('-----BEGIN JELLYKIT ENCRYPTED MESSAGE-----');
+    expect(enc2.ciphertext).toContain('-----BEGIN XVOKIT ENCRYPTED MESSAGE-----');
 
     const dec1 = await decryptText(enc1.ciphertext, 'hunter2-strong');
     const dec2 = await decryptText(enc2.ciphertext, 'hunter2-strong');
     expect(dec1.plaintext).toBe(secretMsg);
     expect(dec2.plaintext).toBe(secretMsg);
+    const legacy = enc2.ciphertext.replaceAll('XVOKIT ENCRYPTED MESSAGE', 'JELLYKIT ENCRYPTED MESSAGE');
+    expect((await decryptText(legacy, 'hunter2-strong')).plaintext).toBe(secretMsg);
 
     await expect(decryptText(enc1.ciphertext, 'wrong-password')).rejects.toThrow(/Decryption failed/);
   });

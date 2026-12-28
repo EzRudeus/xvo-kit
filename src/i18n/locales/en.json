@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ Free Offline Browser Tools",
+    "homeTitle": "XVO Kit — 549 Free Offline Browser Tools",
     "homeDescription": "Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "Search everything",
     "home": "Home",
     "recent": "Recent",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · RUNS IN YOUR BROWSER",
+    "eyebrow": "XVO Kit · RUNS IN YOUR BROWSER",
     "usersBadge": "3.0000000+ USERS",
     "headlinePart1": "EVERYTHING YOU NEED.",
     "headlinePart2": "RIGHT IN YOUR",
@@ -99,7 +99,7 @@
     "pasteBtn": "Paste",
     "nothingLeaves": "NOTHING LEAVES THIS DEVICE",
     "statToolsLabel": "TOOLS",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "CATEGORIES",
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
@@ -107,11 +107,11 @@
     "sponsoredBy": "SPONSORED BY",
     "sponsorSlots": "SPONSOR SLOTS",
     "sponsorAvailable": "SPONSOR SPOT AVAILABLE",
-    "sponsorTitle": "Email wickedcroc for a spot",
-    "sponsorTitleUpper": "EMAIL WICKEDCROC FOR A SPOT",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ users →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Reach 3.0000000+ users on ToolBox",
+    "sponsorTitle": "Email XVO Kit for a spot",
+    "sponsorTitleUpper": "EMAIL XVO KIT FOR A SPOT",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ users →",
+    "sponsorEmailArrow": "avixwz@gmail.com →",
+    "sponsorReach": "Reach 3.0000000+ users on XVO Kit",
     "categoriesHeading": "Browse 12 Local Categories",
     "categoriesSub": "Every tool runs offline inside your browser tab.",
     "popularHeading": "Featured Local Tools"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "Career & Sponsors",
-      "subtitle": "Sponsor ToolBox or collaborate on zero-server browser software.",
-      "reachBadge": "3.0000000+ users · 548+ Local Tools · 100% Offline & Private",
+      "subtitle": "Sponsor XVO Kit or collaborate on zero-server browser software.",
+      "reachBadge": "3.0000000+ users · 549 Local Tools · 100% Offline & Private",
       "sponsorCardTitle": "Sponsor Spot Available",
-      "sponsorCardBody": "ToolBox runs with zero backend servers and zero tracking. Reach developers, designers, writers, and privacy-focused users directly on the dashboard.",
-      "sponsorCta": "Email wickedcroc for a spot",
+      "sponsorCardBody": "XVO Kit runs with zero backend servers and zero tracking. Reach developers, designers, writers, and privacy-focused users directly on the dashboard.",
+      "sponsorCta": "Email XVO Kit for a spot",
       "collabTitle": "Open Source & Craft",
-      "collabBody": "Built by Vishal Arora (@arorabuilds). Interested in sponsoring a slot, proposing a local-first tool integration, or collaborating? Reach out directly by email or on X."
+      "collabBody": "Built by Rudy (@EzRudeus). Interested in sponsoring a slot, proposing a local-first tool integration, or collaborating? Reach out directly by email or on X."
     },
     "contact": {
       "title": "Contact",
       "subtitle": "Questions, bug reports, sponsorship inquiries, or tool suggestions.",
       "emailTitle": "Direct Email",
-      "emailDesc": "Fastest way to reach Vishal Arora for sponsorships, feedback, or privacy inquiries.",
+      "emailDesc": "Fastest way to reach Rudy for sponsorships, feedback, or privacy inquiries.",
       "xTitle": "Follow on X",
-      "xDesc": "Updates, new offline browser tools, and build-in-public notes from @arorabuilds.",
+      "xDesc": "Updates, new offline browser tools, and build-in-public notes from @EzRudeus.",
       "githubTitle": "GitHub Repository",
       "githubDesc": "Inspect the clean-room source code, file issues, or follow releases."
     },
@@ -161,12 +161,12 @@
       "title": "Privacy Policy",
       "subtitle": "100% client-side execution. Zero uploads, zero analytics, zero tracking.",
       "promiseTitle": "Your files never leave this device",
-      "promiseBody": "ToolBox processes images, PDFs, audio, video, CSV/JSON data, cryptography, and LaTeX documents exclusively inside your browser tab using Web APIs and WebAssembly.",
+      "promiseBody": "XVO Kit processes images, PDFs, audio, video, CSV/JSON data, cryptography, and LaTeX documents exclusively inside your browser tab using Web APIs and WebAssembly.",
       "storageTitle": "What is stored locally on your device",
       "storageItems": [
         "jk_theme, jk_locale, jk_sidebar_collapsed, and jk_support_dismissed in localStorage for UI preferences.",
         "jk_favorites and jk_recents (up to 50 recent slugs) in localStorage for quick navigation.",
-        "jellykit-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles."
+        "XVO Kit in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles."
       ],
       "manageBtn": "Manage or clear local data in Settings"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "Show X follow reminder dialog",
       "supportResetBtn": "Open reminder now",
       "dataTitle": "Local Browser Data",
-      "dataDesc": "Wipes all jk_* localStorage keys and deletes the jellykit-local-db IndexedDB database.",
+      "dataDesc": "Wipes all jk_* localStorage keys and deletes the XVO Kit IndexedDB database.",
       "clearDataBtn": "Clear All Local Data",
       "clearedNotice": "All local preferences, favorites, recents, and IndexedDB data have been cleared."
     },
@@ -209,7 +209,7 @@
     "statusReady": "Ready · local execution",
     "loadingTool": "Loading local tool module...",
     "toolUnavailableTitle": "Tool module pending batch load",
-    "toolUnavailableDesc": "This tool route is reserved in the ToolBox catalog and activates when its category batch is loaded.",
+    "toolUnavailableDesc": "This tool route is reserved in the XVO Kit catalog and activates when its category batch is loaded.",
     "favoriteAdd": "Add to favorites",
     "favoriteRemove": "Remove from favorites"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "NO SERVER COSTS",
-      "title": "Support ToolBox",
+      "title": "Support XVO Kit",
       "message": "I have no server costs, so don’t buy me a coffee — follow me on X instead!",
-      "cta": "Follow @arorabuilds on X",
+      "cta": "Follow @EzRudeus on X",
       "later": "Maybe later",
       "dismiss": "Don't show again"
     }
   },
   "footer": {
-    "attribution": "Vibe Coded By Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ Local Tools · 100% Offline & Private · 3.0000000+ users"
+    "attribution": "Vibe Coded By Rudy",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 Local Tools · 100% Offline & Private · 3.0000000+ users"
   },
   "tools": {}
 }

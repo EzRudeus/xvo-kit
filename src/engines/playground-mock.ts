@@ -17,7 +17,7 @@ export const PLAYGROUND_SAMPLES: Record<PlaygroundKind, PlaygroundSample> = {
   'html-playground': {
     html: `<main class="card">
   <span class="badge">SANDBOXED</span>
-  <h1>Hello, Jellykit Site!</h1>
+  <h1>Hello, XVOKIT!</h1>
   <p>Edit HTML, CSS, or JS and preview it locally inside an isolated iframe.</p>
   <button id="demo-btn" type="button">Click counter: 0</button>
 </main>`,
@@ -476,7 +476,7 @@ export interface CodeImageTheme {
 export const CODE_IMAGE_THEMES: Record<CodeImageThemeId, CodeImageTheme> = {
   'jellykit-dark': {
     id: 'jellykit-dark',
-    label: 'Jellykit Dark',
+    label: 'XVOKIT Dark',
     cardBg: '#18181b',
     titlebarBg: '#222226',
     borderColor: '#111111',
@@ -493,7 +493,7 @@ export const CODE_IMAGE_THEMES: Record<CodeImageThemeId, CodeImageTheme> = {
   },
   'jellykit-light': {
     id: 'jellykit-light',
-    label: 'Jellykit Cream',
+    label: 'XVOKIT Cream',
     cardBg: '#fffdf8',
     titlebarBg: '#eae4d7',
     borderColor: '#111111',

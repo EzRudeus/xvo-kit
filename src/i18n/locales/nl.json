@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ Gratis Offline Browsertools",
+    "homeTitle": "XVO Kit — 549 Gratis Offline Browsertools",
     "homeDescription": "Afbeeldingen, PDF's, data, code, bestanden en LaTeX 100% lokaal verwerkt in je browser. Geen uploads, geen tracking."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "Alles doorzoeken",
     "home": "Home",
     "recent": "Recent",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · DRAAIT IN JE BROWSER",
+    "eyebrow": "XVO Kit · DRAAIT IN JE BROWSER",
     "usersBadge": "3.0000000+ GEBRUIKERS",
     "headlinePart1": "ALLES WAT JE NODIG HEBT.",
     "headlinePart2": "GEWOON IN JE",
@@ -99,7 +99,7 @@
     "pasteBtn": "Plakken",
     "nothingLeaves": "NIETS VERLAAT DIT APPARAAT",
     "statToolsLabel": "TOOLS",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "CATEGORIEËN",
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
@@ -107,11 +107,11 @@
     "sponsoredBy": "GESPONSORD DOOR",
     "sponsorSlots": "SPONSORPLEKKEN",
     "sponsorAvailable": "SPONSORPLEK BESCHIKBAAR",
-    "sponsorTitle": "Mail wickedcroc voor een plek",
-    "sponsorTitleUpper": "MAIL WICKEDCROC VOOR EEN PLEK",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ gebruikers →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Bereik 3.0000000+ gebruikers op ToolBox",
+    "sponsorTitle": "Mail XVO Kit voor een plek",
+    "sponsorTitleUpper": "MAIL XVO KIT VOOR EEN PLEK",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ gebruikers →",
+    "sponsorEmailArrow": "avixwz@gmail.com →",
+    "sponsorReach": "Bereik 3.0000000+ gebruikers op XVO Kit",
     "categoriesHeading": "Blader door 12 lokale categorieën",
     "categoriesSub": "Elke tool draait offline in je browsertabblad.",
     "popularHeading": "Uitgelichte lokale tools"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "Carrière & Sponsors",
-      "subtitle": "Sponsor ToolBox of werk samen aan browsersoftware zonder servers.",
-      "reachBadge": "3.0000000+ gebruikers · 548+ lokale tools · 100% offline & privé",
+      "subtitle": "Sponsor XVO Kit of werk samen aan browsersoftware zonder servers.",
+      "reachBadge": "3.0000000+ gebruikers · 549 lokale tools · 100% offline & privé",
       "sponsorCardTitle": "Sponsorplek beschikbaar",
-      "sponsorCardBody": "ToolBox draait zonder backend-servers en zonder tracking. Bereik ontwikkelaars, ontwerpers, schrijvers en privacybewuste gebruikers rechtstreeks op het dashboard.",
-      "sponsorCta": "Mail wickedcroc voor een plek",
+      "sponsorCardBody": "XVO Kit draait zonder backend-servers en zonder tracking. Bereik ontwikkelaars, ontwerpers, schrijvers en privacybewuste gebruikers rechtstreeks op het dashboard.",
+      "sponsorCta": "Mail XVO Kit voor een plek",
       "collabTitle": "Open Source & Vakmanschap",
-      "collabBody": "Gebouwd door Vishal Arora (@arorabuilds). Interesse in het sponsoren van een plek, het voorstellen van een lokale tool-integratie of samenwerken? Neem rechtstreeks contact op via e-mail of op X."
+      "collabBody": "Gebouwd door Rudy (@EzRudeus). Interesse in het sponsoren van een plek, het voorstellen van een lokale tool-integratie of samenwerken? Neem rechtstreeks contact op via e-mail of op X."
     },
     "contact": {
       "title": "Contact",
       "subtitle": "Vragen, bugmeldingen, sponsorverzoeken of suggesties voor nieuwe tools.",
       "emailTitle": "Direct e-mailen",
-      "emailDesc": "De snelste manier om Vishal Arora te bereiken voor sponsoring, feedback of privacyvragen.",
+      "emailDesc": "De snelste manier om Rudy te bereiken voor sponsoring, feedback of privacyvragen.",
       "xTitle": "Volgen op X",
-      "xDesc": "Updates, nieuwe offline browsertools en build-in-public-berichten van @arorabuilds.",
+      "xDesc": "Updates, nieuwe offline browsertools en build-in-public-berichten van @EzRudeus.",
       "githubTitle": "GitHub-repository",
       "githubDesc": "Bekijk de clean-room broncode, dien issues in of volg nieuwe releases."
     },
@@ -161,12 +161,12 @@
       "title": "Privacybeleid",
       "subtitle": "100% client-side uitvoering. Geen uploads, geen analyses, geen tracking.",
       "promiseTitle": "Je bestanden verlaten dit apparaat nooit",
-      "promiseBody": "ToolBox verwerkt afbeeldingen, PDF's, audio, video, CSV/JSON-data, cryptografie en LaTeX-documenten uitsluitend binnen je browsertabblad met behulp van Web API's en WebAssembly.",
+      "promiseBody": "XVO Kit verwerkt afbeeldingen, PDF's, audio, video, CSV/JSON-data, cryptografie en LaTeX-documenten uitsluitend binnen je browsertabblad met behulp van Web API's en WebAssembly.",
       "storageTitle": "Wat lokaal op je apparaat wordt opgeslagen",
       "storageItems": [
         "jk_theme, jk_locale, jk_sidebar_collapsed en jk_support_dismissed in localStorage voor UI-voorkeuren.",
         "jk_favorites en jk_recents (tot 50 recente slugs) in localStorage voor snelle navigatie.",
-        "jellykit-local-db in IndexedDB voor optionele LaTeX-projecten met meerdere bestanden, recente bestandsstatus en lokaal gecachte TeX Live WASM-bundels."
+        "XVO Kit in IndexedDB voor optionele LaTeX-projecten met meerdere bestanden, recente bestandsstatus en lokaal gecachte TeX Live WASM-bundels."
       ],
       "manageBtn": "Beheer of wis lokale gegevens in Instellingen"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "Herinneringsdialoog voor volgen op X tonen",
       "supportResetBtn": "Herinnering nu openen",
       "dataTitle": "Lokale browsergegevens",
-      "dataDesc": "Wist alle jk_* localStorage-sleutels en verwijdert de IndexedDB-database jellykit-local-db.",
+      "dataDesc": "Wist alle jk_* localStorage-sleutels en verwijdert de IndexedDB-database XVO Kit.",
       "clearDataBtn": "Alle lokale gegevens wissen",
       "clearedNotice": "Alle lokale voorkeuren, favorieten, recente items en IndexedDB-gegevens zijn gewist."
     },
@@ -209,7 +209,7 @@
     "statusReady": "Gereed · lokale uitvoering",
     "loadingTool": "Lokale toolmodule laden...",
     "toolUnavailableTitle": "Toolmodule wacht op batch-lading",
-    "toolUnavailableDesc": "Deze toolroute is gereserveerd in de ToolBox-catalogus en wordt geactiveerd zodra het categoriepakket geladen is.",
+    "toolUnavailableDesc": "Deze toolroute is gereserveerd in de XVO Kit-catalogus en wordt geactiveerd zodra het categoriepakket geladen is.",
     "favoriteAdd": "Toevoegen aan favorieten",
     "favoriteRemove": "Verwijderen uit favorieten"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "GEEN SERVERKOSTEN",
-      "title": "Steun ToolBox",
+      "title": "Steun XVO Kit",
       "message": "Ik heb geen serverkosten, dus koop geen kop koffie voor me — volg me in plaats daarvan op X!",
-      "cta": "Volg @arorabuilds op X",
+      "cta": "Volg @EzRudeus op X",
       "later": "Misschien later",
       "dismiss": "Niet meer tonen"
     }
   },
   "footer": {
-    "attribution": "Vibe Coded door Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ Lokale Tools · 100% Offline & Privé · 3.0000000+ gebruikers"
+    "attribution": "Vibe Coded door Rudy",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 Lokale Tools · 100% Offline & Privé · 3.0000000+ gebruikers"
   },
   "tools": {
     "audio-converter": {

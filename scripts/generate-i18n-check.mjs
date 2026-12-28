@@ -21,10 +21,10 @@ const targetLocales = localesArg
   : allLocales;
 
 const BRAND_STRINGS = [
-  'ToolBox',
-  'Vishal Arora',
-  '@arorabuilds',
-  'wickedcroc@gmail.com'
+  'XVO Kit',
+  'Rudy',
+  '@EzRudeus',
+  'avixwz@gmail.com'
 ];
 
 function loadCanonicalEnglish() {

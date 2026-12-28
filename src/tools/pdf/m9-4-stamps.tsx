@@ -98,7 +98,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     footerCenter: 'Page {page} of {total}',
     footerRight: ''
   });
-  const [hfTitle, setHfTitle] = useState('Jellykit Document');
+  const [hfTitle, setHfTitle] = useState('XVOKIT Document');
   const [hfDate, setHfDate] = useState(todayIso);
   const [hfDivider, setHfDivider] = useState(true);
 

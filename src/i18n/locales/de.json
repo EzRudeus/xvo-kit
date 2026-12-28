@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ kostenlose Offline-Browser-Tools",
+    "homeTitle": "XVO Kit — 549 kostenlose Offline-Browser-Tools",
     "homeDescription": "Bilder, PDFs, Daten, Code, Dateien und LaTeX werden zu 100 % lokal in deinem Browser verarbeitet. Keine Uploads, kein Tracking."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "Alles durchsuchen",
     "home": "Startseite",
     "recent": "Zuletzt verwendet",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · LÄUFT IN DEINEM BROWSER",
+    "eyebrow": "XVO Kit · LÄUFT IN DEINEM BROWSER",
     "usersBadge": "3.0000000+ NUTZER",
     "headlinePart1": "ALLES, WAS DU BRAUCHST.",
     "headlinePart2": "DIREKT IN DEINEM",
@@ -99,7 +99,7 @@
     "pasteBtn": "Einfügen",
     "nothingLeaves": "NICHTS VERLÄSST DIESES GERÄT",
     "statToolsLabel": "TOOLS",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "KATEGORIEN",
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
@@ -107,11 +107,11 @@
     "sponsoredBy": "GESPONSERT VON",
     "sponsorSlots": "SPONSOR-PLÄTZE",
     "sponsorAvailable": "SPONSOR-PLATZ VERFÜGBAR",
-    "sponsorTitle": "E-Mail an wickedcroc für einen Platz",
-    "sponsorTitleUpper": "E-MAIL AN WICKEDCROC FÜR EINEN PLATZ",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ Nutzer →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Erreiche 3.0000000+ Nutzer auf ToolBox",
+    "sponsorTitle": "E-Mail an XVO Kit für einen Platz",
+    "sponsorTitleUpper": "E-MAIL AN XVO KIT FÜR EINEN PLATZ",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ Nutzer →",
+    "sponsorEmailArrow": "avixwz@gmail.com →",
+    "sponsorReach": "Erreiche 3.0000000+ Nutzer auf XVO Kit",
     "categoriesHeading": "12 lokale Kategorien durchsuchen",
     "categoriesSub": "Jedes Tool läuft offline direkt in deinem Browser-Tab.",
     "popularHeading": "Ausgewählte lokale Tools"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "Karriere & Sponsoren",
-      "subtitle": "Sponsere ToolBox oder arbeite an serverloser Browser-Software mit.",
-      "reachBadge": "3.0000000+ Nutzer · 548+ lokale Tools · 100 % offline & privat",
+      "subtitle": "Sponsere XVO Kit oder arbeite an serverloser Browser-Software mit.",
+      "reachBadge": "3.0000000+ Nutzer · 549 lokale Tools · 100 % offline & privat",
       "sponsorCardTitle": "Sponsor-Platz verfügbar",
-      "sponsorCardBody": "ToolBox läuft ganz ohne Backend-Server und ohne Tracking. Erreiche Entwickler, Designer, Autoren und datenschutzbewusste Nutzer direkt auf dem Dashboard.",
-      "sponsorCta": "E-Mail an wickedcroc für einen Platz",
+      "sponsorCardBody": "XVO Kit läuft ganz ohne Backend-Server und ohne Tracking. Erreiche Entwickler, Designer, Autoren und datenschutzbewusste Nutzer direkt auf dem Dashboard.",
+      "sponsorCta": "E-Mail an XVO Kit für einen Platz",
       "collabTitle": "Open Source & Handwerk",
-      "collabBody": "Entwickelt von Vishal Arora (@arorabuilds). Interesse an einem Sponsor-Platz, einer Local-First-Tool-Integration oder einer Zusammenarbeit? Melde dich direkt per E-Mail oder auf X."
+      "collabBody": "Entwickelt von Rudy (@EzRudeus). Interesse an einem Sponsor-Platz, einer Local-First-Tool-Integration oder einer Zusammenarbeit? Melde dich direkt per E-Mail oder auf X."
     },
     "contact": {
       "title": "Kontakt",
       "subtitle": "Fragen, Fehlerberichte, Sponsoring-Anfragen oder Tool-Vorschläge.",
       "emailTitle": "Direkte E-Mail",
-      "emailDesc": "Der schnellste Weg, Vishal Arora für Sponsoring, Feedback oder Datenschutzanfragen zu erreichen.",
+      "emailDesc": "Der schnellste Weg, Rudy für Sponsoring, Feedback oder Datenschutzanfragen zu erreichen.",
       "xTitle": "Auf X folgen",
-      "xDesc": "Updates, neue Offline-Browser-Tools und Build-in-Public-Notizen von @arorabuilds.",
+      "xDesc": "Updates, neue Offline-Browser-Tools und Build-in-Public-Notizen von @EzRudeus.",
       "githubTitle": "GitHub-Repository",
       "githubDesc": "Clean-Room-Quellcode einsehen, Issues melden oder Releases verfolgen."
     },
@@ -161,12 +161,12 @@
       "title": "Datenschutzerklärung",
       "subtitle": "100 % clientseitige Ausführung. Keine Uploads, keine Analysen, kein Tracking.",
       "promiseTitle": "Deine Dateien verlassen dieses Gerät nie",
-      "promiseBody": "ToolBox verarbeitet Bilder, PDFs, Audio, Video, CSV-/JSON-Daten, Kryptografie und LaTeX-Dokumente ausschließlich in deinem Browser-Tab mithilfe von Web-APIs und WebAssembly.",
+      "promiseBody": "XVO Kit verarbeitet Bilder, PDFs, Audio, Video, CSV-/JSON-Daten, Kryptografie und LaTeX-Dokumente ausschließlich in deinem Browser-Tab mithilfe von Web-APIs und WebAssembly.",
       "storageTitle": "Was lokal auf deinem Gerät gespeichert wird",
       "storageItems": [
         "jk_theme, jk_locale, jk_sidebar_collapsed und jk_support_dismissed in localStorage für UI-Einstellungen.",
         "jk_favorites und jk_recents (bis zu 50 zuletzt verwendete Slugs) in localStorage für die schnelle Navigation.",
-        "jellykit-local-db in IndexedDB für optionale Multi-Datei-LaTeX-Projekte, den Status zuletzt verwendeter Dateien und zwischengespeicherte lokale TeX Live WASM-Bundles."
+        "XVO Kit in IndexedDB für optionale Multi-Datei-LaTeX-Projekte, den Status zuletzt verwendeter Dateien und zwischengespeicherte lokale TeX Live WASM-Bundles."
       ],
       "manageBtn": "Lokale Daten in den Einstellungen verwalten oder löschen"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "Erinnerungsdialog zum Folgen auf X anzeigen",
       "supportResetBtn": "Erinnerung jetzt öffnen",
       "dataTitle": "Lokale Browserdaten",
-      "dataDesc": "Löscht alle jk_*-Schlüssel in localStorage und entfernt die IndexedDB-Datenbank jellykit-local-db.",
+      "dataDesc": "Löscht alle jk_*-Schlüssel in localStorage und entfernt die IndexedDB-Datenbank XVO Kit.",
       "clearDataBtn": "Alle lokalen Daten löschen",
       "clearedNotice": "Alle lokalen Einstellungen, Favoriten, Verlaufsdaten und IndexedDB-Daten wurden gelöscht."
     },
@@ -209,7 +209,7 @@
     "statusReady": "Bereit · lokale Ausführung",
     "loadingTool": "Lokales Tool-Modul wird geladen...",
     "toolUnavailableTitle": "Tool-Modul wartet auf Paket-Ladevorgang",
-    "toolUnavailableDesc": "Diese Tool-Route ist im Katalog von ToolBox reserviert und wird aktiviert, sobald das zugehörige Kategoriepaket geladen ist.",
+    "toolUnavailableDesc": "Diese Tool-Route ist im Katalog von XVO Kit reserviert und wird aktiviert, sobald das zugehörige Kategoriepaket geladen ist.",
     "favoriteAdd": "Zu Favoriten hinzufügen",
     "favoriteRemove": "Aus Favoriten entfernen"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "KEINE SERVERKOSTEN",
-      "title": "ToolBox unterstützen",
+      "title": "XVO Kit unterstützen",
       "message": "Ich habe keine Serverkosten — kauf mir also keinen Kaffee, sondern folge mir einfach auf X!",
-      "cta": "@arorabuilds auf X folgen",
+      "cta": "@EzRudeus auf X folgen",
       "later": "Vielleicht später",
       "dismiss": "Nicht mehr anzeigen"
     }
   },
   "footer": {
-    "attribution": "Vibe-Coded von Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ lokale Tools · 100 % offline & privat · 3.0000000+ Nutzer"
+    "attribution": "Vibe-Coded von Rudy",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 lokale Tools · 100 % offline & privat · 3.0000000+ Nutzer"
   },
   "tools": {
     "camel-case": {

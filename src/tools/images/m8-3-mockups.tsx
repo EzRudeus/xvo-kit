@@ -13,7 +13,7 @@ import {
 } from './m8-3-shared';
 
 const GRADIENT_PRESETS = [
-  { name: 'Jelly Sunset', start: '#ffd84d', end: '#ff5c8a', angle: 135 },
+  { name: 'XVO Sunset', start: '#ffd84d', end: '#ff5c8a', angle: 135 },
   { name: 'Mint Sky', start: '#6ee7b7', end: '#5b7cfa', angle: 120 },
   { name: 'Lavender Pop', start: '#c4b5fd', end: '#7fd8ff', angle: 145 },
   { name: 'Warm Coral', start: '#ffa94d', end: '#ff6b5e', angle: 135 },
@@ -44,8 +44,8 @@ export function MockupStudioTool({
     gradientEnd: '#ff5c8a',
     gradientAngle: 135,
     theme: 'light',
-    title: 'Jellykit Workspace',
-    url: 'https://jellykitsite.github.io/'
+    title: 'XVOKIT Workspace',
+    url: 'https://xvokit.vercel.app/'
   });
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

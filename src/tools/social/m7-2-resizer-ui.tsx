@@ -38,7 +38,7 @@ function createSampleSourceCanvas(): HTMLCanvasElement {
     ctx.font = '800 84px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('JELLYKIT SOCIAL RESIZER', 788, 430);
+    ctx.fillText('XVOKIT SOCIAL RESIZER', 788, 430);
 
     ctx.font = '600 38px sans-serif';
     ctx.fillStyle = '#4a4740';

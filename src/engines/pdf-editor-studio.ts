@@ -161,9 +161,9 @@ export async function generateSamplePdfBytes(
       ? 'Confidential Personnel Brief'
       : variant === 'contract'
         ? 'Master Services Agreement'
-        : 'Jellykit Sample Document'
+        : 'XVOKIT Sample Document'
   );
-  doc.setAuthor('Jellykit Local Studio');
+  doc.setAuthor('XVOKIT Local Studio');
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const fontReg = await doc.embedFont(StandardFonts.Helvetica);
   const fontMono = await doc.embedFont(StandardFonts.Courier);
@@ -175,7 +175,7 @@ export async function generateSamplePdfBytes(
       ? 'CONFIDENTIAL INTERNAL MEMORANDUM'
       : variant === 'contract'
         ? 'SERVICE AGREEMENT & SIGN-OFF'
-        : 'JELLYKIT LOCAL PDF WORKBENCH',
+        : 'XVOKIT LOCAL PDF WORKBENCH',
     { x: 52, y: 736, size: 15, font: fontBold, color: rgb(0.067, 0.067, 0.067) }
   );
 
@@ -197,7 +197,7 @@ export async function generateSamplePdfBytes(
             'Agreement Number: MSA-2026-108',
             'Effective Date: 2026-12-07',
             'Client Organization: Acme Digital Labs',
-            'Provider: Jellykit Browser Tools',
+            'Provider: XVOKIT Browser Tools',
             '',
             'Scope of Delivery:',
             '1. All document processing runs locally inside the user browser.',
@@ -214,7 +214,7 @@ export async function generateSamplePdfBytes(
             'Use this sample document to preview annotations, signatures,',
             'watermarks, Bates numbering, headers, footers, and date stamps.',
             '',
-            'Reference Code: JELLY-1001',
+            'Reference Code: XVO-1001',
             'Status: Ready for Local Editing'
           ];
 
@@ -445,8 +445,8 @@ export async function exportSecureRedactedPdf(
     outDoc.setAuthor('');
     outDoc.setSubject('');
     outDoc.setKeywords([]);
-    outDoc.setCreator('Jellykit Secure Redactor');
-    outDoc.setProducer('Jellykit Site');
+    outDoc.setCreator('XVOKIT Secure Redactor');
+    outDoc.setProducer('XVOKIT');
   }
 
   let pdfJsDoc: PDFDocumentProxy | null = null;

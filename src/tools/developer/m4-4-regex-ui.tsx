@@ -51,7 +51,7 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
   const fileRef = useRef<HTMLInputElement>(null);
   const [pattern, setPattern] = useState('\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b');
   const [flags, setFlags] = useState('gi');
-  const [text, setText] = useState('Contact alice@example.com or support@jellykit.dev for offline builds.');
+  const [text, setText] = useState('Contact alice@example.com or support@xvokit.example for offline builds.');
   const [replacement, setReplacement] = useState('[REDACTED]');
   const [showReplace, setShowReplace] = useState(false);
 
@@ -104,7 +104,7 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
             onClick={() => {
               setPattern('(?<user>[a-z0-9._-]+)@(?<domain>[a-z0-9.-]+\\.[a-z]{2,})');
               setFlags('gi');
-              setText('Team: ada@jellykit.dev, linus@kernel.org, grace@navy.mil');
+              setText('Team: ada@xvokit.example, linus@kernel.org, grace@navy.mil');
             }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -270,7 +270,7 @@ export function RegexMatchExtractorView({ initialFile, onClearInitialFile }: Too
   const { setStatusText } = useToolShell();
   const [pattern, setPattern] = useState('https?:\\/\\/[^\\s"\'<>]+');
   const [flags, setFlags] = useState('gi');
-  const [text, setText] = useState('Docs: https://jellykitsite.github.io/tools/ and backup http://127.0.0.1:4179/ and https://jellykitsite.github.io/tools/');
+  const [text, setText] = useState('Docs: https://xvokit.vercel.app/tools/ and backup http://127.0.0.1:4179/ and https://xvokit.vercel.app/tools/');
   const [groupIndex, setGroupIndex] = useState(0);
   const [deduplicate, setDeduplicate] = useState(true);
   const [sort, setSort] = useState(false);

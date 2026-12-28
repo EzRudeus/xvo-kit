@@ -13,7 +13,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
     : [
         'jk_theme, jk_locale, jk_sidebar_collapsed, and jk_support_dismissed in localStorage for UI preferences.',
         'jk_favorites and jk_recents (up to 50 recent slugs) in localStorage for quick navigation.',
-        'jellykit-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles.'
+        'XVO Kit in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles.'
       ];
 
   return (
@@ -61,10 +61,10 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
           </button>
 
           <a
-            href="mailto:wickedcroc@gmail.com"
+            href="mailto:avixwz@gmail.com"
             className="font-mono-jk text-xs font-bold underline"
           >
-            wickedcroc@gmail.com
+            avixwz@gmail.com
           </a>
         </div>
       </section>

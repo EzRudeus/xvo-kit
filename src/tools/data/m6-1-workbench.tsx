@@ -28,7 +28,7 @@ type JsonTab = 'raw' | 'tree' | 'table' | 'schema' | 'yaml' | 'csv';
 type CsvTab = 'raw' | 'table' | 'json' | 'schema' | 'profile';
 
 const SAMPLE_JSON = `{
-  "app": "Jellykit Site",
+  "app": "XVOKIT",
   "offline": true,
   "version": 1,
   "users": [

@@ -80,7 +80,7 @@ export function useAudioFileLoader(
   }, []);
 
   const loadSample = useCallback(async () => {
-    const sample = createSampleAudioFile('jellykit-sample.wav');
+    const sample = createSampleAudioFile('xvokit-sample.wav');
     await loadFile(sample);
   }, [loadFile]);
 

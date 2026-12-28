@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ निःशुल्क ऑफलाइन ब्राउज़र टूल",
+    "homeTitle": "XVO Kit — 549 निःशुल्क ऑफलाइन ब्राउज़र टूल",
     "homeDescription": "चित्र, PDF, डेटा, कोड, फाइल आ LaTeX सभ 100% अहाँक ब्राउज़र मे स्थानीय रूप सँ प्रोसेस होइत अछि। कोनो अपलोड नहि, कोनो ट्रैकिंग नहि।"
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "XVO Kit",
     "searchPlaceholder": "सभ किछु ताकू",
     "home": "होम",
     "recent": "हालक",
@@ -82,7 +82,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · अहाँक ब्राउज़र मे चलैत अछि",
+    "eyebrow": "XVO Kit · अहाँक ब्राउज़र मे चलैत अछि",
     "usersBadge": "3.0000000+ उपयोगकर्ता",
     "headlinePart1": "सभ आवश्यक टूल जे अहाँक चाहि।",
     "headlinePart2": "सीधे अहाँक",
@@ -99,7 +99,7 @@
     "pasteBtn": "पेस्ट करू",
     "nothingLeaves": "एहि डिवाइस सँ किछुओ बाहर नहि जाइत अछि",
     "statToolsLabel": "टूल्स",
-    "statToolsValue": "548+",
+    "statToolsValue": "549",
     "statCategoriesLabel": "श्रेणी",
     "statCategoriesValue": "12",
     "statUploadsLabel": "अपलोड",
@@ -107,11 +107,11 @@
     "sponsoredBy": "प्रायोजक",
     "sponsorSlots": "प्रायोजक स्लॉट",
     "sponsorAvailable": "प्रायोजक स्थान उपलब्ध अछि",
-    "sponsorTitle": "स्थान लेल wickedcroc केँ ईमेल करू",
-    "sponsorTitleUpper": "स्थान लेल WICKEDCROC केँ ईमेल करू",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ उपयोगकर्ता →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "ToolBox पर 3.0000000+ उपयोगकर्ता धरि पहुँचू",
+    "sponsorTitle": "स्थान लेल XVO Kit केँ ईमेल करू",
+    "sponsorTitleUpper": "स्थान लेल XVO KIT केँ ईमेल करू",
+    "sponsorSub": "avixwz@gmail.com · 3.0000000+ उपयोगकर्ता →",
+    "sponsorEmailArrow": "avixwz@gmail.com →",
+    "sponsorReach": "XVO Kit पर 3.0000000+ उपयोगकर्ता धरि पहुँचू",
     "categoriesHeading": "12 गोट लोकल श्रेणी देखू",
     "categoriesSub": "प्रत्येक टूल अहाँक ब्राउज़र टैबक भीतर बिना इंटरनेट केँ चलैत अछि।",
     "popularHeading": "प्रमुख लोकल टूल्स"
@@ -139,21 +139,21 @@
     },
     "career": {
       "title": "करियर आ प्रायोजक",
-      "subtitle": "ToolBox केँ प्रायोजित करू अथवा बिना सर्वर वला ब्राउज़र सॉफ्टवेयर पर सहयोग करू।",
-      "reachBadge": "3.0000000+ उपयोगकर्ता · 548+ लोकल टूल · 100% ऑफलाइन आ निजी",
+      "subtitle": "XVO Kit केँ प्रायोजित करू अथवा बिना सर्वर वला ब्राउज़र सॉफ्टवेयर पर सहयोग करू।",
+      "reachBadge": "3.0000000+ उपयोगकर्ता · 549 लोकल टूल · 100% ऑफलाइन आ निजी",
       "sponsorCardTitle": "प्रायोजक स्थान उपलब्ध अछि",
-      "sponsorCardBody": "ToolBox बिना कोनो बैकएंड सर्वर आ बिना कोनो ट्रैकिंग केँ चलैत अछि। डैशबोर्ड पर सीधे डेवलपर, डिजाइनर, लेखक आ गोपनीयता-सचेत उपयोगकर्ता धरि पहुँचू।",
-      "sponsorCta": "स्थान लेल wickedcroc केँ ईमेल करू",
+      "sponsorCardBody": "XVO Kit बिना कोनो बैकएंड सर्वर आ बिना कोनो ट्रैकिंग केँ चलैत अछि। डैशबोर्ड पर सीधे डेवलपर, डिजाइनर, लेखक आ गोपनीयता-सचेत उपयोगकर्ता धरि पहुँचू।",
+      "sponsorCta": "स्थान लेल XVO Kit केँ ईमेल करू",
       "collabTitle": "ओपन सोर्स आ कौशल",
-      "collabBody": "Vishal Arora (@arorabuilds) द्वारा निर्मित। कोनो स्लॉट प्रायोजित करबाक, लोकल-फर्स्ट टूल एकीकरणक प्रस्ताव देबाक वा सहयोग करबाक इच्छुक छी? सीधे ईमेल अथवा X पर संपर्क करू।"
+      "collabBody": "Rudy (@EzRudeus) द्वारा निर्मित। कोनो स्लॉट प्रायोजित करबाक, लोकल-फर्स्ट टूल एकीकरणक प्रस्ताव देबाक वा सहयोग करबाक इच्छुक छी? सीधे ईमेल अथवा X पर संपर्क करू।"
     },
     "contact": {
       "title": "संपर्क",
       "subtitle": "प्रश्न, बग रिपोर्ट, प्रायोजन संबंधी पूछताछ अथवा टूलक सुझाव।",
       "emailTitle": "सीधे ईमेल",
-      "emailDesc": "प्रायोजन, प्रतिक्रिया अथवा गोपनीयता संबंधी प्रश्नक लेल Vishal Arora सँ संपर्क करबाक सभ सँ तेज माध्यम।",
+      "emailDesc": "प्रायोजन, प्रतिक्रिया अथवा गोपनीयता संबंधी प्रश्नक लेल Rudy सँ संपर्क करबाक सभ सँ तेज माध्यम।",
       "xTitle": "X पर फॉलो करू",
-      "xDesc": "@arorabuilds दिस सँ अपडेट, नव ऑफलाइन ब्राउज़र टूल आ सार्वजनिक निर्माण नोट्स।",
+      "xDesc": "@EzRudeus दिस सँ अपडेट, नव ऑफलाइन ब्राउज़र टूल आ सार्वजनिक निर्माण नोट्स।",
       "githubTitle": "GitHub रिपॉजिटरी",
       "githubDesc": "क्लीन-रूम सोर्स कोड देखू, समस्या दर्ज करू अथवा रिलीज़ देखू।"
     },
@@ -161,12 +161,12 @@
       "title": "गोपनीयता नीति",
       "subtitle": "100% क्लाइंट-साइड निष्पादन। शून्य अपलोड, शून्य एनालिटिक्स, शून्य ट्रैकिंग।",
       "promiseTitle": "अहाँक फाइल कहियो एहि डिवाइस सँ बाहर नहि जाइत अछि",
-      "promiseBody": "ToolBox Web API आ WebAssembly क उपयोग सँ चित्र, PDF, ऑडियो, वीडियो, CSV/JSON डेटा, क्रिप्टोग्राफी आ LaTeX दस्तावेज़ केवल अहाँक ब्राउज़र टैबक भीतर प्रोसेस करैत अछि।",
+      "promiseBody": "XVO Kit Web API आ WebAssembly क उपयोग सँ चित्र, PDF, ऑडियो, वीडियो, CSV/JSON डेटा, क्रिप्टोग्राफी आ LaTeX दस्तावेज़ केवल अहाँक ब्राउज़र टैबक भीतर प्रोसेस करैत अछि।",
       "storageTitle": "अहाँक डिवाइस पर स्थानीय रूप सँ की सहेजल जाइत अछि",
       "storageItems": [
         "UI प्राथमिकताक लेल localStorage मे jk_theme, jk_locale, jk_sidebar_collapsed आ jk_support_dismissed।",
         "त्वरित नेविगेशनक लेल localStorage मे jk_favorites आ jk_recents (अधिकतम 50 हालक स्लग)।",
-        "वैकल्पिक मल्टी-फाइल LaTeX प्रोजेक्ट, हालक फाइल स्थिति आ कैश कयल लोकल TeX Live WASM बंडल लेल IndexedDB मे jellykit-local-db।"
+        "वैकल्पिक मल्टी-फाइल LaTeX प्रोजेक्ट, हालक फाइल स्थिति आ कैश कयल लोकल TeX Live WASM बंडल लेल IndexedDB मे XVO Kit।"
       ],
       "manageBtn": "सेटिंग्स मे लोकल डेटा प्रबंधित करू वा साफ करू"
     },
@@ -184,7 +184,7 @@
       "supportResetLabel": "X फॉलो स्मरण संवाद देखाउ",
       "supportResetBtn": "एखने स्मरण खोलू",
       "dataTitle": "लोकल ब्राउज़र डेटा",
-      "dataDesc": "सभ jk_* localStorage की मिटाबैत अछि आ jellykit-local-db IndexedDB डेटाबेस केँ हटाबैत अछि।",
+      "dataDesc": "सभ jk_* localStorage की मिटाबैत अछि आ XVO Kit IndexedDB डेटाबेस केँ हटाबैत अछि।",
       "clearDataBtn": "सभ लोकल डेटा साफ करू",
       "clearedNotice": "सभ लोकल प्राथमिकता, पसंदीदा, हालक इतिहास आ IndexedDB डेटा साफ कए देल गेल अछि।"
     },
@@ -209,7 +209,7 @@
     "statusReady": "तैयार · लोकल निष्पादन",
     "loadingTool": "लोकल टूल मॉड्यूल लोड भ रहल अछि...",
     "toolUnavailableTitle": "टूल मॉड्यूल बैच लोडक प्रतीक्षा मे अछि",
-    "toolUnavailableDesc": "ई टूल मार्ग ToolBox कैटलॉग मे सुरक्षित अछि आ एकर श्रेणी बैच लोड होइतहि सक्रिय भ जायत।",
+    "toolUnavailableDesc": "ई टूल मार्ग XVO Kit कैटलॉग मे सुरक्षित अछि आ एकर श्रेणी बैच लोड होइतहि सक्रिय भ जायत।",
     "favoriteAdd": "पसंदीदा मे जोड़ू",
     "favoriteRemove": "पसंदीदा सँ हटाउ"
   },
@@ -236,18 +236,18 @@
     },
     "support": {
       "badge": "कोनो सर्वर खर्च नहि",
-      "title": "ToolBox केँ सहयोग करू",
+      "title": "XVO Kit केँ सहयोग करू",
       "message": "हमर कोनो सर्वर खर्च नहि अछि, तैं हमरा लेल कॉफी नहि कीनू — ओकर बदला X पर फॉलो करू!",
-      "cta": "X पर @arorabuilds केँ फॉलो करू",
+      "cta": "X पर @EzRudeus केँ फॉलो करू",
       "later": "फेर कहियो",
       "dismiss": "फेर नहि देखाउ"
     }
   },
   "footer": {
-    "attribution": "Vishal Arora द्वारा निर्मित",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ लोकल टूल · 100% ऑफलाइन आ निजी · 3.0000000+ उपयोगकर्ता"
+    "attribution": "Rudy द्वारा निर्मित",
+    "handle": "@EzRudeus",
+    "email": "avixwz@gmail.com",
+    "tagline": "549 लोकल टूल · 100% ऑफलाइन आ निजी · 3.0000000+ उपयोगकर्ता"
   },
   "tools": {
     "audio-converter": {

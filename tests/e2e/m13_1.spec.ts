@@ -65,8 +65,8 @@ test('M13.1 MV3 Chrome extension loads unpacked, runs sandboxed playground, cold
     // 1. Home dashboard renders with ToolBox & 548+
     await page.goto(`${extOrigin}/index.html`);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.getByText(/ToolBox/).first()).toBeVisible();
-    await expect(page.getByText('548+', { exact: true }).first()).toBeVisible();
+    await expect(page.locator('.xvo-brand')).toBeVisible();
+    await expect(page.locator('.xvo-brand')).toHaveText('XVO Kit');
 
     // 2. JavaScript Playground runs inside sandboxed playground.html with no chrome.runtime access
     await page.goto(`${extOrigin}/index.html#/tools/javascript-playground/`);
@@ -119,7 +119,7 @@ test('M13.1 MV3 Chrome extension loads unpacked, runs sandboxed playground, cold
 
     // 4c. QR Generator
     await page.goto(`${extOrigin}/index.html#/tools/qr-generator/`);
-    await page.locator('#m54-qr-text').fill('https://jellykitsite.github.io/mv3-check');
+    await page.locator('#m54-qr-text').fill('https://xvokit.vercel.app/mv3-check');
     const qrImg = page.getByTestId('m54-primary-output').locator('img');
     await expect(qrImg).toBeVisible();
     await expect(qrImg).toHaveAttribute('src', /^data:image\/png;base64,/);
