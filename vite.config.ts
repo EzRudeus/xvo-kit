@@ -91,7 +91,6 @@ export default defineConfig({
   },
   worker: {format: 'es'},
   build: {
-    rollupOptions: buildTarget === 'web' ? {input: {main:'index.html',studio:'studio/index.html'}} : {},
     outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',
     emptyOutDir: false,
     target: 'es2022'

@@ -1,3 +1,4 @@
+import { buildRoutePath } from '../../utils/router';
 import { useRef, useState } from 'react';
 import { ClipboardPaste, Plus, Star } from 'lucide-react';
 import { useT } from '../../i18n';
@@ -13,7 +14,7 @@ export interface HomePageProps {
 }
 
 export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageProps) {
-  const { t, toolMeta } = useT();
+  const { t, toolMeta, locale } = useT();
   const favorites = useFavorites();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -54,9 +55,9 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
           {__BUILD_TARGET__ === 'web' && (
             <a
               className="xvo-link inline-flex gap-2 items-center font-bold underline underline-offset-4"
-              href="/studio/"
+              href={buildRoutePath('/tools/photo-editor/', locale)}
             >
-              {toolMeta('photo-editor').name} · XVO Studio ↗
+              {toolMeta('photo-editor').name} ↗
             </a>
           )}
         </div>
