@@ -622,12 +622,259 @@ main.tool-page.kit-editor {
 }
 
 /* Use the entire work surface on desktop, with a compact editor toolbar. */
-.kit-editor .trail a span {color:var(--text)}
-.kit-editor .panel:has(.editor:not([hidden])) > .drop.loaded {display:none}
-.kit-editor .panel:has(.editor:not([hidden])) #queue .row {flex-wrap:nowrap;overflow-x:auto;padding:4px}
-.kit-editor #queue [data-send] {white-space:nowrap;flex:none}
-.kit-editor #queue .item span {overflow-wrap:anywhere;min-width:0}
-.kit-editor .timeline {min-width:0}
-#chooser [data-open] small {font:500 12px/1.35 Manrope,sans-serif}
-#chooser [data-open] {position:relative;padding-left:46px}
-#chooser [data-open]::before {content:"↗";position:absolute;top:50%;left:8px;transform:translateY(-50%);background:#e7c0ed;color:#2a2723;padding:5px 8px;border-radius:6px}
+.kit-editor .trail a span {
+  color: var(--text);
+}
+.kit-editor .panel:has(.editor:not([hidden])) > .drop.loaded {
+  display: none;
+}
+.kit-editor .panel:has(.editor:not([hidden])) #queue .row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 4px;
+}
+.kit-editor #queue [data-send] {
+  white-space: nowrap;
+  flex: none;
+}
+.kit-editor #queue .item span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.kit-editor .timeline {
+  min-width: 0;
+}
+#chooser [data-open] small {
+  font:
+    500 12px/1.35 Manrope,
+    sans-serif;
+}
+#chooser [data-open] {
+  position: relative;
+  padding-left: 46px;
+}
+#chooser [data-open]::before {
+  content: "↗";
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  transform: translateY(-50%);
+  background: #e7c0ed;
+  color: #2a2723;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+/* Search palette */
+#search {
+  width: min(720px, 94vw);
+}
+#search #matches {
+  max-height: 52dvh;
+  overflow: auto;
+}
+#search #matches a {
+  display: grid;
+  grid-template-columns: 32px minmax(120px, auto) 1fr;
+  gap: 12px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  text-align: left;
+  align-items: center;
+  justify-content: start;
+  border-radius: 7px;
+}
+#search #matches a:is([data-focused="true"], :hover, :focus-visible) {
+  background: color-mix(in srgb, var(--tone) 38%, var(--panel));
+}
+#search #matches svg {
+  background: var(--tone);
+  padding: 6px;
+  border-radius: 6px;
+  color: #231f19;
+}
+#search #matches small {
+  font:
+    500 12px/1.4 Manrope,
+    sans-serif;
+  color: var(--muted);
+}
+.key-guide {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.kit-editor .text-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.text-metrics > div {
+  padding: 12px;
+  background: var(--wash);
+  border-radius: 10px;
+}
+.text-metrics strong {
+  font-size: 24px;
+  display: block;
+}
+.kit-editor .transform {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  align-content: start;
+}
+.transform > h1,
+.transform > p {
+  grid-column: 1/-1;
+}
+.transform .text-actions {
+  grid-column: 1;
+  grid-row: 3;
+  min-height: 40px;
+}
+.transform .text-actions button {
+  margin-left: auto;
+  font-size: 12px;
+}
+.transform .tool-fields {
+  grid-column: 1;
+  grid-row: 4;
+  margin: 6px 0;
+  align-items: start;
+  align-content: start;
+}
+.transform .tool-fields textarea {
+  min-height: 235px;
+}
+.transform .output-title {
+  grid-area: 3/2;
+  align-self: center;
+}
+.kit-editor .transform #out {
+  grid-column: 2;
+  grid-row: 4/7;
+  min-width: 0;
+  min-height: 175px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: auto;
+  margin: 6px 0;
+  padding: 14px;
+}
+.transform #out:empty::before {
+  content: "Results will appear here";
+  color: var(--muted);
+  font-size: 13px;
+}
+.transform #live,
+.transform #live + .row,
+.transform #status {
+  grid-column: 1;
+}
+.transform #out pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  #search #matches a {
+    grid-template-columns: 32px 1fr;
+  }
+  #search #matches small {
+    grid-column: 2;
+  }
+  .kit-editor .transform {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .transform .output-title {
+    margin-top: 20px;
+    align-self: start;
+  }
+  .transform .tool-fields textarea {
+    min-height: 140px;
+  }
+  .key-guide span {
+    font-size: 10px;
+  }
+}
+.kit-editor .needs-file > p:first-of-type {
+  display: none;
+}
+.kit-editor
+  .needs-file:has(#drop:not(.loaded))
+  > :is(.row, .tool-fields, #live, #out, .options) {
+  display: none;
+}
+.kit-editor .needs-file #drop:not(.loaded) {
+  margin-block: clamp(36px, 10vh, 110px);
+}
+.kit-editor #drop small {
+  color: var(--muted);
+  font:
+    500 14px/1.55 Manrope,
+    sans-serif;
+  max-width: 44ch;
+}
+.kit-editor #drop.loaded small {
+  display: none;
+}
+.kit-editor .panel[data-engine="picture"] #out .item {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.kit-editor .panel[data-engine="picture"] #out img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+}
+.kit-editor .panel[data-engine="picture"] #out a {
+  font-size: 14px;
+}
+.kit-editor .panel input[type="range"] {
+  width: 100%;
+}
+.kit-editor .panel .text-actions {
+  flex-wrap: wrap;
+}
+@media (min-width: 900px) {
+  .kit-editor .panel[data-engine="picture"]:has(.loaded) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 32%);
+    gap: 8px 18px;
+  }
+  .kit-editor .panel[data-engine="picture"]:has(.loaded) > :is(#queue, #drop) {
+    grid-column: 1/-1;
+  }
+  .kit-editor
+    .panel[data-engine="picture"]:has(.loaded)
+    > :is(.tool-fields, #live, .row, #status) {
+    grid-column: 2;
+    margin: 0;
+    align-self: start;
+  }
+  .kit-editor .panel[data-engine="picture"]:has(.loaded) > #out {
+    grid-column: 1;
+    grid-row: 3/7;
+    min-height: 220px;
+    margin: 0;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 14px;
+  }
+  .kit-editor .panel[data-engine="picture"]:has(.loaded) > #out:empty::before {
+    content: "Preview and export";
+    display: block;
+    color: var(--muted);
+    padding: 18px;
+  }
+}

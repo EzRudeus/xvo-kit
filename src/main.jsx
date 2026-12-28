@@ -163,14 +163,32 @@ const searchIndex = tools.map((t) => ({
 }));
 const ToolSearch = React.memo(function ToolSearch({ dialog }) {
   const [query, search] = useState("");
+  const [cursor, select] = useState(0);
   const terms = query.trim().toLowerCase().split(/\s+/);
   const matches = [];
-  for (const { tool, keywords } of searchIndex) {
-    if (terms.every((term) => keywords.includes(term))) matches.push(tool);
-    if (matches.length === 45) break;
-  }
+  if (!query.trim())
+    categories.forEach((g, i) =>
+      matches.push({
+        id: "category/" + g.toLowerCase(),
+        name: g,
+        group: g,
+        desc: summary[i],
+      }),
+    );
+  else
+    for (const { tool, keywords } of searchIndex) {
+      if (terms.every((term) => keywords.includes(term))) matches.push(tool);
+      if (matches.length === 45) break;
+    }
   return (
-    <dialog id="search" ref={dialog} onClose={() => search("")}>
+    <dialog
+      id="search"
+      ref={dialog}
+      onClose={() => {
+        search("");
+        select(0);
+      }}
+    >
       <button aria-label="Close search" onClick={() => dialog.current.close()}>
         <X size={16} />
       </button>
@@ -179,23 +197,51 @@ const ToolSearch = React.memo(function ToolSearch({ dialog }) {
         type="search"
         id="query"
         value={query}
-        onChange={(e) => search(e.target.value)}
+        placeholder="Search tools or categories"
+        onChange={(e) => {
+          search(e.target.value);
+          select(0);
+          document.querySelector("#matches").scrollTop = 0;
+        }}
         onKeyDown={(e) => {
-          if (e.key === "Enter") document.querySelector("#matches a")?.click();
+          if (!matches.length) return;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const next =
+              (cursor + (e.key === "ArrowDown" ? 1 : -1) + matches.length) %
+              matches.length;
+            select(next);
+            dialog.current
+              .querySelectorAll("#matches a")
+              [next]?.scrollIntoView({ block: "nearest" });
+          }
+          if (e.key === "Enter")
+            dialog.current.querySelectorAll("#matches a")[cursor]?.click();
         }}
       />
       <div id="matches">
-        {matches.map((t) => (
-          <a
-            key={t.id}
-            href={"#" + t.id}
-            onClick={() => dialog.current.close()}
-          >
-            {t.name}
-            <small>{t.group}</small>
-          </a>
-        ))}
+        {matches.map((t, i) => {
+          const index = categories.indexOf(t.group);
+          const Icon = specific[t.id] || icons[index] || Shapes;
+          return (
+            <a
+              key={t.id}
+              data-focused={cursor === i}
+              style={{ "--tone": colors[index] }}
+              href={"#" + t.id}
+              onClick={() => dialog.current.close()}
+            >
+              <Icon size={30} />
+              <strong>{t.name}</strong>
+              <small>{t.desc}</small>
+            </a>
+          );
+        })}
         {!matches.length && <p>No matching tools.</p>}
+      </div>
+      <div className="key-guide">
+        <span>↑ ↓ Navigate　 Enter Open　 Esc Close</span>
+        <b>{tools.length} tools</b>
       </div>
     </dialog>
   );

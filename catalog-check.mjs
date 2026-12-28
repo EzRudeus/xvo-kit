@@ -156,6 +156,28 @@ try {
             bad.push([t.id, "overflow", document.documentElement.scrollWidth]);
           if (!t.engine) continue;
           const k = t.key;
+          if (k === 176) {
+            while (!$(".regex-lab article")) {
+              if (performance.now() > timeout) throw Error("missing live regex matches");
+              await wait(25);
+            }
+            if ($(".regex-lab article").textContent.indexOf("hello@example.org") < 0)
+              throw Error("wrong capture");
+            tested++;
+            continue;
+          }
+          if (k >= 543 && k <= 548) {
+            const play = $(".sound-lab .primary");
+            if (!play) throw Error("missing playback control");
+            play.click();
+            while (play.textContent !== "Stop") {
+              if (performance.now() > timeout) throw Error("audio preview");
+              await wait(25);
+            }
+            play.click();
+            tested++;
+            continue;
+          }
           if (
             [163, 498].includes(k) ||
             (k === 62 && !heic.length) ||

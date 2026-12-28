@@ -1,3 +1,4 @@
+import { identify } from "./kit/file-kind.js";
 import { audioIds, audioUI, mountAudio } from "./audio.js";
 import {
   createElement,
@@ -115,20 +116,59 @@ const multi = (id) =>
 const status = (text) => {
   $("#status").textContent = text;
 };
+function promptFor(t) {
+  if (t.key === 370) return "Select a folder";
+  const explicit = {
+    0: "Drop a photo to edit",
+    1: "Drop a screenshot to frame",
+    2: "Drop images to compress",
+    3: "Drop images to convert",
+    4: "Drop images to resize",
+    5: "Drop an image to crop",
+    6: "Drop an image to rotate",
+    7: "Drop an image to inspect",
+    88: "Drop images to make a PDF",
+    93: "Drop PDFs to merge",
+    95: "Drop a PDF to split",
+    515: "Drop a video to inspect",
+    516: "Drop a video to extract frames",
+    517: "Drop a video to make thumbnails",
+    518: "Drop a video to make a GIF",
+    521: "Drop a video to extract audio",
+    524: "Drop a video to trim",
+    525: "Drop a video to crop",
+    526: "Drop a video to compress",
+    527: "Drop a video to resize",
+    528: "Drop a video to mute",
+    549: "Drop a video to rotate",
+    550: "Drop a video to change speed",
+    551: "Drop video or audio to convert",
+  };
+  const type = choices[t.id];
+  const nouns = {
+    "image/*": ["an image", "images"],
+    ".pdf": ["a PDF", "PDFs"],
+    "audio/*": ["audio", "audio files"],
+    "video/*": ["a video", "videos"],
+    ".zip": ["a ZIP archive", "ZIP archives"],
+  };
+  return (
+    explicit[t.key] ||
+    "Drop " +
+      (nouns[type] || ["a file", "files"])[multi(t.id) ? 1 : 0] +
+      " here"
+  );
+}
 export const drop = (home = false) =>
   home
     ? '<div class="drop universal" id="drop"><small>Universal drop</small><label for="files"><strong>＋</strong><b>Drop anything</b>We’ll suggest tools for your file.</label><input id="files" type="file" multiple><label class="pick" for="files">Choose file</label><button type="button" id="pasteFile">Paste · Ctrl V</button><p role="status"></p></div>'
     : '<div class="drop" id="drop"><label for="files">' +
       icon(Upload) +
-      (active
-        ? "<strong>" +
-          (current?.key === 370
-            ? "Select a folder"
-            : multi(active)
-              ? "Drop your files here"
-              : "Drop a file here") +
-          "</strong>"
-        : "") +
+      "<strong>" +
+      esc(promptFor(current)) +
+      "</strong><small>" +
+      esc(current.desc) +
+      "</small>" +
       "<b>" +
       (active
         ? current?.key === 370
@@ -198,7 +238,7 @@ export function render(t = current) {
         103: "Sign PDF",
       }[t.key] ||
       {
-        text: "Process text",
+        text: "Update output",
         calc: "Calculate",
         picture: "Create image",
         pdf: "Process PDF",
@@ -209,6 +249,66 @@ export function render(t = current) {
     '</button><button id="reset">Reset</button></div>' +
     message +
     '<div id="out"></div></section>';
+  const panel = $("#workbench .panel");
+  panel.dataset.engine = t.engine || active;
+  if (
+    t.accept ||
+    media ||
+    audioIds.includes(active) ||
+    ["image", "merge", "album", "split", "rotate", "zip", "unzip"].includes(
+      active,
+    )
+  )
+    panel.classList.add("needs-file");
+  if (t.engine === "picture" && t.accept === "image/*") {
+    const quality = [...panel.querySelectorAll("label")].find((l) =>
+      l.textContent.startsWith("Quality"),
+    );
+    const number = quality?.querySelector('input[type="number"]');
+    if (number) {
+      const slider = document.createElement("input");
+      slider.type = "range";
+      slider.min = "1";
+      slider.max = "100";
+      slider.value = number.value;
+      slider.setAttribute("aria-label", "Quality slider");
+      slider.oninput = () => (number.value = slider.value);
+      number.oninput = () => (slider.value = number.value);
+      quality.append(slider);
+    }
+  }
+  if (
+    (t.engine === "text" || t.engine === "calc") &&
+    $(".tool-fields")?.children.length &&
+    !t.accept
+  ) {
+    panel.classList.add("transform");
+    const bar = document.createElement("div");
+    bar.className = "row text-actions";
+    bar.innerHTML = "<b>Input</b>";
+    const area = panel.querySelector("textarea");
+    if (area) {
+      const count = document.createElement("small");
+      function measure() {
+        count.textContent = area.value.length + " characters";
+      }
+      measure();
+      area.oninput = measure;
+      const clearText = document.createElement("button");
+      clearText.textContent = "Clear";
+      clearText.onclick = () => {
+        area.value = "";
+        area.dispatchEvent(new Event("input", { bubbles: true }));
+        area.focus();
+      };
+      bar.append(count, clearText);
+    }
+    $(".tool-fields").before(bar);
+    const label = document.createElement("strong");
+    label.className = "output-title";
+    label.textContent = "Output";
+    $("#out").before(label);
+  }
   if (active === "image")
     $("#format").value = get("recipe", {}).format || "image/webp";
   if (files.length) queue();
@@ -313,14 +413,29 @@ function queue() {
       );
   }
   if ($("#text")) $("#text").disabled = !!files.length;
+  schedulePreview();
 }
+function schedulePreview() {
+  const version = epoch;
+  if (
+    files.length !== 1 ||
+    files[0].size > 12582912 ||
+    ![0, 1, 2, 3, 4, 6, 8, 9].includes(current?.key)
+  )
+    return;
+  setTimeout(() => {
+    if (version === epoch && current) execute();
+  }, 420);
+}
+const detected = new WeakMap();
 function suggestions(list) {
   const first = list[0];
   const kind =
-    list.length === 1 &&
+    (list.length === 1 && detected.get(first)?.[0]) ||
+    (list.length === 1 &&
     /\.(mkv|avi|m2ts|3gp|mpg|mpeg|ogv|flv|wmv)$/i.test(first.name)
       ? "trim"
-      : route(list);
+      : route(list));
   const menu = {
     trim: [
       "Video",
@@ -338,16 +453,28 @@ function suggestions(list) {
       "change-video-speed",
       "video-thumbnails",
     ],
+    heic: ["Image", tool.find((t) => t.key === 62)?.id, "hash"],
     image: [
       "Image",
       "image",
       "crop",
       "passport",
       "image-compressor",
+      "image-resizer",
+      "image-converter",
+      "image-metadata",
       "photo-editor",
       "album",
     ],
-    atrim: ["Audio", "atrim", "gain", "wav", "video-converter"],
+    atrim: [
+      "Audio",
+      "atrim",
+      "gain",
+      "wav",
+      "audio-inspector",
+      "waveform-viewer",
+      "video-converter",
+    ],
     split: ["PDF", "split", "rotate", "merge"],
     merge: ["PDFs", "merge", "zip"],
     unzip: ["Archive", "unzip", "hash"],
@@ -367,12 +494,21 @@ function suggestions(list) {
   };
 }
 
-function choose(list) {
+let selection = 0;
+async function choose(list) {
   const box = $("#chooser");
   if (!box) return;
+  const request = ++selection;
+  if (list.length === 1) {
+    const header = await identify(list[0]).catch(() => null);
+    if (request !== selection || !box.isConnected) return;
+    if (header) detected.set(list[0], header);
+  }
   const { label, options } = suggestions(list);
   const first = list[0];
-  const format = first.name.split(".").pop().toUpperCase().slice(0, 12);
+  const format =
+    detected.get(first)?.[1] ||
+    first.name.split(".").pop().toUpperCase().slice(0, 12);
   const names = {
     still: "Extract frames",
     "video-to-gif": "Make GIF",
@@ -391,7 +527,7 @@ function choose(list) {
     esc(format) +
     " · " +
     bytes(list.reduce((sum, f) => sum + f.size, 0)) +
-    "</small><p>Only this tab can read these files.</p></div><div><small>Open with</small>" +
+    "</small><p>Processed locally in this tab.</p></div><div><small>Open with</small>" +
     options
       .map(
         (t) =>
@@ -412,6 +548,7 @@ function choose(list) {
   box.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    selection++;
     box.onclick = null;
     box.hidden = true;
     $("#drop").parentElement.hidden = false;
@@ -508,11 +645,18 @@ function preview() {
       "</div>";
   if (active === "words") {
     const t = $("#text").value;
-    $("#live").textContent =
-      (t.match(/\S+/g) || []).length +
-      " words · " +
-      [...t].length +
-      " characters";
+    const count = (t.match(/\S+/g) || []).length;
+    $("#live").className = "text-metrics";
+    $("#live").innerHTML = [
+      [count, "words"],
+      [[...t].length, "characters"],
+      [t.trim() ? t.trim().split(/\n\s*\n/).length : 0, "paragraphs"],
+      [Math.ceil(count / 220), "min read"],
+    ]
+      .map(
+        ([n, label]) => "<div><strong>" + n + "</strong> " + label + "</div>",
+      )
+      .join("");
   }
 }
 async function execute() {
@@ -693,6 +837,21 @@ document.addEventListener("input", (e) => {
   if (current && e.target.closest(".panel") && !e.target.closest(".editor")) {
     clear();
     preview();
+    schedulePreview();
+    const version = epoch;
+    if (
+      ["text", "calc"].includes(current.engine) &&
+      !current.accept &&
+      !$(".panel input[type=password]") &&
+      !$("#binaryInput") &&
+      ![257, 258, 267, 268, 269].includes(current.key) &&
+      e.target.value &&
+      e.target.value.length < 32000
+    ) {
+      setTimeout(() => {
+        if (version === epoch && current) execute();
+      }, 350);
+    }
   }
 });
 document.addEventListener("change", (e) => {
