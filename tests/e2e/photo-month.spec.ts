@@ -1,9 +1,15 @@
 import { test, expect } from '@playwright/test';
 
 test('passport photo presets, transparency and comparison', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto('/tools/passport-photo-maker/');
   const editor = page.locator('.passport');
   await editor.getByRole('button', { name: 'Transparent' }).click();
+  const panels = editor.locator('.photo-layout > section');
+  await expect(panels).toHaveCount(3);
+  const heights = await panels.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+  expect(new Set(heights).size).toBe(1);
+  expect((await editor.locator('.photo-frame').boundingBox())?.width).toBeGreaterThan(150);
   const dimensions = await editor.locator('.photo-frame img').evaluate(async (img: HTMLImageElement) => {
     await img.decode();
     const canvas = document.createElement('canvas');
