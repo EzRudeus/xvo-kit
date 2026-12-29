@@ -1,3 +1,4 @@
+import WebSqlWorker from './sqlite.worker?worker&inline';
 import { useEffect, useRef, useState } from 'react';
 import { Studio, useHistory, download } from './common';
 const example =
@@ -20,7 +21,11 @@ export default function Sql() {
     set(true);
     result([]);
     status('Running…');
-    const worker = new Worker(new URL('./sqlite.worker.ts', import.meta.url), { type: 'module' });
+    // Package the web worker with the lazy tool so offline starts need no second request.
+    // Extension pages require a separately packaged worker under their CSP.
+    const worker = __BUILD_TARGET__ === 'ext'
+      ? new Worker(new URL('./sqlite.worker.ts', import.meta.url), { type: 'module' })
+      : new WebSqlWorker();
     running.current = worker;
     const timer = setTimeout(() => {
       if (running.current === worker) {
