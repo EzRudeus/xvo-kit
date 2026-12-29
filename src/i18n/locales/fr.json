@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "Filigrane PDF",
       "shortDesc": "Ajoutez un filigrane texte diagonal, centré ou en mosaïque sur vos pages PDF avec opacité, couleur, rotation et plage."
-    }
+    },
+    "monthly-expenses": {"name":"Dépenses mensuelles","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"Plan de prêt","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"Suivi des placements réguliers","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"Abonnements","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"Suivi des habitudes","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"Agenda quotidien","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"Hydratation","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"Plan nutritionnel","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"Mensurations","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"Création de CV","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"Création de certificats","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"Kit de marque","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"Modèles pour réseaux sociaux","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"Bac à sable SQL","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"Conception de schémas","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

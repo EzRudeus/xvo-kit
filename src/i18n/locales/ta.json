@@ -2423,6 +2423,21 @@
     "webcam-recorder": {
       "name": "வெப்கேம் வீடியோ பதிவுக்கருவி",
       "shortDesc": "பிரதிபலிப்பு முன்னோட்டம் மற்றும் WebM பதிவிறக்கத்துடன் உங்கள் உலாவியிலேயே நேரடியாக வெப்கேமிலிருந்து வீடியோ மற்றும் மைக்ரோஃபோன் ஆடியோவைப் பதிவுசெய்யவும்."
-    }
+    },
+    "monthly-expenses": {"name":"மாதச் செலவுகள்","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"கடன் திட்டம்","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"முதலீட்டுப் பதிவு","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"சந்தாக்கள்","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"பழக்கப் பதிவு","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"தினசரித் திட்டம்","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"நீர் உட்கொள்ளல்","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"ஊட்டச்சத்து திட்டம்","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"உடல் அளவுகள்","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"சுயவிவரம் உருவாக்கு","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"சான்றிதழ் உருவாக்கு","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"பிராண்ட் தொகுப்பு","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"சமூக ஊடக வார்ப்புருக்கள்","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL பயிற்சி","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"தரவமைப்பு வடிவமைப்பு","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

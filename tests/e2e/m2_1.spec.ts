@@ -99,7 +99,8 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, density settings, them
     localStorage.setItem('jk_favorites', JSON.stringify(['json-formatter']));
   });
 
-  await page.getByLabel('Select language').selectOption('ar');
+  await page.getByLabel('Select language').click();
+  await page.locator('[data-lang="ar"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 
@@ -109,7 +110,8 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, density settings, them
   expect(overflow).toBe(false);
 
   // Switch back to English and verify SW offline reload retains dark theme & favorites
-  await page.locator('.xvo-language select').selectOption('en');
+  await page.locator('.xvo-language > button').click();
+  await page.locator('[data-lang="en"]').click();
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {
       await navigator.serviceWorker.ready;

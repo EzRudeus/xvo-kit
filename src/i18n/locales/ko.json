@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "PDF 워터마크",
       "shortDesc": "사용자 지정 불투명도, 색상, 회전 및 페이지 범위로 PDF 페이지에 대각선, 가운데 또는 바둑판식 텍스트 워터마크를 찍습니다."
-    }
+    },
+    "monthly-expenses": {"name":"월별 지출","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"대출 계획","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"정기 투자 기록","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"구독 관리","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"습관 기록","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"일일 계획","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"수분 섭취량","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"영양 계획","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"신체 치수","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"이력서 작성","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"인증서 제작","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"브랜드 키트","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"소셜 템플릿","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL 연습장","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"스키마 설계","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

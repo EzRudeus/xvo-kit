@@ -24,7 +24,8 @@ test('switch locale on an open editor and preserve the input', async ({ page }) 
   ].entries()) {
     const width = [390, 768, 1366][i % 3];
     await page.setViewportSize({ width, height: 855 });
-    await page.locator('.xvo-language select').selectOption(code);
+    await page.locator('.xvo-language > button').click();
+  await page.locator('[data-lang="' + code + '"]').click();
     await expect(page.locator('html')).toHaveAttribute('lang', code);
     await expect(page.locator('html')).toHaveAttribute(
       'dir',

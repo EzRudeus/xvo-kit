@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "PDF ওয়াটারমার্ক",
       "shortDesc": "কাস্টম স্বচ্ছতা, রঙ, ঘূর্ণন এবং পৃষ্ঠার পরিসরসহ PDF পৃষ্ঠায় কোণাকুণি, কেন্দ্রীভূত বা টাইল করা টেক্সট ওয়াটারমার্ক বসান।"
-    }
+    },
+    "monthly-expenses": {"name":"মাসিক খরচ","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"ঋণের পরিকল্পনা","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"নিয়মিত বিনিয়োগ","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"সাবস্ক্রিপশন","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"অভ্যাসের হিসাব","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"দৈনিক পরিকল্পনা","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"পানি পান","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"পুষ্টি পরিকল্পনা","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"শরীরের মাপ","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"জীবনবৃত্তান্ত তৈরি","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"সনদ তৈরি","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"ব্র্যান্ড কিট","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"সামাজিক মাধ্যমের টেমপ্লেট","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL অনুশীলন","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"স্কিমা নকশা","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

@@ -36,7 +36,15 @@ export type LocaleCode =
   | 'mai'
   | 'ko'
   | 'bn'
-  | 'ar';
+  | 'ar'
+  | 'it'
+  | 'tr'
+  | 'uk'
+  | 'th'
+  | 'sv'
+  | 'cs'
+  | 'el'
+  | 'ro';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 

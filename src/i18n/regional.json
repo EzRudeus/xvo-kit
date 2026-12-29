@@ -1,0 +1,506 @@
+{
+  "it": {
+    "nav": {
+      "home": "Home",
+      "toolsHeading": "Strumenti",
+      "recent": "Recenti",
+      "favorites": "Preferiti",
+      "settings": "Impostazioni",
+      "searchPlaceholder": "Cerca ovunque"
+    },
+    "topBar": {
+      "languageLabel": "Lingua",
+      "settingsLabel": "Impostazioni",
+      "dashboard": "Home"
+    },
+    "home": {
+      "headlinePart1": "Tutto ciò che serve",
+      "headlinePart2": "direttamente nel",
+      "headlineHighlight": "browser.",
+      "chooseFile": "Scegli file",
+      "pasteBtn": "Incolla",
+      "dropTitle": "Trascina qui un file",
+      "nothingLeaves": "Elaborazione locale",
+      "popularHeading": "Strumenti popolari"
+    },
+    "categories": {
+      "images": {
+        "name": "Immagini"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "Dati"
+      },
+      "developer": {
+        "name": "Sviluppo"
+      },
+      "text": {
+        "name": "Testo"
+      },
+      "design": {
+        "name": "Design"
+      },
+      "files": {
+        "name": "File"
+      },
+      "utilities": {
+        "name": "Utilità"
+      },
+      "media": {
+        "name": "Media"
+      },
+      "business": {
+        "name": "Azienda"
+      },
+      "security": {
+        "name": "Sicurezza"
+      },
+      "social": {
+        "name": "Social"
+      }
+    }
+  },
+  "tr": {
+    "nav": {
+      "home": "Ana sayfa",
+      "toolsHeading": "Araçlar",
+      "recent": "Son kullanılanlar",
+      "favorites": "Favoriler",
+      "settings": "Ayarlar",
+      "searchPlaceholder": "Her yerde ara"
+    },
+    "topBar": {
+      "languageLabel": "Dil",
+      "settingsLabel": "Ayarlar",
+      "dashboard": "Ana sayfa"
+    },
+    "home": {
+      "headlinePart1": "İhtiyacınız olan her şey",
+      "headlinePart2": "doğrudan",
+      "headlineHighlight": "tarayıcınızda.",
+      "chooseFile": "Dosya seç",
+      "pasteBtn": "Yapıştır",
+      "dropTitle": "Dosya bırakın",
+      "nothingLeaves": "Yerel işleme",
+      "popularHeading": "Popüler araçlar"
+    },
+    "categories": {
+      "images": {
+        "name": "Görseller"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "Veri"
+      },
+      "developer": {
+        "name": "Geliştirici"
+      },
+      "text": {
+        "name": "Metin"
+      },
+      "design": {
+        "name": "Tasarım"
+      },
+      "files": {
+        "name": "Dosyalar"
+      },
+      "utilities": {
+        "name": "Yardımcı araçlar"
+      },
+      "media": {
+        "name": "Medya"
+      },
+      "business": {
+        "name": "İş"
+      },
+      "security": {
+        "name": "Güvenlik"
+      },
+      "social": {
+        "name": "Sosyal"
+      }
+    }
+  },
+  "uk": {
+    "nav": {
+      "home": "Головна",
+      "toolsHeading": "Інструменти",
+      "recent": "Нещодавні",
+      "favorites": "Обране",
+      "settings": "Налаштування",
+      "searchPlaceholder": "Пошук усюди"
+    },
+    "topBar": {
+      "languageLabel": "Мова",
+      "settingsLabel": "Налаштування",
+      "dashboard": "Головна"
+    },
+    "home": {
+      "headlinePart1": "Усе потрібне",
+      "headlinePart2": "прямо у вашому",
+      "headlineHighlight": "браузері.",
+      "chooseFile": "Вибрати файл",
+      "pasteBtn": "Вставити",
+      "dropTitle": "Перетягніть файл",
+      "nothingLeaves": "Локальна обробка",
+      "popularHeading": "Популярні інструменти"
+    },
+    "categories": {
+      "images": {
+        "name": "Зображення"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "Дані"
+      },
+      "developer": {
+        "name": "Розробка"
+      },
+      "text": {
+        "name": "Текст"
+      },
+      "design": {
+        "name": "Дизайн"
+      },
+      "files": {
+        "name": "Файли"
+      },
+      "utilities": {
+        "name": "Утиліти"
+      },
+      "media": {
+        "name": "Медіа"
+      },
+      "business": {
+        "name": "Бізнес"
+      },
+      "security": {
+        "name": "Безпека"
+      },
+      "social": {
+        "name": "Соцмережі"
+      }
+    }
+  },
+  "th": {
+    "nav": {
+      "home": "หน้าแรก",
+      "toolsHeading": "เครื่องมือ",
+      "recent": "ล่าสุด",
+      "favorites": "รายการโปรด",
+      "settings": "การตั้งค่า",
+      "searchPlaceholder": "ค้นหาทั้งหมด"
+    },
+    "topBar": {
+      "languageLabel": "ภาษา",
+      "settingsLabel": "การตั้งค่า",
+      "dashboard": "หน้าแรก"
+    },
+    "home": {
+      "headlinePart1": "ทุกสิ่งที่คุณต้องการ",
+      "headlinePart2": "ใน",
+      "headlineHighlight": "เบราว์เซอร์ของคุณ",
+      "chooseFile": "เลือกไฟล์",
+      "pasteBtn": "วาง",
+      "dropTitle": "วางไฟล์ที่นี่",
+      "nothingLeaves": "ประมวลผลในเครื่อง",
+      "popularHeading": "เครื่องมือยอดนิยม"
+    },
+    "categories": {
+      "images": {
+        "name": "รูปภาพ"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "ข้อมูล"
+      },
+      "developer": {
+        "name": "นักพัฒนา"
+      },
+      "text": {
+        "name": "ข้อความ"
+      },
+      "design": {
+        "name": "ออกแบบ"
+      },
+      "files": {
+        "name": "ไฟล์"
+      },
+      "utilities": {
+        "name": "ยูทิลิตี"
+      },
+      "media": {
+        "name": "สื่อ"
+      },
+      "business": {
+        "name": "ธุรกิจ"
+      },
+      "security": {
+        "name": "ความปลอดภัย"
+      },
+      "social": {
+        "name": "โซเชียล"
+      }
+    }
+  },
+  "sv": {
+    "nav": {
+      "home": "Hem",
+      "toolsHeading": "Verktyg",
+      "recent": "Senaste",
+      "favorites": "Favoriter",
+      "settings": "Inställningar",
+      "searchPlaceholder": "Sök överallt"
+    },
+    "topBar": {
+      "languageLabel": "Språk",
+      "settingsLabel": "Inställningar",
+      "dashboard": "Hem"
+    },
+    "home": {
+      "headlinePart1": "Allt du behöver",
+      "headlinePart2": "direkt i din",
+      "headlineHighlight": "webbläsare.",
+      "chooseFile": "Välj fil",
+      "pasteBtn": "Klistra in",
+      "dropTitle": "Släpp en fil här",
+      "nothingLeaves": "Lokal bearbetning",
+      "popularHeading": "Populära verktyg"
+    },
+    "categories": {
+      "images": {
+        "name": "Bilder"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "Data"
+      },
+      "developer": {
+        "name": "Utveckling"
+      },
+      "text": {
+        "name": "Text"
+      },
+      "design": {
+        "name": "Design"
+      },
+      "files": {
+        "name": "Filer"
+      },
+      "utilities": {
+        "name": "Hjälpmedel"
+      },
+      "media": {
+        "name": "Media"
+      },
+      "business": {
+        "name": "Företag"
+      },
+      "security": {
+        "name": "Säkerhet"
+      },
+      "social": {
+        "name": "Socialt"
+      }
+    }
+  },
+  "cs": {
+    "nav": {
+      "home": "Domů",
+      "toolsHeading": "Nástroje",
+      "recent": "Nedávné",
+      "favorites": "Oblíbené",
+      "settings": "Nastavení",
+      "searchPlaceholder": "Hledat všude"
+    },
+    "topBar": {
+      "languageLabel": "Jazyk",
+      "settingsLabel": "Nastavení",
+      "dashboard": "Domů"
+    },
+    "home": {
+      "headlinePart1": "Vše potřebné",
+      "headlinePart2": "přímo ve vašem",
+      "headlineHighlight": "prohlížeči.",
+      "chooseFile": "Vybrat soubor",
+      "pasteBtn": "Vložit",
+      "dropTitle": "Přetáhněte soubor",
+      "nothingLeaves": "Místní zpracování",
+      "popularHeading": "Oblíbené nástroje"
+    },
+    "categories": {
+      "images": {
+        "name": "Obrázky"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "Data"
+      },
+      "developer": {
+        "name": "Vývoj"
+      },
+      "text": {
+        "name": "Text"
+      },
+      "design": {
+        "name": "Design"
+      },
+      "files": {
+        "name": "Soubory"
+      },
+      "utilities": {
+        "name": "Utility"
+      },
+      "media": {
+        "name": "Média"
+      },
+      "business": {
+        "name": "Podnikání"
+      },
+      "security": {
+        "name": "Zabezpečení"
+      },
+      "social": {
+        "name": "Sociální sítě"
+      }
+    }
+  },
+  "el": {
+    "nav": {
+      "home": "Αρχική",
+      "toolsHeading": "Εργαλεία",
+      "recent": "Πρόσφατα",
+      "favorites": "Αγαπημένα",
+      "settings": "Ρυθμίσεις",
+      "searchPlaceholder": "Αναζήτηση παντού"
+    },
+    "topBar": {
+      "languageLabel": "Γλώσσα",
+      "settingsLabel": "Ρυθμίσεις",
+      "dashboard": "Αρχική"
+    },
+    "home": {
+      "headlinePart1": "Όλα όσα χρειάζεστε",
+      "headlinePart2": "απευθείας στον",
+      "headlineHighlight": "φυλλομετρητή σας.",
+      "chooseFile": "Επιλογή αρχείου",
+      "pasteBtn": "Επικόλληση",
+      "dropTitle": "Σύρετε ένα αρχείο",
+      "nothingLeaves": "Τοπική επεξεργασία",
+      "popularHeading": "Δημοφιλή εργαλεία"
+    },
+    "categories": {
+      "images": {
+        "name": "Εικόνες"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "Δεδομένα"
+      },
+      "developer": {
+        "name": "Ανάπτυξη"
+      },
+      "text": {
+        "name": "Κείμενο"
+      },
+      "design": {
+        "name": "Σχεδίαση"
+      },
+      "files": {
+        "name": "Αρχεία"
+      },
+      "utilities": {
+        "name": "Βοηθήματα"
+      },
+      "media": {
+        "name": "Πολυμέσα"
+      },
+      "business": {
+        "name": "Επιχειρήσεις"
+      },
+      "security": {
+        "name": "Ασφάλεια"
+      },
+      "social": {
+        "name": "Κοινωνικά δίκτυα"
+      }
+    }
+  },
+  "ro": {
+    "nav": {
+      "home": "Acasă",
+      "toolsHeading": "Instrumente",
+      "recent": "Recente",
+      "favorites": "Favorite",
+      "settings": "Setări",
+      "searchPlaceholder": "Caută peste tot"
+    },
+    "topBar": {
+      "languageLabel": "Limbă",
+      "settingsLabel": "Setări",
+      "dashboard": "Acasă"
+    },
+    "home": {
+      "headlinePart1": "Tot ce ai nevoie",
+      "headlinePart2": "direct în",
+      "headlineHighlight": "browser.",
+      "chooseFile": "Alege fișierul",
+      "pasteBtn": "Lipește",
+      "dropTitle": "Trage un fișier aici",
+      "nothingLeaves": "Procesare locală",
+      "popularHeading": "Instrumente populare"
+    },
+    "categories": {
+      "images": {
+        "name": "Imagini"
+      },
+      "pdf": {
+        "name": "PDF"
+      },
+      "data": {
+        "name": "Date"
+      },
+      "developer": {
+        "name": "Dezvoltare"
+      },
+      "text": {
+        "name": "Text"
+      },
+      "design": {
+        "name": "Design"
+      },
+      "files": {
+        "name": "Fișiere"
+      },
+      "utilities": {
+        "name": "Utilitare"
+      },
+      "media": {
+        "name": "Media"
+      },
+      "business": {
+        "name": "Afaceri"
+      },
+      "security": {
+        "name": "Securitate"
+      },
+      "social": {
+        "name": "Social"
+      }
+    }
+  }
+}

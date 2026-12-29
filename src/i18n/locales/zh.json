@@ -2423,6 +2423,21 @@
     "webcam-recorder": {
       "name": "摄像头录像机",
       "shortDesc": "直接在浏览器中录制摄像头画面与麦克风音频，支持镜像预览与 WebM 下载。"
-    }
+    },
+    "monthly-expenses": {"name":"月度开支","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"贷款规划","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"定投追踪","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"订阅管理","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"习惯记录","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"每日计划","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"饮水记录","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"营养计划","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"身体围度","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"简历制作","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"证书制作","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"品牌工具包","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"社交模板","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL 沙盒","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"数据库设计","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

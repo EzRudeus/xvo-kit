@@ -1,3 +1,4 @@
+import {notify} from '../../state/notify';
 import LedgerExtras, { shiftMonth, type Bill } from './LedgerExtras';
 import './monthly.css';
 import { useM52HeaderActions } from './batch-m5-2-ui';
@@ -160,6 +161,7 @@ export default function MonthlyExpenses() {
         forward([]);
       }
       setStore({ book: updated, raw, blocked: store.blocked });
+      if(!store.blocked)notify('Expenses saved in this browser.');
       say(store.blocked ? 'Session only. Storage is unavailable.' : 'Saved in this browser.');
       return true;
     } catch {

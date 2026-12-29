@@ -1,9 +1,12 @@
+import {notify} from '../../state/notify';
 import { Download, Printer, Upload, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Choices } from '../Choices';
 import { sample } from './SheetSample';
 import '../studio/studio.css';
 import './spreadsheet.css';
 import { useEffect, useRef, useState } from 'react';
 import {
+  defaultLayout,
   renderPage,
   sheetPages,
   readSpreadsheet,
@@ -34,6 +37,7 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
   );
   function replace(next: SpreadsheetSheet[], filename: string) {
     setName(filename);
+    setChunk(0);
     setSheets(next);
     setSelected(next.map((_, i) => i));
     activate(0);
@@ -46,7 +50,41 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
     return !dirty || confirm('Replace this workbook and discard your edits?');
   }
   const [paper, setPaper] = useState<'a4' | 'letter'>('a4');
-  const [landscape, setLandscape] = useState(false);
+  const [orientation, setOrientation] = useState<'Auto' | 'Portrait' | 'Landscape'>('Auto');
+  const landscape = orientation === 'Auto' ? 'auto' : orientation === 'Landscape';
+  const [opts, configure] = useState(defaultLayout);
+  const [mode, setMode] = useState<'Both' | 'Excel' | 'PDF'>('Both');
+  const append = useRef<HTMLInputElement>(null);
+  function update(change: Partial<typeof opts>) {
+    configure({ ...opts, ...change });
+    go(0);
+    setMessage('');
+  }
+  async function addFiles(files: File[]) {
+    if (!files.length) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const extra: SpreadsheetSheet[] = [];
+      for (const file of files)
+        for (const tab of await readSpreadsheet(file))
+          extra.push({ ...tab, name: file.name.endsWith('.csv') ? tab.name : file.name + ' · ' + tab.name });
+      if (!extra.length) throw Error('No worksheets with data.');
+      if (name === 'Sample workbook' && !dirty) replace(extra, files[0].name);
+      else {
+        setSheets([...sheets, ...extra]);
+        setSelected([...selected, ...extra.map((_, i) => sheets.length + i)]);
+        activate(sheets.length);
+        mark(true);
+        go(0);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not read these files.');
+    } finally {
+      setBusy(false);
+    }
+  }
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -75,14 +113,23 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
   }, [initialFile, onClearInitialFile]);
 
   const sheet = sheets[active];
-  const pages = sheetPages([sheet], landscape, paper);
-  const index = Math.min(pageIndex, pages.length - 1);
-  const page = pages[index];
   const output = sheets.filter((_, i) => selected.includes(i));
-  const total = sheetPages(output, landscape, paper).length;
+  const exportPages = sheetPages(output, landscape, paper, opts);
+  const pages = selected.includes(active)
+    ? exportPages.filter((p) => p.sheet === sheet)
+    : sheetPages([sheet], landscape, paper, opts);
+  const [chunk, setChunk] = useState(0);
+  const chunkSize = Math.max(1, Math.floor(1600 / sheet.widths.length));
+  const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
+  const page = pages[index];
+  const total = exportPages.length;
+  const visibleRows = page?.indices ?? sheet.rows.map((_, i) => i);
+  const chunkIndex = Math.min(chunk, Math.max(0, Math.ceil(visibleRows.length / chunkSize) - 1));
+  useEffect(() => setChunk(0), [index, active, opts, landscape, paper]);
   useEffect(() => {
-    if (canvas.current) renderPage(canvas.current, page);
-  }, [sheet, index, paper, landscape]);
+    if (canvas.current && page) renderPage(canvas.current, page);
+  }, [sheet, index, paper, landscape, opts, mode, total, active, selected]);
+  useEffect(() => setMessage(''), [opts, orientation, selected, paper]);
   function edit(r: number, c: number, text: string) {
     const rows = sheet.rows.slice();
     const row = rows[r].slice();
@@ -97,13 +144,13 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
     setError('');
     setMessage('');
     try {
-      const bytes = await spreadsheetToPdf(output, landscape, paper);
+      const bytes = await spreadsheetToPdf(output, landscape, paper, opts);
       if (print) {
         setPrintUrl(URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' })));
         setMessage('If the print dialog does not open, download the PDF to print it.');
       } else {
         downloadPdfBytes(name.replace(/\.(xlsx|csv)$/i, '') + '.pdf', bytes);
-        setMessage('PDF downloaded.');
+        setMessage('PDF download requested.');notify('PDF download requested.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create PDF.');
@@ -140,32 +187,21 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
           >
             Load sample
           </button>
-          <label>
-            Paper size
-            <select
-              value={paper}
-              onChange={(e) => {
-                setPaper(e.target.value === 'letter' ? 'letter' : 'a4');
-                go(0);
-              }}
-            >
-              <option value="a4">A4</option>
-              <option value="letter">US Letter</option>
-            </select>
-          </label>
-          <label>
-            Orientation
-            <select
-              value={landscape ? 'landscape' : 'portrait'}
-              onChange={(e) => {
-                setLandscape(e.target.value === 'landscape');
-                go(0);
-              }}
-            >
-              <option value="portrait">Portrait</option>
-              <option value="landscape">Landscape</option>
-            </select>
-          </label>
+          <input
+            type="file"
+            hidden
+            multiple
+            accept=".csv,.xlsx"
+            ref={append}
+            aria-label="Additional spreadsheets"
+            onChange={(e) => {
+              void addFiles(Array.from(e.target.files ?? []));
+              e.target.value = '';
+            }}
+          />
+          <button disabled={busy} onClick={() => append.current?.click()}>
+            + Add files
+          </button>
           <button disabled={!canExport} onClick={() => convert(true)}>
             <Printer size={16} />
             Print
@@ -201,123 +237,253 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
           />
         )}
       </section>
-      <section className="jk-surface">
-        <div className="studio-actions">
-          <h2>{name}</h2>
-          <button
-            className="sheet-jump"
-            onClick={() => canvas.current?.closest('section')?.scrollIntoView({ block: 'start' })}
-          >
-            View PDF ↓
-          </button>
+      <div className="sheet-layout">
+        <div className="sheet-views">
+          <Choices
+            label="Live preview"
+            options={['Both', 'Excel', 'PDF'] as const}
+            value={mode}
+            change={(v) => setMode(v)}
+          />
+          <div className="studio-actions">
+            <button aria-label="Previous page" disabled={!index} onClick={() => go(index - 1)}>
+              <ChevronLeft size={16} />
+            </button>
+            <span>{page ? 'Page ' + (index + 1) + ' of ' + pages.length : 'No printable cells'}</span>
+            <button aria-label="Next page" disabled={index + 1 >= pages.length} onClick={() => go(index + 1)}>
+              <ChevronRight size={16} />
+            </button>
+            {!selected.includes(active) && <small>Excluded from output</small>}
+          </div>
+          <div className="sheet-columns" data-mode={mode}>
+            <section hidden={mode === 'PDF'} className="jk-surface">
+              <div className="studio-actions">
+                <h2>{name}</h2>
+              </div>
+              <div className="studio-actions">
+                <label>
+                  Worksheet
+                  <select
+                    aria-label="Worksheet"
+                    value={active}
+                    onChange={(e) => {
+                      activate(Number(e.target.value));
+                      go(0);
+                    }}
+                  >
+                    {sheets.map((s, i) => (
+                      <option value={i} key={i}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="sheet-include">
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(active)}
+                    onChange={(e) =>
+                      setSelected(
+                        e.target.checked ? [...selected, active] : selected.filter((i) => i !== active),
+                      )
+                    }
+                  />
+                  Include in PDF
+                </label>
+              </div>
+              <small>Edit cells to update the preview. Your original file stays unchanged.</small>
+              {visibleRows.length > chunkSize && (
+                <div className="studio-actions">
+                  <button disabled={!chunkIndex} onClick={() => setChunk(chunkIndex - 1)}>
+                    Previous rows
+                  </button>
+                  <span>
+                    {chunkIndex + 1} / {Math.ceil(visibleRows.length / chunkSize)}
+                  </span>
+                  <button
+                    disabled={(chunkIndex + 1) * chunkSize >= visibleRows.length}
+                    onClick={() => setChunk(chunkIndex + 1)}
+                  >
+                    Next rows
+                  </button>
+                </div>
+              )}
+              <div className="sheet-grid" key={active + '-' + index}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th></th>
+                      {sheet.widths.map((_, c) => (
+                        <th key={c}>{column(c)}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleRows.slice(chunkIndex * chunkSize, (chunkIndex + 1) * chunkSize).map((r) => {
+                      const row = sheet.rows[r];
+                      return (
+                        <tr key={r}>
+                          <th>{r + 1}</th>
+                          {sheet.widths.map((w, c) => {
+                            const cell = row[c];
+                            if (cell?.span === 0 && row.slice(0, c).some((x, k) => k + (x?.span ?? 1) > c))
+                              return null;
+                            const address = column(c) + (r + 1);
+                            return (
+                              <td
+                                key={c}
+                                colSpan={cell?.span || 1}
+                                style={{
+                                  background: cell?.fill || 'white',
+                                  color: cell?.color || '#172720',
+                                  fontWeight: cell?.bold ? 700 : 400,
+                                }}
+                              >
+                                {cell?.illustration ? (
+                                  <img
+                                    alt={row[1]?.text ?? 'Illustration'}
+                                    src={cell.illustration.toDataURL()}
+                                  />
+                                ) : (
+                                  <input
+                                    aria-label={address}
+                                    disabled={cell?.span === 0}
+                                    style={{ minWidth: Math.max(70, w) }}
+                                    value={cell?.text ?? ''}
+                                    onChange={(e) => edit(r, c, e.target.value)}
+                                  />
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <small>
+                Formula results are static. Imported charts and embedded pictures are omitted. PDF pages are
+                flattened images.
+              </small>
+            </section>
+            <section hidden={mode === 'Excel'} className="jk-surface">
+              <div className="studio-actions">
+                <h2>PDF preview</h2>
+                <button onClick={() => setZoom(!zoom)}>{zoom ? 'Fit width' : 'Zoom in'}</button>
+              </div>
+              <div className="sheet-paper">
+                {page ? (
+                  <canvas aria-label="Live PDF page" ref={canvas} style={{ width: zoom ? '200%' : '100%' }} />
+                ) : (
+                  <p>No printable cells. Check the print area and hidden rows.</p>
+                )}
+              </div>
+            </section>
+          </div>
         </div>
-        <div className="studio-actions">
+        <aside className="output-settings jk-surface">
+          <div className="studio-actions">
+            <strong>
+              Sheets · {selected.length}/{sheets.length}
+            </strong>
+            <button onClick={() => setSelected(sheets.map((_, i) => i))}>All</button>
+            <button onClick={() => setSelected([])}>None</button>
+          </div>
+          <div className="sheet-list">
+            {sheets.map((tab, i) => (
+              <div key={i}>
+                <input
+                  type="checkbox"
+                  aria-label={'Include ' + tab.name}
+                  checked={selected.includes(i)}
+                  onChange={(e) =>
+                    setSelected(e.target.checked ? [...selected, i] : selected.filter((x) => x !== i))
+                  }
+                />
+                <button
+                  aria-pressed={active === i}
+                  onClick={() => {
+                    activate(i);
+                    go(0);
+                  }}
+                >
+                  {tab.name}
+                </button>
+              </div>
+            ))}
+          </div>
+          <h3>Page</h3>
           <label>
-            Worksheet
+            Paper size
             <select
-              aria-label="Worksheet"
-              value={active}
+              value={paper}
               onChange={(e) => {
-                activate(Number(e.target.value));
+                setPaper(e.target.value === 'letter' ? 'letter' : 'a4');
                 go(0);
               }}
             >
-              {sheets.map((s, i) => (
-                <option value={i} key={i}>
-                  {s.name}
-                </option>
-              ))}
+              <option value="a4">A4</option>
+              <option value="letter">US Letter</option>
             </select>
           </label>
-          <label className="sheet-include">
-            <input
-              type="checkbox"
-              checked={selected.includes(active)}
-              onChange={(e) =>
-                setSelected(e.target.checked ? [...selected, active] : selected.filter((i) => i !== active))
-              }
-            />
-            Include in PDF
+          <Choices
+            label="Orientation"
+            options={['Auto', 'Portrait', 'Landscape'] as const}
+            value={orientation}
+            change={(v) => {
+              setOrientation(v);
+              go(0);
+            }}
+          />
+          <Choices
+            label="Scale"
+            options={['Fit width', 'Fit page', '100%'] as const}
+            value={opts.scale}
+            change={(scale) => update({ scale })}
+          />
+          <Choices
+            label="Margins"
+            options={['Narrow', 'Normal', 'Wide'] as const}
+            value={opts.margins}
+            change={(margins) => update({ margins })}
+          />
+          <h3>Content</h3>
+          <Choices
+            label="Gridlines"
+            options={['On', 'Off', 'As in file'] as const}
+            value={opts.grid}
+            change={(grid) => update({ grid })}
+          />
+          <label>
+            Repeat at the top of each page
+            <select value={opts.repeat} onChange={(e) => update({ repeat: e.target.value })}>
+              <option value="file">Sheet print titles</option>
+              <option value="0">None</option>
+              <option value="1">First row</option>
+              <option value="2">First two rows</option>
+              <option value="3">First three rows</option>
+            </select>
           </label>
-        </div>
-        <small>Edit cells to update the preview. Your original file stays unchanged.</small>
-        <div className="sheet-grid" key={active + '-' + index}>
-          <table>
-            <thead>
-              <tr>
-                <th></th>
-                {sheet.widths.map((_, c) => (
-                  <th key={c}>{column(c)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sheet.rows.slice(page.offset, page.offset + page.rowsPerPage).map((row, j) => {
-                const r = page.offset + j;
-                return (
-                  <tr key={r}>
-                    <th>{r + 1}</th>
-                    {sheet.widths.map((w, c) => {
-                      const cell = row[c];
-                      if (cell?.span === 0 && row.slice(0, c).some((x, k) => k + (x?.span ?? 1) > c))
-                        return null;
-                      const address = column(c) + (r + 1);
-                      return (
-                        <td
-                          key={c}
-                          colSpan={cell?.span || 1}
-                          style={{
-                            background: cell?.fill || 'white',
-                            color: cell?.color || '#172720',
-                            fontWeight: cell?.bold ? 700 : 400,
-                          }}
-                        >
-                          {cell?.illustration ? (
-                            <img alt={row[1].text} src={cell.illustration.toDataURL()} />
-                          ) : (
-                            <input
-                              aria-label={address}
-                              disabled={cell?.span === 0}
-                              style={{ minWidth: Math.max(70, w) }}
-                              value={cell?.text ?? ''}
-                              onChange={(e) => edit(r, c, e.target.value)}
-                            />
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <small>
-          Formula results are static. Imported charts and embedded pictures are omitted. PDF pages are
-          flattened images.
-        </small>
-      </section>
-      <section className="jk-surface">
-        <div className="studio-actions">
-          <h2>PDF preview</h2>
-          <button onClick={() => setZoom(!zoom)}>{zoom ? 'Fit width' : 'Zoom in'}</button>
-        </div>
-        <div className="studio-actions">
-          <button aria-label="Previous page" disabled={!index} onClick={() => go(index - 1)}>
-            <ChevronLeft size={16} />
-          </button>
-          <span>
-            Page {index + 1} of {pages.length}
-          </span>
-          <button aria-label="Next page" disabled={index === pages.length - 1} onClick={() => go(index + 1)}>
-            <ChevronRight size={16} />
-          </button>
-          {!selected.includes(active) && <small>Excluded from output</small>}
-        </div>
-        <div className="sheet-paper">
-          <canvas aria-label="Live PDF page" ref={canvas} style={{ width: zoom ? '200%' : '100%' }} />
-        </div>
-      </section>
+          {(
+            [
+              ['headings', 'Row and column headings'],
+              ['printArea', 'Use Excel print area'],
+              ['hidden', 'Include hidden rows and columns'],
+              ['numbers', 'Page numbers'],
+            ] as const
+          ).map(([key, title]) => (
+            <label key={key} className="sheet-include">
+              <input
+                type="checkbox"
+                checked={opts[key]}
+                onChange={(e) => update({ [key]: e.target.checked })}
+              />
+              {title}
+            </label>
+          ))}
+        </aside>
+      </div>
     </div>
   );
 }

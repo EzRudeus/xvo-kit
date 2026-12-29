@@ -1,3 +1,4 @@
+import regional from './regional.json';
 import { useCallback, useSyncExternalStore } from 'react';
 import enDict from './locales/en.json';
 import spreadsheetPdf from './spreadsheet-pdf.json';
@@ -14,7 +15,7 @@ export interface LocaleInfo {
 
 export const SUPPORTED_LOCALES: readonly LocaleInfo[] = [
   { code: 'en', nativeName: 'English', englishName: 'English', dir: 'ltr' },
-  { code: 'zh', nativeName: '中文', englishName: 'Chinese', dir: 'ltr' },
+  { code: 'zh', nativeName: '简体中文', englishName: 'Chinese', dir: 'ltr' },
   { code: 'ja', nativeName: '日本語', englishName: 'Japanese', dir: 'ltr' },
   { code: 'es', nativeName: 'Español', englishName: 'Spanish', dir: 'ltr' },
   { code: 'fr', nativeName: 'Français', englishName: 'French', dir: 'ltr' },
@@ -35,6 +36,14 @@ export const SUPPORTED_LOCALES: readonly LocaleInfo[] = [
   { code: 'ko', nativeName: '한국어', englishName: 'Korean', dir: 'ltr' },
   { code: 'bn', nativeName: 'বাংলা', englishName: 'Bengali', dir: 'ltr' },
   { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', dir: 'rtl' },
+  { code: 'it', nativeName: 'Italiano', englishName: 'Italian', dir: 'ltr' },
+  { code: 'tr', nativeName: 'Türkçe', englishName: 'Turkish', dir: 'ltr' },
+  { code: 'uk', nativeName: 'Українська', englishName: 'Ukrainian', dir: 'ltr' },
+  { code: 'th', nativeName: 'ไทย', englishName: 'Thai', dir: 'ltr' },
+  { code: 'sv', nativeName: 'Svenska', englishName: 'Swedish', dir: 'ltr' },
+  { code: 'cs', nativeName: 'Čeština', englishName: 'Czech', dir: 'ltr' },
+  { code: 'el', nativeName: 'Ελληνικά', englishName: 'Greek', dir: 'ltr' },
+  { code: 'ro', nativeName: 'Română', englishName: 'Romanian', dir: 'ltr' },
 ] as const;
 
 export type LocaleDict = typeof enDict & {
@@ -72,6 +81,11 @@ const localeImporters = import.meta.glob(['./locales/*.json', '!./locales/en.jso
 
 export async function loadLocaleBundle(locale: LocaleCode): Promise<void> {
   if (loadedLocales.has(locale)) return;
+  if (Object.hasOwn(regional,locale)) {
+    loadedLocales.set(locale,regional[locale as keyof typeof regional] as Partial<LocaleDict>);
+    subscribers.forEach(fn=>fn());
+    return;
+  }
   const importer = localeImporters[`./locales/${locale}.json`];
   if (!importer) return;
   try {

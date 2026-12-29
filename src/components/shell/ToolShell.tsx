@@ -1,3 +1,4 @@
+import {notify} from '../../state/notify';
 import { EditorActions } from './EditorActions';
 import './tool-layout.css';
 import { cachedTool, loadTool } from '../../tools/tool-loader';
@@ -156,6 +157,10 @@ export function ToolShell({
     initialFile?: File | null;
     onClearInitialFile?: () => void;
   }> | null>(() => cachedTool(tool));
+  useEffect(()=>{
+    const action=/^(copied|exported|saved|downloaded)\b/i.exec(statusText)?.[1]?.toLowerCase();
+    if(action)notify(({copied:'Copied to clipboard.',exported:'Export ready.',saved:'Changes saved.',downloaded:'Download requested.'} as Record<string,string>)[action]);
+  },[statusText]);
   const [version, refresh] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 

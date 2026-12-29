@@ -68,8 +68,8 @@ function extractPlaceholders(str: string): string[] {
 }
 
 describe('M11.1 i18n runtime, RTL support, and locale completeness', () => {
-  it('registers all 22 SUPPORTED_LOCALES with accurate RTL flags', () => {
-    expect(SUPPORTED_LOCALES).toHaveLength(22);
+  it('registers all 30 SUPPORTED_LOCALES with accurate RTL flags', () => {
+    expect(SUPPORTED_LOCALES).toHaveLength(30);
     const codes = SUPPORTED_LOCALES.map((l) => l.code);
     expect(codes).toEqual(['en', ...localesList]);
 

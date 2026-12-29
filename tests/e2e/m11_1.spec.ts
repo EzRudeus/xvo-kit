@@ -65,20 +65,23 @@ test('M11.1 serves localized LTR/RTL routes HTTP 200 offline, switches languages
   await page.goto('/es/tools/json-formatter/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 
-  const langSelect = page.locator('header select');
+  const langSelect = page.locator('.xvo-language > button');
   await expect(langSelect).toBeVisible();
 
-  await langSelect.selectOption('ar');
+  await page.locator('.xvo-language > button').click();
+  await page.locator('[data-lang="ar"]').click();
   await expect(page).toHaveURL(/\/ar\/tools\/json-formatter\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 
-  await langSelect.selectOption('ja');
+  await page.locator('.xvo-language > button').click();
+  await page.locator('[data-lang="ja"]').click();
   await expect(page).toHaveURL(/\/ja\/tools\/json-formatter\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
-  await langSelect.selectOption('en');
+  await page.locator('.xvo-language > button').click();
+  await page.locator('[data-lang="en"]').click();
   await expect(page).toHaveURL(/\/tools\/json-formatter\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');

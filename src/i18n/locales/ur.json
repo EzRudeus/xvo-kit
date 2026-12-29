@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "PDF واٹرمارک",
       "shortDesc": "حسبِ منشا شفافیت، رنگ، گھماؤ اور صفحہ رینج کے ساتھ PDF صفحات پر ترچھے، مرکز یا ٹائلڈ ٹیکسٹ واٹرمارکس لگائیں۔"
-    }
+    },
+    "monthly-expenses": {"name":"ماہانہ اخراجات","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"قرض کا منصوبہ","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"باقاعدہ سرمایہ کاری","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"رکنیتیں","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"عادتوں کا ریکارڈ","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"روزانہ منصوبہ","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"پانی کی مقدار","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"غذائی منصوبہ","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"جسمانی پیمائش","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"سی وی بنائیں","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"سرٹیفکیٹ بنائیں","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"برانڈ کٹ","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"سوشل ٹیمپلیٹس","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL مشق","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"اسکیما ڈیزائن","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

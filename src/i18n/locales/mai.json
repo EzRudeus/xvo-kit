@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "PDF वॉटरमार्क",
       "shortDesc": "कस्टम अपारदर्शिता, रंग, घूर्णन आ पृष्ठ सीमा संग PDF पृष्ठ पर विकर्ण, केंद्रित वा टाइल टेक्स्ट वॉटरमार्क अंकित करू।"
-    }
+    },
+    "monthly-expenses": {"name":"मासिक खर्च","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"ऋण योजना","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"एसआईपी हिसाब","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"सदस्यता","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"आदतिक लेखा","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"दैनिक योजना","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"पानिक सेवन","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"पोषण योजना","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"शरीरक माप","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"रिज्यूमे बनाउ","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"प्रमाणपत्र बनाउ","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"ब्रांड किट","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"सोशल टेम्पलेट","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL अभ्यास","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"स्कीमा डिजाइन","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

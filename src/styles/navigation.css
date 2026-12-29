@@ -68,3 +68,12 @@ body {overflow-x:clip}
   html:has(.mobile-dock) {scroll-padding-bottom:78px}
   .editor-actions button {height:40px;width:40px}
 }
+.xvo-nav>.xvo-language{padding:0;background:none;border:none}
+.xvo-language>button[aria-expanded=true],.xvo-language .language-options button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+.xvo-language>button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.language-options{position:absolute;z-index:100;inset-inline-end:0;top:calc(100% + 6px);padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;width:min(232px,90vw);max-height:min(480px,65dvh);overflow:auto;overscroll-behavior:contain;box-shadow:var(--shadow-lg);text-transform:none}
+.language-options strong{display:block;color:var(--muted);font-size:12px;padding:8px}
+.xvo-nav .language-options button{width:100%;min-height:40px;justify-content:space-between;text-transform:none;padding:6px 10px;font-size:14px;border-radius:6px}
+.language-options small{color:var(--muted);font-size:11px}
+.xvo-nav .language-options svg{display:block}
+@media(max-width:600px){.xvo-language .language-options{position:fixed;inset-inline-end:10px;top:60px}}

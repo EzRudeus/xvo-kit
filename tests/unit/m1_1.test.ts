@@ -20,7 +20,7 @@ describe('M1.1 Clean-Room Workspace & Harness', () => {
     );
 
     expect(routes).toHaveLength(583);
-    expect(locales).toHaveLength(21);
+    expect(locales).toHaveLength(29);
 
     const routeToolSlugs = routes
       .filter((r) => r.startsWith('/tools/'))

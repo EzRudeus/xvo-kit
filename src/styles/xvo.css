@@ -91,13 +91,7 @@
 .xvo-language {
   position: relative;
 }
-.xvo-language select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
+
 .jk-topbar {
   flex-wrap: wrap;
 }

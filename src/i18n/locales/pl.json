@@ -2423,6 +2423,21 @@
     "webcam-recorder": {
       "name": "Nagrywanie wideo z kamerki",
       "shortDesc": "Nagrywaj obraz z kamerki i dźwięk z mikrofonu bezpośrednio w przeglądarce z podglądem lustrzanym i pobieraniem WebM."
-    }
+    },
+    "monthly-expenses": {"name":"Wydatki miesięczne","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"Plan kredytu","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"Regularne inwestycje","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"Subskrypcje","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"Nawyki","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"Plan dnia","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"Spożycie wody","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"Plan żywienia","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"Wymiary ciała","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"Kreator CV","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"Kreator certyfikatów","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"Zestaw marki","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"Szablony społecznościowe","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"Piaskownica SQL","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"Projektowanie schematów","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

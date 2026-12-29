@@ -1,7 +1,8 @@
+import {LanguagePicker} from './LanguagePicker';
 import '../../styles/navigation.css';
 import { useRef, useEffect, useState, type ReactNode } from 'react';
 import {
-  House, Globe,
+  House,
   Search,
   Clock,
   Star,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
 import { CategoryPicker } from './NavigationPanel';
-import { SUPPORTED_LOCALES, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import { toggleLightDarkTheme, usePreferences } from '../../state/preferences';
 
 
@@ -62,15 +63,15 @@ export function TopBar({
     <>
       <CategoryPicker picker={picker} route={route} onNavigate={onNavigate} />
       {!(isToolRoute && focus) && route.kind!=='space' && <nav className="mobile-dock" aria-label="Quick navigation">
-        <button aria-current={route.kind==='home'?'page':undefined} onClick={()=>onNavigate('/')}><House/>Dashboard</button>
-        <button aria-haspopup="dialog" aria-current={['category','tool','directory'].includes(route.kind)?'page':undefined} onClick={()=>picker.current?.showModal()}><LayoutGrid/>Tools</button>
+        <button aria-current={route.kind==='home'?'page':undefined} onClick={()=>onNavigate('/')}><House/>{locale==='en'?'Dashboard':t('nav.home')}</button>
+        <button aria-haspopup="dialog" aria-current={['category','tool','directory'].includes(route.kind)?'page':undefined} onClick={()=>picker.current?.showModal()}><LayoutGrid/>{locale==='en'?'Tools':t('nav.toolsHeading')}</button>
         <button aria-current={route.kind==='recent'?'page':undefined} onClick={()=>onNavigate('/recent/')}><Clock/>{t('nav.recent')}</button>
         <button aria-current={route.kind==='favorites'?'page':undefined} onClick={()=>onNavigate('/favorites/')}><Star/>{t('nav.favorites')}</button>
       </nav>}
       <header className="xvo-nav" style={focus && isToolRoute ? { display: 'none' } : undefined}>
         <button className="xvo-brand" onClick={() => onNavigate('/')} aria-current={route.kind === 'home' ? 'page' : undefined}>
           <img alt="" src="/xvo.svg" width="28" height="28" />
-          Dashboard
+          {locale==='en'?'Dashboard':t('nav.home')}
         </button>
         <button
           onClick={() => picker.current?.showModal()}
@@ -97,21 +98,7 @@ export function TopBar({
           <span>{t('nav.searchPlaceholder')}</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <label className="xvo-language">
-          <Globe />
-          <span>{locale.toUpperCase()}</span>
-          <select
-            aria-label={t('topBar.languageLabel')}
-            value={locale}
-            onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
-          >
-            {SUPPORTED_LOCALES.map((loc) => (
-              <option key={loc.code} value={loc.code}>
-                {loc.nativeName}
-              </option>
-            ))}
-          </select>
-        </label>
+        <LanguagePicker change={onChangeLocale}/>
         <button
           onClick={toggleLightDarkTheme}
           data-testid="theme-toggle"

@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "PDF ವಾಟರ್‌ಮಾರ್ಕ್",
       "shortDesc": "ಕಸ್ಟಮ್ ಅಪಾರದರ್ಶಕತೆ, ಬಣ್ಣ, ತಿರುಗುವಿಕೆ ಮತ್ತು ಪುಟ ಶ್ರೇಣಿಯೊಂದಿಗೆ PDF ಪುಟಗಳ ಮೇಲೆ ಕರ್ಣೀಯ, ಕೇಂದ್ರೀಕೃತ ಅಥವಾ ಟೈಲ್ ಮಾಡಿದ ಪಠ್ಯ ವಾಟರ್‌ಮಾರ್ಕ್‌ಗಳನ್ನು ಮುದ್ರಿಸಿ."
-    }
+    },
+    "monthly-expenses": {"name":"ಮಾಸಿಕ ಖರ್ಚು","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"ಸಾಲ ಯೋಜನೆ","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"ಹೂಡಿಕೆ ದಾಖಲೆ","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"ಚಂದಾದಾರಿಕೆಗಳು","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"ಅಭ್ಯಾಸಗಳು","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"ದಿನದ ಯೋಜನೆ","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"ನೀರಿನ ಸೇವನೆ","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"ಪೌಷ್ಟಿಕ ಯೋಜನೆ","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"ದೇಹದ ಅಳತೆಗಳು","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"ರೆಸ್ಯೂಮೆ ರಚನೆ","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"ಪ್ರಮಾಣಪತ್ರ ರಚನೆ","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"ಬ್ರ್ಯಾಂಡ್ ಕಿಟ್","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"ಸಾಮಾಜಿಕ ಮಾದರಿಗಳು","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL ಅಭ್ಯಾಸ","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"ಸ್ಕೀಮಾ ವಿನ್ಯಾಸ","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

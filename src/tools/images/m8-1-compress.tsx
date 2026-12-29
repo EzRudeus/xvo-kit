@@ -1,4 +1,6 @@
-import {ControlLabel} from '../../i18n/ControlLabel';
+import { Comparison } from './Comparison';
+import { Choices } from '../Choices';
+import { ControlLabel } from '../../i18n/ControlLabel';
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import {
@@ -6,33 +8,35 @@ import {
   encodeCanvasToFormat,
   formatBytes,
   renderTransformedCanvas,
-  replaceFileExtension
+  replaceFileExtension,
 } from '../../engines/image-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
-import {
-  CHECKERBOARD_STYLE,
-  formatSavingsLabel,
-  ImageDropBar,
-  triggerDownloadBytes,
-  useSingleImageState
-} from './m8-1-shared';
+import { formatSavingsLabel, ImageDropBar, triggerDownloadBytes, useSingleImageState } from './m8-1-shared';
 
 export function ImageCompressTool({
   optimizerMode = false,
   initialFile,
-  onClearInitialFile
+  onClearInitialFile,
 }: {
   optimizerMode?: boolean;
   initialFile?: File | null;
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const { image, error, loadFile, loadSample, clear } = useSingleImageState(
-    initialFile,
-    onClearInitialFile
-  );
+  const { image, error, loadFile, loadSample, clear } = useSingleImageState(initialFile, onClearInitialFile);
 
-  const [format, setFormat] = useState<'png' | 'webp' | 'jpg'>(optimizerMode ? 'webp' : 'png');
+  const [split, setSplit] = useState(50);
+  const [failure, fail] = useState('');
+  const [avif] = useState(() =>
+    document.createElement('canvas').toDataURL('image/avif').startsWith('data:image/avif'),
+  );
+  const encoders = { PNG: 'png', JPEG: 'jpg', WebP: 'webp', AVIF: 'avif' } as const;
+  const [choice, choose] = useState<keyof typeof encoders | 'Same'>(optimizerMode ? 'WebP' : 'PNG');
+  const source = Object.values(encoders).find(
+    (f) => image?.header.mime === 'image/' + (f === 'jpg' ? 'jpeg' : f) && (f !== 'avif' || avif),
+  );
+  const selected = choice === 'Same' && !source ? 'PNG' : choice;
+  const format = selected === 'Same' ? source! : encoders[selected];
   const [quality, setQuality] = useState(0.75);
   const [pngColors, setPngColors] = useState(optimizerMode ? 128 : 256);
   const [maxWidth, setMaxWidth] = useState(optimizerMode ? 1280 : 0);
@@ -45,9 +49,16 @@ export function ImageCompressTool({
     height: number;
   } | null>(null);
 
+  useEffect(
+    () => () => {
+      if (output) URL.revokeObjectURL(output.previewUrl);
+    },
+    [output],
+  );
   useEffect(() => {
+    setOutput(null);
+    fail('');
     if (!image) {
-      setOutput(null);
       return;
     }
     let active = true;
@@ -55,35 +66,38 @@ export function ImageCompressTool({
       maxWidth > 0 && image.width > maxWidth
         ? computeResizeDimensions(image.width, image.height, { mode: 'width', width: maxWidth })
         : null;
-    const targetCanvas = resize
-      ? renderTransformedCanvas(image.canvas, { resize })
-      : image.canvas;
+    const targetCanvas = resize ? renderTransformedCanvas(image.canvas, { resize }) : image.canvas;
 
-    encodeCanvasToFormat(targetCanvas, {
-      format,
-      quality,
-      pngQuantizeColors: format === 'png' ? pngColors : 0
-    }).then((res) => {
-      if (!active) return;
-      const blob = new Blob([new Uint8Array(res.bytes)], { type: res.mime });
-      const previewUrl = URL.createObjectURL(blob);
-      setOutput((prev) => {
-        if (prev?.previewUrl.startsWith('blob:')) URL.revokeObjectURL(prev.previewUrl);
-        return {
-          bytes: res.bytes,
-          mime: res.mime,
-          actualFormat: res.actualFormat,
-          previewUrl,
-          width: targetCanvas.width,
-          height: targetCanvas.height
-        };
-      });
-      setStatusText(
-        `Compressed ${image.file.name}: ${formatBytes(image.bytes.length)} → ${formatSavingsLabel(image.bytes.length, res.bytes.length)}`
-      );
-    });
-
+    const timer = setTimeout(
+      () =>
+        encodeCanvasToFormat(targetCanvas, {
+          format,
+          quality,
+          pngQuantizeColors: format === 'png' ? pngColors : 0,
+        })
+          .then((res) => {
+            if (!active) return;
+            const blob = new Blob([new Uint8Array(res.bytes)], { type: res.mime });
+            const previewUrl = URL.createObjectURL(blob);
+            setOutput({
+              bytes: res.bytes,
+              mime: res.mime,
+              actualFormat: res.actualFormat,
+              previewUrl,
+              width: targetCanvas.width,
+              height: targetCanvas.height,
+            });
+            setStatusText(
+              `Compressed ${image.file.name}: ${formatBytes(image.bytes.length)} → ${formatSavingsLabel(image.bytes.length, res.bytes.length)}`,
+            );
+          })
+          .catch(() => {
+            if (active) fail('Encoding failed. Try a smaller width or another format.');
+          }),
+      100,
+    );
     return () => {
+      clearTimeout(timer);
       active = false;
     };
   }, [image, format, quality, pngColors, maxWidth, setStatusText]);
@@ -102,122 +116,130 @@ export function ImageCompressTool({
         }}
       />
 
-      <div className="p-4 jk-surface flex flex-wrap items-center gap-4">
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span><ControlLabel name="Format"/>:</span>
-          <select
-            aria-label="Compression format"
-            value={format}
-            onChange={(e) => setFormat(e.target.value as typeof format)}
-            className="jk-select py-1 text-xs"
-          >
-            <option value="png">PNG (UPNG Quantized)</option>
-            <option value="webp">WebP</option>
-            <option value="jpg">JPG (JPEG)</option>
-          </select>
-        </label>
-
-        {format === 'png' ? (
-          <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Palette Colors:</span>
-            <select
-              aria-label="PNG palette colors"
-              value={pngColors}
-              onChange={(e) => setPngColors(Number(e.target.value))}
-              className="jk-select py-1 text-xs"
-            >
-              <option value={256}>256 colors (Balanced)</option>
-              <option value={128}>128 colors (Compact)</option>
-              <option value={64}>64 colors (Tiny)</option>
-              <option value={32}>32 colors (Ultra-small)</option>
-              <option value={0}>Lossless (0)</option>
-            </select>
-          </label>
+      {(error || failure) && <p role="alert">{error || failure}</p>}
+      <div data-testid="compress-result" className="compression">
+        {image ? (
+          <Comparison
+            before={image.previewUrl}
+            after={output?.previewUrl ?? image.previewUrl}
+            value={split}
+            onChange={setSplit}
+            label={
+              output
+                ? output.actualFormat.toUpperCase() +
+                  (format === 'png' ? '' : ' ' + Math.round(quality * 100) + '%')
+                : failure
+                  ? 'Unavailable'
+                  : 'Encoding…'
+            }
+          />
         ) : (
-          <label className="inline-flex items-center gap-2 text-xs font-bold">
-            <span><ControlLabel name="Quality"/>: {Math.round(quality * 100)}%</span>
+          <div className="jk-surface p-8 text-center">
+            Choose an image to compare it with the compressed file.
+          </div>
+        )}
+        <aside className="output-settings jk-surface">
+          <strong>Result</strong>
+          {image && output && (
+            <>
+              <dl>
+                <div>
+                  <dt>Original</dt>
+                  <dd>{formatBytes(image.bytes.length)}</dd>
+                </div>
+                <div>
+                  <dt>Output</dt>
+                  <dd>{formatBytes(output.bytes.length)}</dd>
+                </div>
+                <div>
+                  <dt>Savings</dt>
+                  <dd>{Math.round(100 * (1 - output.bytes.length / image.bytes.length))}%</dd>
+                </div>
+              </dl>
+              <small>
+                {image.width} × {image.height} → {output.width} × {output.height} px
+              </small>
+            </>
+          )}
+          <h3>Settings</h3>
+          <Choices
+            label="Format"
+            options={['PNG', 'JPEG', 'WebP', 'AVIF', 'Same'] as const}
+            value={selected}
+            change={choose}
+            disabled={(v) => (v === 'AVIF' ? !avif : v === 'Same' && !source)}
+          />
+          {!avif && <small>AVIF encoding is unavailable in this browser.</small>}
+          {format === 'png' ? (
+            <label className="inline-flex items-center gap-1.5 text-xs font-bold">
+              <span>Palette Colors:</span>
+              <select
+                aria-label="PNG palette colors"
+                value={pngColors}
+                onChange={(e) => setPngColors(Number(e.target.value))}
+                className="jk-select py-1 text-xs"
+              >
+                <option value={256}>256 colors (Balanced)</option>
+                <option value={128}>128 colors (Compact)</option>
+                <option value={64}>64 colors (Tiny)</option>
+                <option value={32}>32 colors (Ultra-small)</option>
+                <option value={0}>Lossless (0)</option>
+              </select>
+            </label>
+          ) : (
+            <label className="inline-flex items-center gap-2 text-xs font-bold">
+              <span>
+                <ControlLabel name="Quality" />: {Math.round(quality * 100)}%
+              </span>
+              <input
+                type="range"
+                aria-label="Compression quality"
+                min={0.1}
+                max={1}
+                step={0.01}
+                value={quality}
+                onChange={(e) => setQuality(Number(e.target.value))}
+              />
+            </label>
+          )}
+
+          <label className="inline-flex items-center gap-1.5 text-xs font-bold">
+            <span>Custom width in pixels · 0 keeps original</span>
             <input
-              type="range"
-              aria-label="Compression quality"
-              min={0.1}
-              max={1}
-              step={0.05}
-              value={quality}
-              onChange={(e) => setQuality(Number(e.target.value))}
+              type="number"
+              aria-label="Max width"
+              min={0}
+              step={1}
+              value={maxWidth}
+              onChange={(e) => setMaxWidth(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+              className="jk-input py-1 px-2 text-xs w-24 font-mono-jk"
             />
           </label>
-        )}
 
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Max Width (0 = keep):</span>
-          <input
-            type="number"
-            aria-label="Max width"
-            min={0}
-            step={100}
-            value={maxWidth}
-            onChange={(e) => setMaxWidth(Math.max(0, Number(e.target.value) || 0))}
-            className="jk-input py-1 px-2 text-xs w-24 font-mono-jk"
+          <Choices
+            label="Maximum width"
+            options={['Original', '4096', '2560', '1920', '1280'] as const}
+            value={maxWidth === 0 ? 'Original' : String(maxWidth)}
+            change={(v) => setMaxWidth(Number(v) || 0)}
           />
-        </label>
-
-        {output && image && (
-          <button
-            type="button"
-            onClick={() =>
-              triggerDownloadBytes(
-                output.bytes,
-                replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-min`, output.actualFormat),
-                output.mime
-              )
-            }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download ({formatSavingsLabel(image.bytes.length, output.bytes.length)})</span>
-          </button>
-        )}
-      </div>
-
-      {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
-          {error}
-        </div>
-      )}
-
-      <div data-testid="compress-result" className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="jk-surface p-4 space-y-2">
-          <div className="flex justify-between font-mono-jk text-xs font-bold">
-            <span>BEFORE</span>
-            <span>{image ? `${image.width}×${image.height} · ${formatBytes(image.bytes.length)}` : '—'}</span>
-          </div>
-          <div className="min-h-[220px] flex items-center justify-center rounded border-2 border-[var(--ink)] p-2" style={CHECKERBOARD_STYLE}>
-            {image ? (
-              <img src={image.previewUrl} alt="Original before compression" className="max-h-64 max-w-full object-contain" />
-            ) : (
-              <span className="text-xs text-[#4a4740]">Load an image to compress</span>
-            )}
-          </div>
-        </div>
-
-        <div className="jk-surface p-4 space-y-2">
-          <div className="flex justify-between font-mono-jk text-xs font-bold">
-            <span>AFTER COMPRESSION</span>
-            <span>
-              {output && image
-                ? `${output.width}×${output.height} · ${formatSavingsLabel(image.bytes.length, output.bytes.length)}`
-                : '—'}
-            </span>
-          </div>
-          <div className="min-h-[220px] flex items-center justify-center rounded border-2 border-[var(--ink)] p-2" style={CHECKERBOARD_STYLE}>
-            {output ? (
-              <img src={output.previewUrl} alt="Compressed preview" className="max-h-64 max-w-full object-contain" />
-            ) : (
-              <span className="text-xs text-[#4a4740]">Compressed result appears here</span>
-            )}
-          </div>
-        </div>
+          {output && image && (
+            <button
+              type="button"
+              onClick={() =>
+                triggerDownloadBytes(
+                  output.bytes,
+                  replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-min`, output.actualFormat),
+                  output.mime,
+                )
+              }
+              className="download"
+              style={{ borderRadius: 'var(--radius-sm)' }}
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Download ({formatSavingsLabel(image.bytes.length, output.bytes.length)})</span>
+            </button>
+          )}
+        </aside>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import {Comparison} from './Comparison';
 import { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import {
@@ -325,34 +326,8 @@ export function ImageCompareTool() {
 
       {beforeUrl && afterUrl ? (
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-3">
-          <div
-            data-testid="compare-stage"
-            className="relative mx-auto max-w-3xl overflow-hidden border-2 border-[#111111] select-none"
-          >
-            <img src={afterUrl} alt="After comparison" className="block w-full h-auto" />
-            <div
-              className="absolute inset-0 overflow-hidden"
-              style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
-            >
-              <img src={beforeUrl} alt="Before comparison" className="block w-full h-auto" />
-            </div>
-            <div
-              className="absolute inset-y-0 w-1 bg-[#111111]"
-              style={{ left: `${splitPct}%` }}
-            />
-          </div>
-          <label className="flex items-center gap-3 max-w-xl mx-auto text-xs font-bold">
-            <span>Split ({splitPct}%)</span>
-            <input
-              aria-label="Split position"
-              type="range"
-              min={0}
-              max={100}
-              value={splitPct}
-              onChange={(e) => setSplitPct(Number(e.target.value))}
-              className="flex-1"
-            />
-          </label>
+          <Comparison before={beforeUrl} after={afterUrl} value={splitPct} onChange={setSplitPct}/>
+          <p className="text-xs">Split {splitPct}% · Drag on the image or use arrow keys</p>
         </div>
       ) : (
         <div className="p-8 text-center bg-[var(--bg-subtle)] jk-surface space-y-3">

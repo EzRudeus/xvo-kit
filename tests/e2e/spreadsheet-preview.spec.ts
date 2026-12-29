@@ -10,7 +10,7 @@ test('Excel edits update the preview and export the selected paper size', async 
   const before = await pixels();
   await page.getByLabel('B2', { exact: true }).fill('Morning');
   await expect.poll(async () => (await pixels()) !== before).toBe(true);
-  await page.getByRole('combobox', { name: 'Orientation' }).selectOption('landscape');
+  await page.getByRole('button', { name: 'Landscape', exact: true }).click();
   await page.getByRole('combobox', { name: 'Paper size' }).selectOption('letter');
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PDF' }).click();

@@ -622,5 +622,13 @@
     "Load Sample Image": "نمونہ لوڈ کریں",
     "Load Sample PDF": "نمونہ لوڈ کریں",
     "Load Sample Images": "نمونہ لوڈ کریں"
-  }
+  },
+  "it": {"Open":"Apri","Download":"Scarica","Copy":"Copia","Clear":"Cancella","Preview":"Anteprima","Format":"Formato","Quality":"Qualità"},
+  "tr": {"Open":"Aç","Download":"İndir","Copy":"Kopyala","Clear":"Temizle","Preview":"Önizleme","Format":"Biçim","Quality":"Kalite"},
+  "uk": {"Open":"Відкрити","Download":"Завантажити","Copy":"Копіювати","Clear":"Очистити","Preview":"Перегляд","Format":"Формат","Quality":"Якість"},
+  "th": {"Open":"เปิด","Download":"ดาวน์โหลด","Copy":"คัดลอก","Clear":"ล้าง","Preview":"ดูตัวอย่าง","Format":"รูปแบบ","Quality":"คุณภาพ"},
+  "sv": {"Open":"Öppna","Download":"Ladda ned","Copy":"Kopiera","Clear":"Rensa","Preview":"Förhandsgranska","Format":"Format","Quality":"Kvalitet"},
+  "cs": {"Open":"Otevřít","Download":"Stáhnout","Copy":"Kopírovat","Clear":"Vymazat","Preview":"Náhled","Format":"Formát","Quality":"Kvalita"},
+  "el": {"Open":"Άνοιγμα","Download":"Λήψη","Copy":"Αντιγραφή","Clear":"Εκκαθάριση","Preview":"Προεπισκόπηση","Format":"Μορφή","Quality":"Ποιότητα"},
+  "ro": {"Open":"Deschide","Download":"Descarcă","Copy":"Copiază","Clear":"Șterge","Preview":"Previzualizare","Format":"Format","Quality":"Calitate"}
 }

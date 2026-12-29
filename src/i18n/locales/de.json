@@ -2423,6 +2423,21 @@
     "webcam-recorder": {
       "name": "Webcam-Videorekorder",
       "shortDesc": "Video und Mikrofon-Audio direkt im Browser von deiner Webcam mit Spiegelvorschau und WebM-Download aufnehmen."
-    }
+    },
+    "monthly-expenses": {"name":"Monatsausgaben","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"Kreditplaner","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"Sparplan-Tracker","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"Abos verwalten","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"Gewohnheiten","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"Tagesplaner","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"Trinkmenge","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"Ernährungsplaner","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"Körpermaße","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"Lebenslauf erstellen","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"Zertifikate erstellen","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"Markenkit","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"Social-Media-Vorlagen","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL-Testumgebung","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"Schema-Designer","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

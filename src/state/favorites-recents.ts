@@ -1,3 +1,4 @@
+import {notify} from './notify';
 import { useSyncExternalStore } from 'react';
 import type { RecentToolEntry } from '../types/tool';
 import { STORAGE_KEYS } from './preferences';
@@ -17,13 +18,13 @@ function safeReadJson<T>(key: string, fallback: T): T {
   }
 }
 
-function safeWriteJson(key: string, value: unknown): void {
+function safeWriteJson(key: string, value: unknown, message?:string): void {
   try {
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(key, JSON.stringify(value));if(message)notify(message);
     }
   } catch {
-    // Ignore storage errors
+    if(message)notify('Could not save this change in your browser.',true);
   }
 }
 
@@ -79,14 +80,14 @@ export function toggleFavorite(slug: string): boolean {
   const current = loadFavorites();
   const exists = current.includes(slug);
   const next = exists ? current.filter((s) => s !== slug) : [slug, ...current];
-  safeWriteJson(STORAGE_KEYS.favorites, next);
+  safeWriteJson(STORAGE_KEYS.favorites, next,exists?'Removed from favorites.':'Added to favorites.');
   favoritesCache = next;
   for (const l of listeners) l();
   return !exists;
 }
 
 export function clearFavorites(): void {
-  safeWriteJson(STORAGE_KEYS.favorites, []);
+  safeWriteJson(STORAGE_KEYS.favorites, [],'Favorites cleared.');
   favoritesCache = [];
   for (const l of listeners) l();
 }
@@ -106,7 +107,7 @@ export function recordRecentTool(slug: string, now = Date.now()): RecentToolEntr
 }
 
 export function clearRecents(): void {
-  safeWriteJson(STORAGE_KEYS.recents, []);
+  safeWriteJson(STORAGE_KEYS.recents, [],'Tool history cleared.');
   recentsCache = [];
   for (const l of listeners) l();
 }

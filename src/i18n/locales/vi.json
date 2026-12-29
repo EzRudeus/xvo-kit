@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "Đóng dấu bản quyền PDF (Watermark)",
       "shortDesc": "Đóng dấu chữ mờ chéo, căn giữa hoặc lặp lưới lên các trang PDF với độ mờ, màu sắc, góc xoay và phạm vi trang tùy chỉnh."
-    }
+    },
+    "monthly-expenses": {"name":"Chi tiêu hàng tháng","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"Kế hoạch vay","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"Đầu tư định kỳ","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"Quản lý đăng ký","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"Thói quen","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"Kế hoạch ngày","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"Lượng nước uống","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"Kế hoạch dinh dưỡng","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"Số đo cơ thể","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"Tạo CV","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"Tạo chứng chỉ","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"Bộ thương hiệu","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"Mẫu mạng xã hội","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"Thử nghiệm SQL","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"Thiết kế lược đồ","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

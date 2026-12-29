@@ -2423,6 +2423,21 @@
     "webcam-recorder": {
       "name": "Web カメラ動画レコーダー",
       "shortDesc": "反転プレビュー付きで Web カメラ映像とマイク音声をブラウザ内で直接録画し、WebM ファイルとしてダウンロードします。"
-    }
+    },
+    "monthly-expenses": {"name":"月間支出","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"ローン計画","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"積立投資管理","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"サブスク管理","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"習慣記録","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"一日の予定","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"水分摂取量","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"栄養計画","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"身体測定","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"履歴書作成","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"証明書作成","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"ブランドキット","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"SNS テンプレート","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL サンドボックス","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"スキーマ設計","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

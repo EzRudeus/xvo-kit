@@ -1,0 +1,186 @@
+.crop-region {
+  overflow: hidden;
+  background: #161616;
+  color: #fafafa;
+}
+.crop-stage {
+  overflow: auto;
+  max-height: calc(52vh + 44px);
+}
+.crop-inner {
+  margin: auto;
+  padding: 22px;
+  box-sizing: border-box;
+}
+.crop-image {
+  position: relative;
+  margin: auto;
+  background: repeating-conic-gradient(#dfdbd2 0 25%, #edeae2 0 50%) 0 0/24px 24px;
+  isolation: isolate;
+}
+.crop-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.crop-mask > div {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax #000a;
+}
+.crop-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.crop-box {
+  position: absolute;
+  outline: 1px solid white;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 33.1%,
+      #fff8 33.33%,
+      transparent 33.6%,
+      transparent 66.4%,
+      #fff8 66.66%,
+      transparent 67%
+    ),
+    linear-gradient(
+      transparent 33%,
+      #fff8 33.33%,
+      transparent 33.7%,
+      transparent 66.3%,
+      #fff8 66.66%,
+      transparent 67%
+    );
+}
+.crop-box i {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed white;
+  border-radius: 50%;
+}
+.crop-box button {
+  position: absolute;
+  touch-action: none;
+  user-select: none;
+  background: none;
+  padding: 0;
+  border: none;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  top: 50%;
+  cursor: move;
+}
+.crop-box [data-edge='move'] {
+  width: 100%;
+  height: 100%;
+}
+.crop-box button:focus-visible,
+.crop-actions button:focus-visible {
+  outline: 2px solid #87ecbb;
+}
+.crop-box button:not([data-edge='move']):after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 0 solid white;
+  filter: drop-shadow(0 0 1px #0007);
+}
+.crop-box button[data-edge^='n'] {
+  top: 0;
+  cursor: ns-resize;
+}
+.crop-box button[data-edge^='s'] {
+  top: 100%;
+  cursor: ns-resize;
+}
+.crop-box button[data-edge$='w'] {
+  left: 0;
+  cursor: ew-resize;
+}
+.crop-box button[data-edge$='e']:not([data-edge='move']) {
+  left: 100%;
+  cursor: ew-resize;
+}
+.crop-box button:is([data-edge='nw'], [data-edge='se']) {
+  cursor: nwse-resize;
+}
+.crop-box button:is([data-edge='ne'], [data-edge='sw']) {
+  cursor: nesw-resize;
+}
+.crop-box button:is([data-edge='n'], [data-edge='s']):after {
+  inset: 14px 7px;
+  border-top-width: 3px;
+}
+.crop-box button:is([data-edge='e'], [data-edge='w']):after {
+  inset: 7px 14px;
+  border-left-width: 3px;
+}
+.crop-box button[data-edge='nw']:after {
+  inset: 14px 0 0 14px;
+  border-width: 3px 0 0 3px;
+}
+.crop-box button[data-edge='ne']:after {
+  inset: 14px 14px 0 0;
+  border-width: 3px 3px 0 0;
+}
+.crop-box button[data-edge='sw']:after {
+  inset: 0 0 14px 14px;
+  border-width: 0 0 3px 3px;
+}
+.crop-box button[data-edge='se']:after {
+  inset: 0 14px 14px 0;
+  border-width: 0 3px 3px 0;
+}
+.crop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  font: 12px var(--mono);
+  background: #222;
+}
+.crop-actions button {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 6px;
+  background: #333;
+  cursor: pointer;
+}
+.crop-actions button:disabled {
+  opacity: 0.4;
+}
+
+.crop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 282px;
+  gap: 14px;
+  align-items: start;
+}
+.crop-layout .output-choice > div {
+  display: grid;
+  grid-template-columns: 1fr minmax(70px, 1.4fr) 1fr 1fr;
+}
+.crop-layout .output-choice > div > button[type='button'] {
+  padding: 4px 1px;
+  white-space: nowrap;
+  font-family: system-ui, sans-serif;
+}
+.crop-layout aside > button {
+  min-height: 38px;
+  background: var(--bg);
+  border-radius: 6px;
+  font-weight: bold;
+}
+@media (max-width: 830px) {
+  .crop-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

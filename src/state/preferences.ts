@@ -1,3 +1,5 @@
+import {notify} from './notify';
+import {regionalLocale} from '../i18n/region';
 import { useSyncExternalStore } from 'react';
 import type { LocaleCode, ThemeMode } from '../types/tool';
 import { isRtlLocaleCode, isValidLocale, parseRoutePath } from '../utils/router';
@@ -33,14 +35,15 @@ function safeStorageGet(key: string): string | null {
   }
 }
 
-function safeStorageSet(key: string, value: string): void {
+function safeStorageSet(key: string, value: string): boolean {
   try {
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(key, value);
+      localStorage.setItem(key, value);return true;
     }
   } catch {
     // Ignore storage quota or private-mode failures
   }
+  return false;
 }
 
 function safeStorageRemove(key: string): void {
@@ -130,7 +133,8 @@ export function applyLocaleToDom(locale: LocaleCode): void {
 }
 
 export function setTheme(mode: ThemeMode): void {
-  safeStorageSet(STORAGE_KEYS.theme, mode);
+  const saved=safeStorageSet(STORAGE_KEYS.theme,mode);
+  notify(saved?mode[0].toUpperCase()+mode.slice(1)+' theme selected.':'Theme could not be saved.',!saved);
   applyThemeToDom(mode);
   notifyListeners();
 }
@@ -143,7 +147,8 @@ export function toggleLightDarkTheme(): ThemeMode {
 }
 
 export function setSavedLocale(locale: LocaleCode): void {
-  safeStorageSet(STORAGE_KEYS.locale, locale);
+  const saved=safeStorageSet(STORAGE_KEYS.locale,locale);
+  notify(saved?'Language changed · '+locale.toUpperCase():'Language could not be saved.',!saved);
   applyLocaleToDom(locale);
   notifyListeners();
 }
@@ -171,6 +176,9 @@ export function bootPreferences(): PreferencesSnapshot {
   applyThemeToDom(theme);
 
   let initialLocale = getSavedLocale();
+  if(!isValidLocale(safeStorageGet(STORAGE_KEYS.locale)) && typeof navigator!=='undefined'){
+    initialLocale=regionalLocale(Intl.DateTimeFormat().resolvedOptions().timeZone||'',navigator.language||'en');
+  }
   if (typeof window !== 'undefined') {
     const raw =
       window.location.hash && window.location.hash.startsWith('#/')

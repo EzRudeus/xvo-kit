@@ -111,3 +111,118 @@
     font-size: 13px;
   }
 }
+.studio.sheet-studio {
+  grid-template-columns: minmax(0, 1fr);
+  margin: auto;
+  width: 100%;
+}
+.sheet-layout,
+.sheet-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 302px;
+  gap: 14px;
+  align-items: start;
+}
+.sheet-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sheet-columns:not([data-mode='Both']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sheet-columns > section:not([hidden]),
+.sheet-views {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sheet-columns > section {
+  padding: 14px;
+}
+.sheet-columns h2 {
+  font-size: 16px;
+  font-weight: 750;
+}
+.sheet-columns small {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.sheet-views > .output-choice {
+  max-width: 340px;
+}
+.sheet-views > .studio-actions {
+  font-size: 13px;
+}
+.sheet-studio .sheet-controls .studio-actions {
+  align-items: center;
+  gap: 8px;
+}
+.sheet-studio .output-settings {
+  max-height: 78vh;
+  overflow: auto;
+  position: sticky;
+  top: 76px;
+}
+.sheet-list {
+  display: grid;
+  gap: 4px;
+  max-height: 160px;
+  overflow: auto;
+}
+.sheet-list > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sheet-list button {
+  flex: 1;
+  justify-content: start;
+  background: transparent;
+  border: 0;
+  text-align: start;
+}
+.sheet-list button[aria-pressed='true'] {
+  background: var(--bg-subtle);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sheet-paper {
+  padding: 10px;
+  color: #171923;
+}
+.sheet-paper canvas {
+  box-shadow: 0 2px 8px #0002;
+}
+.sheet-studio .sheet-grid td input {
+  padding: 4px 6px;
+  min-height: 28px;
+  font-size: 13px;
+}
+.sheet-grid td {
+  background: white;
+}
+@media (max-width: 1150px) {
+  .sheet-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  .sheet-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet-studio .output-settings {
+    position: static;
+    max-height: none;
+  }
+  .sheet-paper {
+    max-height: 54vh;
+  }
+  .sheet-studio .sheet-controls .studio-actions button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 400px) {
+  .sheet-controls .studio-actions {
+    grid-template-columns: 1fr;
+  }
+}

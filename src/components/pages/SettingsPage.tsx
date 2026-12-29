@@ -1,3 +1,4 @@
+import {notify} from '../../state/notify';
 import { HistorySettings } from '../../flow/RecentFiles';
 import Offline from '../../flow/Offline';
 import { useState } from 'react';
@@ -25,7 +26,7 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
   const handleClear = async () => {
     await clearAllLocalData();
     reset((x) => x + 1);
-    setCleared(true);
+    setCleared(true);notify(t('pages.settings.clearedNotice'));
   };
 
   return (
@@ -48,9 +49,9 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
             const value = e.target.checked ? 'compact' : 'normal';
             document.documentElement.dataset.density = value;
             try {
-              localStorage.setItem('jk_density', value);
+              localStorage.setItem('jk_density', value);notify('Compact cards '+(value==='compact'?'enabled.':'disabled.'));
             } catch {
-              /* Session only */
+              notify('Card size changed for this session only.',true);
             }
           }}
         />{' '}

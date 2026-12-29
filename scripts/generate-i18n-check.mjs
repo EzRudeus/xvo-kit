@@ -9,6 +9,7 @@ const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/s
 const localesDir = path.join(rootDir, 'src', 'i18n', 'locales');
 const toolsDir = path.join(rootDir, 'src', 'i18n', 'tools');
 const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
+const regional = JSON.parse(fs.readFileSync(path.join(rootDir,'src/i18n/regional.json'),'utf8'));
 const allLocales = ['en', ...extraLocales];
 
 const localesArg = process.argv.find((arg) => arg.startsWith('--locales='));
@@ -161,6 +162,16 @@ for (const locale of targetLocales) {
   let dict;
   if (locale === 'en') {
     dict = canonicalEn;
+  } else if (regional[locale]) {
+    // Regional packs cover shared controls. Check every override against the English schema.
+    const merge = (base, overrides) => {
+      const result = {...base};
+      for (const [key,value] of Object.entries(overrides)) {
+        result[key] = typeof value==='object' ? merge(base?.[key],value) : value;
+      }
+      return result;
+    };
+    dict=merge(canonicalEn,{...regional[locale],tools:{'xlsx-to-pdf':spreadsheetPdf[locale]}});
   } else {
     const filePath = path.join(localesDir, `${locale}.json`);
     if (!fs.existsSync(filePath)) {
@@ -230,5 +241,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `[i18n-check] ${verifiedCount} / ${targetLocales.length} locales verified, ${totalMissing} missing keys, ${totalEmpty} empty strings (${totalStrings} keys, ${totalTools} tools per locale).`
+  `[i18n-check] Includes regional packs with English fallback. ${verifiedCount} / ${targetLocales.length} locales verified, ${totalMissing} missing keys, ${totalEmpty} empty strings (${totalStrings} keys, ${totalTools} tools per locale).`
 );

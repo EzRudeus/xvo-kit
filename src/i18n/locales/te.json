@@ -2423,6 +2423,21 @@
     "webcam-recorder": {
       "name": "వెబ్‌క్యామ్ వీడియో రికార్డర్",
       "shortDesc": "మిర్రర్ ప్రివ్యూ మరియు WebM డౌన్‌లోడ్‌తో నేరుగా మీ బ్రౌజర్‌లో మీ వెబ్‌క్యామ్ నుండి వీడియో మరియు మైక్రోఫోన్ ఆడియోను రికార్డ్ చేయండి."
-    }
+    },
+    "monthly-expenses": {"name":"నెలవారీ ఖర్చులు","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"రుణ ప్రణాళిక","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"సిప్ ట్రాకర్","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"చందాలు","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"అలవాట్లు","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"రోజువారీ ప్రణాళిక","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"నీటి వినియోగం","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"పోషణ ప్రణాళిక","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"శరీర కొలతలు","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"రెజ్యూమ్ తయారీ","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"సర్టిఫికెట్ తయారీ","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"బ్రాండ్ కిట్","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"సోషల్ టెంప్లేట్లు","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"SQL అభ్యాసం","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"స్కీమా రూపకల్పన","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

@@ -1,3 +1,4 @@
+import {Notices} from './components/Notices';
 import { prepareTool } from './tools/tool-loader';
 import { remember } from './flow/RecentFiles';
 import { ToolStatus } from './components/shell/ToolStatus';
@@ -413,6 +414,7 @@ export default function App() {
 
   return (
     <>
+      <Notices/>
       <input
         ref={hiddenFileInputRef}
         type="file"

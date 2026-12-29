@@ -1,3 +1,4 @@
+import {notify} from '../state/notify';
 import { useEffect, useState } from 'react';
 import { openLocalDb } from '../state/preferences';
 import { clearRecents } from '../state/favorites-recents';
@@ -101,9 +102,10 @@ export function HistorySettings() {
             ? rows.map(({ name, size }) => ({ name, size }))
             : rows,
       );
-      say(clear ? 'File history cleared.' : 'Preferences saved.');
+      const text=clear?'File history cleared.':next==='off'?'File history disabled and cleared.':next==='copies'?'Local file copies enabled.':value==='copies'?'File copies disabled. Names and sizes retained.':'File history enabled.';
+      say(text);notify(text);
     } catch {
-      say('Could not update local storage. Check browser permissions.');
+      notify('Could not update file history.',true);say('Could not update local storage. Check browser permissions.');
     }
   }
   return (

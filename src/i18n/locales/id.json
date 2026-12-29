@@ -2423,6 +2423,21 @@
     "pdf-watermark": {
       "name": "Tanda Air PDF",
       "shortDesc": "Cap tanda air teks diagonal, terpusat, atau berubin ke halaman PDF dengan opasitas, warna, rotasi, dan rentang halaman khusus."
-    }
+    },
+    "monthly-expenses": {"name":"Pengeluaran bulanan","shortDesc":"Set a budget, track spending by category and check off monthly tasks."},
+    "loan-planner": {"name":"Rencana pinjaman","shortDesc":"Compare monthly payments and interest with a regular extra payment."},
+    "sip-tracker": {"name":"Investasi berkala","shortDesc":"Record investments and current values to monitor gains over time."},
+    "subscription-manager": {"name":"Langganan","shortDesc":"Track renewal dates and monthly and annual subscription costs."},
+    "habit-tracker": {"name":"Pelacak kebiasaan","shortDesc":"Check off daily habits and see completion streaks."},
+    "daily-planner": {"name":"Agenda harian","shortDesc":"Schedule and complete tasks by day and time."},
+    "water-intake": {"name":"Asupan air","shortDesc":"Log water in milliliters against a personal daily goal."},
+    "nutrition-planner": {"name":"Rencana nutrisi","shortDesc":"Plan meals with calories and protein totals for each day."},
+    "body-measurements": {"name":"Ukuran tubuh","shortDesc":"Record weight, waist and chest measurements over time."},
+    "resume-builder": {"name":"Buat CV","shortDesc":"Build a résumé with contact details, experience, skills and education."},
+    "certificate-maker": {"name":"Buat sertifikat","shortDesc":"Create a personalized award certificate for print or download."},
+    "brand-kit": {"name":"Kit merek","shortDesc":"Preview a wordmark, typeface and brand palette together."},
+    "social-templates": {"name":"Templat media sosial","shortDesc":"Design a square post, story or landscape announcement."},
+    "sql-sandbox": {"name":"Ruang uji SQL","shortDesc":"Run SQLite queries against a temporary database in this browser."},
+    "schema-designer": {"name":"Desain skema","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
   }
 }

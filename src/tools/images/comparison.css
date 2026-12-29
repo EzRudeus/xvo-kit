@@ -1,0 +1,111 @@
+.image-wipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 10px;
+  user-select: none;
+  width: 100%;
+  height: clamp(240px, 56vh, 680px);
+}
+.image-wipe,
+.image-wipe > div {
+  background: repeating-conic-gradient(#333 0 25%, #282828 0 50%) 0 0/18px 18px;
+}
+.image-wipe img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.image-wipe > div,
+.image-wipe > input {
+  position: absolute;
+  inset: 0;
+}
+.image-wipe > span {
+  position: absolute;
+  top: 10px;
+  background: #000c;
+  color: white;
+  border-radius: 5px;
+  font: 600 12px system-ui;
+  padding: 4px 8px;
+  left: 10px;
+}
+.image-wipe > span + span {
+  left: auto;
+  right: 10px;
+}
+.image-wipe > i {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 4px #0009;
+}
+.image-wipe svg {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #161616;
+  color: white;
+  border-radius: 50%;
+  border: 1px solid white;
+  padding: 7px;
+}
+.image-wipe > input[type='range'] {
+  opacity: 0;
+  margin: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  width: 100%;
+  height: 100%;
+}
+.image-wipe:focus-within {
+  outline: 3px solid var(--accent-mint);
+  outline-offset: 2px;
+}
+.compression {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  align-items: start;
+  gap: 14px;
+}
+.compression dl {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compression dt {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.compression dd {
+  font-size: 15px;
+  font-weight: 700;
+}
+.compression input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent-mint);
+}
+.compression .download {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  min-height: 38px;
+  background: var(--accent-mint);
+  color: #12251f;
+  border-radius: 6px;
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .compression {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .image-wipe {
+    height: 38vh;
+  }
+}

@@ -1,0 +1,65 @@
+.xvo-notices {
+  position: fixed;
+  right: 16px;
+  bottom: calc(48px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.xvo-notice {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 5px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 5px 24px #0003,
+    3px 3px var(--accent-yellow);
+  font: 600 13px/1.45 system-ui;
+  overflow-wrap: anywhere;
+}
+.xvo-notice > svg {
+  color: #22805b;
+  flex: none;
+}
+[data-theme='dark'] .xvo-notice > svg {
+  color: var(--accent-mint);
+}
+.xvo-notices .xvo-notice[data-error='true'] > svg {
+  color: #df6048;
+}
+.xvo-notice button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.xvo-notice button:hover {
+  background: var(--bg-subtle);
+}
+@media (max-width: 850px) {
+  .xvo-notices {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xvo-notice {
+    animation: notice-enter 0.18s ease-out;
+  }
+  @keyframes notice-enter {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+}

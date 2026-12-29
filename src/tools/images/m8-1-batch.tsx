@@ -1,5 +1,6 @@
+import { CropRegion } from './CropRegion';
 import {ControlLabel} from '../../i18n/ControlLabel';
-import { useCallback, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect, useState } from 'react';
 import { Check, Copy, Download, Layers, Play, RefreshCw } from 'lucide-react';
 import {
   computeResizeDimensions,
@@ -234,13 +235,21 @@ export function BatchImagePipelineTool({
   const [targetW, setTargetW] = useState(800);
   const [targetH, setTargetH] = useState(600);
   const [scalePct, setScalePct] = useState(50);
-  const [cropRatio, setCropRatio] = useState<'1:1' | '4:3' | '16:9' | 'trim10'>('1:1');
+  const [cropRatio, setCropRatio] = useState<'1:1' | '4:3' | '16:9' | 'trim10' | 'manual'>('1:1');
   const [rotateDeg, setRotateDeg] = useState(90);
   const [flipH, setFlipH] = useState(false);
   const [results, setResults] = useState<BatchResultRow[]>([]);
   const [busy, setBusy] = useState(false);
 
+  const [region,setRegion]=useState({x:0,y:0,width:1,height:1});
+  const runId=useRef(0);
+  function project(item:{width:number;height:number}){
+    const x=Math.min(item.width-1,Math.round(region.x*item.width));
+    const y=Math.min(item.height-1,Math.round(region.y*item.height));
+    return {x,y,width:Math.max(1,Math.min(item.width-x,Math.round(region.width*item.width))),height:Math.max(1,Math.min(item.height-y,Math.round(region.height*item.height)))}
+  }
   const runBatch = useCallback(async () => {
+    const id=++runId.current;
     if (items.length === 0) {
       setResults([]);
       return;
@@ -249,9 +258,10 @@ export function BatchImagePipelineTool({
     const out: BatchResultRow[] = [];
     try {
       for (const item of items) {
+        if(id!==runId.current)return;
         let cropSpec: { x: number; y: number; width: number; height: number } | null = null;
         if (mode === 'crop') {
-          if (cropRatio === 'trim10') {
+          if(cropRatio==='manual'){cropSpec=project(item)}else if (cropRatio === 'trim10') {
             const mx = Math.round(item.width * 0.1);
             const my = Math.round(item.height * 0.1);
             cropSpec = { x: mx, y: my, width: Math.max(1, item.width - mx * 2), height: Math.max(1, item.height - my * 2) };
@@ -307,16 +317,19 @@ export function BatchImagePipelineTool({
           mime: encoded.mime
         });
       }
+      if(id!==runId.current)return;
       setResults(out);
       setStatusText(`Batch ${mode}: processed ${out.length} image(s)`);
     } finally {
-      setBusy(false);
+      if(id===runId.current)setBusy(false);
     }
-  }, [items, mode, format, quality, pngColors, resizeMode, targetW, targetH, scalePct, cropRatio, rotateDeg, flipH, setStatusText]);
+  }, [items, mode, format, quality, pngColors, resizeMode, targetW, targetH, scalePct, cropRatio,region, rotateDeg, flipH, setStatusText]);
 
   useEffect(() => {
-    void runBatch();
-  }, [runBatch]);
+    setResults([]);setBusy(false);
+    const timer=setTimeout(()=>void runBatch(),cropRatio==='manual'?160:0);
+    return ()=>{clearTimeout(timer);runId.current++};
+  }, [runBatch,cropRatio]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-4">
@@ -354,6 +367,10 @@ export function BatchImagePipelineTool({
           </>
         )}
 
+        {mode==='crop'&&cropRatio==='manual'&&items[0]&&<div className="w-full">
+          <CropRegion image={items[0]} rect={project(items[0])} ratio={0} change={r=>setRegion({x:r.x/items[0].width,y:r.y/items[0].height,width:r.width/items[0].width,height:r.height/items[0].height})}/>
+          <small>Preview on the first image. The same proportions apply to each file.</small>
+        </div>}
         {mode === 'crop' && (
           <label className="inline-flex items-center gap-1.5 text-xs font-bold">
             <span>Crop Preset:</span>
@@ -361,6 +378,7 @@ export function BatchImagePipelineTool({
               <option value="1:1">Center 1:1 Square</option>
               <option value="4:3">Center 4:3</option>
               <option value="16:9">Center 16:9</option>
+              <option value="manual">Drag handles · proportional</option>
               <option value="trim10">Trim 10% Margins</option>
             </select>
           </label>

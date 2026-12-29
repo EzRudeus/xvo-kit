@@ -1,3 +1,4 @@
+import {notify} from '../../state/notify';
 import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { Image as ImageIcon, Play, Trash2, Upload } from 'lucide-react';
@@ -30,7 +31,7 @@ export function triggerDownloadBytes(bytes: Uint8Array, filename: string, mime: 
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
-  a.click();
+  a.click();notify('Image download requested.');
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 

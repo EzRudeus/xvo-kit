@@ -1,51 +1,33 @@
-import {ControlLabel} from '../../i18n/ControlLabel';
+import { CropRegion, adjustCrop } from './CropRegion';
+import { Choices } from '../Choices';
+const presets = ['Free', 'Original', '1:1', '4:3', '3:2', '16:9', '4:5', '9:16'] as const;
+type Preset = (typeof presets)[number];
+import { ControlLabel } from '../../i18n/ControlLabel';
 import { useEffect, useState } from 'react';
-import {
-  Crop,
-  Download,
-  FlipHorizontal,
-  FlipVertical,
-  RotateCcw,
-  RotateCw
-} from 'lucide-react';
+import { Crop, Download, FlipHorizontal, FlipVertical, RotateCcw, RotateCw } from 'lucide-react';
 import {
   computeResizeDimensions,
   encodeCanvasToFormat,
   formatBytes,
   renderTransformedCanvas,
-  replaceFileExtension
+  replaceFileExtension,
 } from '../../engines/image-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
-import {
-  CHECKERBOARD_STYLE,
-  ImageDropBar,
-  triggerDownloadBytes,
-  useSingleImageState
-} from './m8-1-shared';
+import { CHECKERBOARD_STYLE, ImageDropBar, triggerDownloadBytes, useSingleImageState } from './m8-1-shared';
 
-export type GeometryMode =
-  | 'resize'
-  | 'crop'
-  | 'circle'
-  | 'rounded'
-  | 'rotate'
-  | 'flip'
-  | 'transform';
+export type GeometryMode = 'resize' | 'crop' | 'circle' | 'rounded' | 'rotate' | 'flip' | 'transform';
 
 export function ImageGeometryTool({
   mode,
   initialFile,
-  onClearInitialFile
+  onClearInitialFile,
 }: {
   mode: GeometryMode;
   initialFile?: File | null;
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const { image, error, loadFile, loadSample, clear } = useSingleImageState(
-    initialFile,
-    onClearInitialFile
-  );
+  const { image, error, loadFile, loadSample, clear } = useSingleImageState(initialFile, onClearInitialFile);
 
   // Resize
   const [resizeMode, setResizeMode] = useState<'exact' | 'width' | 'height' | 'percent'>('width');
@@ -59,7 +41,7 @@ export function ImageGeometryTool({
   const [cropY, setCropY] = useState(0);
   const [cropW, setCropW] = useState(320);
   const [cropH, setCropH] = useState(240);
-  const [cropPreset, setCropPreset] = useState<'custom' | '1:1' | '4:3' | '16:9'>('custom');
+  const [cropPreset, setCropPreset] = useState<Preset>('Free');
 
   // Rotate & Flip
   const [rotateDeg, setRotateDeg] = useState(mode === 'rotate' ? 90 : 0);
@@ -73,7 +55,7 @@ export function ImageGeometryTool({
 
   // Export format
   const [outFormat, setOutFormat] = useState<'png' | 'jpg' | 'webp'>(
-    mode === 'circle' || mode === 'rounded' ? 'png' : 'png'
+    mode === 'circle' || mode === 'rounded' ? 'png' : 'png',
   );
 
   const [rendered, setRendered] = useState<{
@@ -94,6 +76,7 @@ export function ImageGeometryTool({
 
   useEffect(() => {
     if (!image) return;
+    setCropPreset(mode === 'circle' ? '1:1' : 'Free');
     setTargetW(Math.max(1, Math.round(image.width / 2)));
     setTargetH(Math.max(1, Math.round(image.height / 2)));
     if (mode === 'circle') {
@@ -103,89 +86,122 @@ export function ImageGeometryTool({
       setCropW(side);
       setCropH(side);
     } else {
-      const marginX = Math.round(image.width * 0.1);
-      const marginY = Math.round(image.height * 0.1);
-      setCropX(mode === 'crop' ? marginX : 0);
-      setCropY(mode === 'crop' ? marginY : 0);
-      setCropW(mode === 'crop' ? Math.max(1, image.width - marginX * 2) : image.width);
-      setCropH(mode === 'crop' ? Math.max(1, image.height - marginY * 2) : image.height);
+      setCropX(0);
+      setCropY(0);
+      setCropW(image.width);
+      setCropH(image.height);
     }
   }, [image, mode]);
 
-  const applyAspectPreset = (preset: 'custom' | '1:1' | '4:3' | '16:9') => {
-    setCropPreset(preset);
-    if (!image || preset === 'custom') return;
-    const ratio = preset === '1:1' ? 1 : preset === '4:3' ? 4 / 3 : 16 / 9;
-    let w = image.width;
-    let h = Math.round(w / ratio);
-    if (h > image.height) {
-      h = image.height;
-      w = Math.round(h * ratio);
-    }
-    setCropX(Math.round((image.width - w) / 2));
-    setCropY(Math.round((image.height - h) / 2));
-    setCropW(w);
-    setCropH(h);
-  };
-
+  const box = { x: cropX, y: cropY, width: cropW, height: cropH };
+  function changeBox(r: typeof box) {
+    setCropX(r.x);
+    setCropY(r.y);
+    setCropW(r.width);
+    setCropH(r.height);
+  }
+  function ratioFor(p: Preset) {
+    if (mode === 'circle') return 1;
+    if (!image || p === 'Free') return 0;
+    if (p === 'Original') return image.width / image.height;
+    const [a, b] = p.split(':').map(Number);
+    return a / b;
+  }
+  function applyAspectPreset(p: Preset, reset = false) {
+    setCropPreset(p);
+    if (!image || (!reset && p === 'Free')) return;
+    const ratio = ratioFor(p) || image.width / image.height;
+    const width = Math.max(1, Math.min(image.width, Math.round(image.height * ratio)));
+    const height = Math.max(1, Math.min(image.height, Math.round(width / ratio)));
+    changeBox({
+      width,
+      height,
+      x: Math.round((image.width - width) / 2),
+      y: Math.round((image.height - height) / 2),
+    });
+  }
+  function numeric(key: keyof typeof box, v: number) {
+    if (!image) return;
+    if (key === 'x' || key === 'y')
+      changeBox(adjustCrop(box, image, 'move', key === 'x' ? v - cropX : 0, key === 'y' ? v - cropY : 0, 0));
+    else
+      changeBox(
+        adjustCrop(
+          box,
+          image,
+          'se',
+          key === 'width' ? v - cropW : 0,
+          key === 'height' ? v - cropH : 0,
+          ratioFor(cropPreset),
+        ),
+      );
+  }
+  useEffect(
+    () => () => {
+      if (rendered) URL.revokeObjectURL(rendered.previewUrl);
+    },
+    [rendered],
+  );
   useEffect(() => {
     if (!image) {
       setRendered(null);
       return;
     }
     let active = true;
+    setRendered(null);
+    const timer = setTimeout(() => {
+      const useCrop = mode === 'crop' || mode === 'circle' || mode === 'transform';
+      const cropSpec = useCrop ? { x: cropX, y: cropY, width: cropW, height: cropH } : null;
 
-    const useCrop = mode === 'crop' || mode === 'circle' || mode === 'transform';
-    const cropSpec = useCrop ? { x: cropX, y: cropY, width: cropW, height: cropH } : null;
+      const useResize = mode === 'resize' || mode === 'transform';
+      const resizeSpec = useResize
+        ? computeResizeDimensions(
+            cropSpec ? cropSpec.width : image.width,
+            cropSpec ? cropSpec.height : image.height,
+            {
+              mode: resizeMode,
+              width: targetW,
+              height: targetH,
+              percent: scalePct,
+              keepAspect,
+            },
+          )
+        : null;
 
-    const useResize = mode === 'resize' || mode === 'transform';
-    const resizeSpec = useResize
-      ? computeResizeDimensions(cropSpec ? cropSpec.width : image.width, cropSpec ? cropSpec.height : image.height, {
-          mode: resizeMode,
-          width: targetW,
-          height: targetH,
-          percent: scalePct,
-          keepAspect
-        })
-      : null;
+      const outCanvas = renderTransformedCanvas(image.canvas, {
+        crop: cropSpec,
+        resize: resizeSpec,
+        rotateDeg: mode === 'rotate' || mode === 'transform' || mode === 'crop' ? rotateDeg : 0,
+        flipH: mode === 'flip' || mode === 'transform' || mode === 'crop' ? flipH : false,
+        flipV: mode === 'flip' || mode === 'transform' || mode === 'crop' ? flipV : false,
+        circleCrop: mode === 'circle',
+        cornerRadiusPx: mode === 'rounded' ? cornerRadius : 0,
+        backgroundColor: (mode === 'circle' || mode === 'rounded') && !transparentBg ? bgColor : null,
+      });
 
-    const outCanvas = renderTransformedCanvas(image.canvas, {
-      crop: cropSpec,
-      resize: resizeSpec,
-      rotateDeg: mode === 'rotate' || mode === 'transform' ? rotateDeg : 0,
-      flipH: mode === 'flip' || mode === 'transform' ? flipH : false,
-      flipV: mode === 'flip' || mode === 'transform' ? flipV : false,
-      circleCrop: mode === 'circle',
-      cornerRadiusPx: mode === 'rounded' ? cornerRadius : 0,
-      backgroundColor:
-        (mode === 'circle' || mode === 'rounded') && !transparentBg ? bgColor : null
-    });
-
-    encodeCanvasToFormat(outCanvas, {
-      format: outFormat,
-      quality: 0.92,
-      backgroundColor: bgColor
-    }).then((encoded) => {
-      if (!active) return;
-      const blob = new Blob([new Uint8Array(encoded.bytes)], { type: encoded.mime });
-      const previewUrl = URL.createObjectURL(blob);
-      setRendered((prev) => {
-        if (prev?.previewUrl.startsWith('blob:')) URL.revokeObjectURL(prev.previewUrl);
-        return {
+      encodeCanvasToFormat(outCanvas, {
+        format: outFormat,
+        quality: 0.92,
+        backgroundColor: bgColor,
+      }).then((encoded) => {
+        if (!active) return;
+        const blob = new Blob([new Uint8Array(encoded.bytes)], { type: encoded.mime });
+        const previewUrl = URL.createObjectURL(blob);
+        setRendered({
           width: outCanvas.width,
           height: outCanvas.height,
           bytes: encoded.bytes,
           mime: encoded.mime,
           actualFormat: encoded.actualFormat,
-          previewUrl
-        };
+          previewUrl,
+        });
+        setStatusText(
+          `Output: ${outCanvas.width}×${outCanvas.height} · ${formatBytes(encoded.bytes.length)} (${encoded.actualFormat.toUpperCase()})`,
+        );
       });
-      setStatusText(
-        `Output: ${outCanvas.width}×${outCanvas.height} · ${formatBytes(encoded.bytes.length)} (${encoded.actualFormat.toUpperCase()})`
-      );
-    });
-
+    }, 65);
     return () => {
+      clearTimeout(timer);
       active = false;
     };
   }, [
@@ -207,7 +223,7 @@ export function ImageGeometryTool({
     transparentBg,
     bgColor,
     outFormat,
-    setStatusText
+    setStatusText,
   ]);
 
   return (
@@ -224,6 +240,39 @@ export function ImageGeometryTool({
         }}
       />
 
+      {image && ['crop', 'circle', 'transform'].includes(mode) && (
+        <div className="crop-layout">
+          <CropRegion
+            image={image}
+            rect={box}
+            circle={mode === 'circle'}
+            ratio={ratioFor(cropPreset)}
+            change={changeBox}
+          />
+          <aside className="jk-surface output-settings">
+            {mode === 'circle' ? (
+              <strong>Circle · 1:1</strong>
+            ) : (
+              <Choices label="Aspect ratio" value={cropPreset} options={presets} change={applyAspectPreset} />
+            )}
+            <p>Drag the corners or edges to resize. Drag inside to move the crop.</p>
+            <button
+              type="button"
+              className="jk-tactile-sm"
+              onClick={() => {
+                applyAspectPreset(mode === 'circle' ? '1:1' : 'Free', true);
+                if (mode === 'crop') {
+                  setRotateDeg(0);
+                  setFlipH(false);
+                  setFlipV(false);
+                }
+              }}
+            >
+              Reset crop
+            </button>
+          </aside>
+        </div>
+      )}
       <div className="p-4 jk-surface flex flex-wrap items-center gap-3">
         {(mode === 'resize' || mode === 'transform') && (
           <>
@@ -300,19 +349,7 @@ export function ImageGeometryTool({
               <Crop className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Crop:</span>
             </span>
-            {mode !== 'circle' && (
-              <select
-                aria-label="Crop aspect preset"
-                value={cropPreset}
-                onChange={(e) => applyAspectPreset(e.target.value as typeof cropPreset)}
-                className="jk-select py-1 text-xs"
-              >
-                <option value="custom">Custom</option>
-                <option value="1:1">1:1 Square</option>
-                <option value="4:3">4:3</option>
-                <option value="16:9">16:9</option>
-              </select>
-            )}
+
             <label className="inline-flex items-center gap-1 text-xs font-bold">
               <span>X</span>
               <input
@@ -320,7 +357,7 @@ export function ImageGeometryTool({
                 aria-label="Crop X"
                 min={0}
                 value={cropX}
-                onChange={(e) => setCropX(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) => numeric('x', Number(e.target.value))}
                 className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
               />
             </label>
@@ -331,7 +368,7 @@ export function ImageGeometryTool({
                 aria-label="Crop Y"
                 min={0}
                 value={cropY}
-                onChange={(e) => setCropY(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) => numeric('y', Number(e.target.value))}
                 className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
               />
             </label>
@@ -342,7 +379,7 @@ export function ImageGeometryTool({
                 aria-label="Crop width"
                 min={1}
                 value={cropW}
-                onChange={(e) => setCropW(Math.max(1, Number(e.target.value) || 1))}
+                onChange={(e) => numeric('width', Number(e.target.value))}
                 className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
               />
             </label>
@@ -353,14 +390,14 @@ export function ImageGeometryTool({
                 aria-label="Crop height"
                 min={1}
                 value={cropH}
-                onChange={(e) => setCropH(Math.max(1, Number(e.target.value) || 1))}
+                onChange={(e) => numeric('height', Number(e.target.value))}
                 className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
               />
             </label>
           </>
         )}
 
-        {(mode === 'rotate' || mode === 'transform') && (
+        {(mode === 'rotate' || mode === 'transform' || mode === 'crop') && (
           <>
             <button
               type="button"
@@ -394,7 +431,7 @@ export function ImageGeometryTool({
           </>
         )}
 
-        {(mode === 'flip' || mode === 'transform') && (
+        {(mode === 'flip' || mode === 'transform' || mode === 'crop') && (
           <>
             <button
               type="button"
@@ -460,7 +497,9 @@ export function ImageGeometryTool({
         )}
 
         <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span><ControlLabel name="Format"/>:</span>
+          <span>
+            <ControlLabel name="Format" />:
+          </span>
           <select
             aria-label="Export format"
             value={outFormat}
@@ -479,15 +518,20 @@ export function ImageGeometryTool({
             onClick={() =>
               triggerDownloadBytes(
                 rendered.bytes,
-                replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-${mode}`, rendered.actualFormat),
-                rendered.mime
+                replaceFileExtension(
+                  `${image.file.name.replace(/\.[^.]+$/, '')}-${mode}`,
+                  rendered.actualFormat,
+                ),
+                rendered.mime,
               )
             }
             className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download ({rendered.width}×{rendered.height})</span>
+            <span>
+              Download ({rendered.width}×{rendered.height})
+            </span>
           </button>
         )}
       </div>

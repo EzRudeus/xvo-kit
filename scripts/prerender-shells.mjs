@@ -35,7 +35,9 @@ function loadEnglishToolMeta() {
   return merged;
 }
 
+const regional = JSON.parse(fs.readFileSync(path.join(rootDir,'src/i18n/regional.json'),'utf8'));
 function loadLocaleDict(locale) {
+  if(regional[locale])return regional[locale];
   const p = path.join(rootDir, 'src', 'i18n', 'locales', `${locale}.json`);
   if (!fs.existsSync(p)) return null;
   try {

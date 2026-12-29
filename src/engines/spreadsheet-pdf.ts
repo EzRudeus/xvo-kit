@@ -15,6 +15,9 @@ export interface SpreadsheetSheet {
   name: string;
   widths: number[];
   rowHeight?: number;
+  hiddenRows?: boolean[];
+  hiddenCols?: boolean[];
+  setup?: Partial<ExcelJS.PageSetup>;
   rows: SpreadsheetCell[][];
 }
 
@@ -93,22 +96,121 @@ export async function readSpreadsheet(file: File): Promise<SpreadsheetSheet[]> {
           };
         }),
       );
-      return { name: sheet.name, widths, rows };
+      return {
+        name: sheet.name,
+        widths,
+        rows,
+        setup: sheet.pageSetup,
+        hiddenRows: rows.map((_, i) => sheet.getRow(i + 1).hidden),
+        hiddenCols: widths.map((_, i) => sheet.getColumn(i + 1).hidden),
+      };
     });
 }
 
-export function sheetPages(sheets: SpreadsheetSheet[], landscape: boolean, paper: 'a4' | 'letter') {
+export type Orientation = boolean | 'auto';
+export type Layout = {
+  scale: 'Fit width' | 'Fit page' | '100%';
+  margins: 'Normal' | 'Narrow' | 'Wide';
+  grid: 'On' | 'Off' | 'As in file';
+  repeat: string;
+  headings: boolean;
+  printArea: boolean;
+  hidden: boolean;
+  numbers: boolean;
+};
+export const defaultLayout: Layout = {
+  scale: 'Fit width',
+  margins: 'Normal',
+  grid: 'On',
+  repeat: 'file',
+  headings: false,
+  printArea: true,
+  hidden: false,
+  numbers: true,
+};
+function columnIndex(s: string) {
+  return [...s.toUpperCase()].reduce((v, c) => v * 26 + c.charCodeAt(0) - 64, 0) - 1;
+}
+function letter(i: number): string {
+  return (i >= 26 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
+}
+export function sheetPages(
+  sheets: SpreadsheetSheet[],
+  landscape: Orientation,
+  paper: 'a4' | 'letter',
+  options = defaultLayout,
+) {
   const pages = [];
   const portrait = paper === 'a4' ? [595.28, 841.89] : [612, 792];
-  const [width, height] = landscape ? [...portrait].reverse() : portrait;
-  const margin = 30;
+  const margin = { Normal: 30, Narrow: 15, Wide: 54 }[options.margins];
   for (const sheet of sheets) {
-    const totalWidth = sheet.widths.reduce((sum, n) => sum + n, 0);
-    const fit = Math.min(1, (width - margin * 2) / totalWidth);
-    const rowHeight = Math.max(9, (sheet.rowHeight ?? 22) * fit);
-    const rowsPerPage = Math.floor((height - margin * 2 - 36) / rowHeight);
-    for (let offset = 0; offset < sheet.rows.length; offset += rowsPerPage) {
-      pages.push({ sheet, offset, rowsPerPage, fit, rowHeight, width, height, margin });
+    const areas = ((options.printArea && sheet.setup?.printArea) || '').split('&&');
+    for (const area of areas) {
+      const bounds = /^([a-z]+)([0-9]+):([a-z]+)([0-9]+)$/i.exec(area.replaceAll('$', ''));
+      const cols = sheet.widths
+        .map((_, i) => i)
+        .filter(
+          (i) =>
+            (options.hidden || !sheet.hiddenCols?.[i]) &&
+            (!bounds || (i >= columnIndex(bounds[1]) && i <= columnIndex(bounds[3]))),
+        );
+      const rows = sheet.rows
+        .map((_, i) => i)
+        .filter(
+          (i) =>
+            (options.hidden || !sheet.hiddenRows?.[i]) &&
+            (!bounds || (i >= Number(bounds[2]) - 1 && i < Number(bounds[4]))),
+        );
+      if (!cols.length || !rows.length) continue;
+      const wide = cols.reduce((v, i) => v + sheet.widths[i], 0);
+      const horizontal = landscape === 'auto' ? wide > portrait[0] - 2 * margin : landscape;
+      const [width, height] = horizontal ? [portrait[1], portrait[0]] : portrait;
+      const avail = width - margin * 2 - (options.headings ? 30 : 0);
+      const vertical = height - margin * 2 - 36 - (options.headings ? 16 : 0);
+      const base = sheet.rowHeight ?? 22;
+      const fit =
+        options.scale === '100%'
+          ? 1
+          : Math.min(1, avail / wide, options.scale === 'Fit page' ? vertical / (rows.length * base) : 1);
+      const rowHeight = options.scale === 'Fit page' ? base * fit : Math.max(9, base * fit);
+      const capacity =
+        options.scale === 'Fit page' ? rows.length : Math.max(1, Math.floor(vertical / rowHeight + 1e-7));
+      const [start, end] = sheet.setup?.printTitlesRow?.replaceAll('$', '').split(':').map(Number) ?? [];
+      const titles = (
+        options.repeat === 'file'
+          ? sheet.rows
+              .map((_, i) => i)
+              .filter((i) => i + 1 >= start && i + 1 <= end && (options.hidden || !sheet.hiddenRows?.[i]))
+          : rows.slice(0, Number(options.repeat))
+      ).slice(0, capacity - 1);
+      const body = rows.filter((r) => !titles.includes(r));
+      const step = capacity - titles.length;
+      for (let first = 0; first < cols.length; ) {
+        let count = 1,
+          sum = sheet.widths[cols[first]];
+        while (
+          first + count < cols.length &&
+          (sum + sheet.widths[cols[first + count]]) * fit <= avail + 0.001
+        )
+          sum += sheet.widths[cols[first + count++]];
+        const columns = cols.slice(first, first + count);
+        for (let offset = 0; offset < Math.max(1, body.length); offset += step) {
+          if (pages.length > 150) return pages;
+          pages.push({
+            sheet,
+            columns,
+            indices: [...titles, ...body.slice(offset, offset + step)],
+            fit,
+            rowHeight,
+            width,
+            height,
+            margin,
+            options,
+            number: pages.length + 1,
+          });
+        }
+        first += count;
+      }
     }
   }
   return pages;
@@ -117,7 +219,7 @@ export function sheetPages(sheets: SpreadsheetSheet[], landscape: boolean, paper
 export type SheetPage = ReturnType<typeof sheetPages>[number];
 
 export function renderPage(canvas: HTMLCanvasElement, page: SheetPage) {
-  const { sheet, offset, rowsPerPage, fit, rowHeight, width, height, margin } = page;
+  const { sheet, indices, columns, options, fit, rowHeight, width, height, margin } = page;
   const density = 2;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas rendering is unavailable.');
@@ -131,40 +233,60 @@ export function renderPage(canvas: HTMLCanvasElement, page: SheetPage) {
   ctx.font = 'bold 15px sans-serif';
   ctx.fillText(sheet.name, margin, margin + 15, width - margin * 2);
 
-  sheet.rows.slice(offset, offset + rowsPerPage).forEach((row, r) => {
-    let x = margin;
-    const y = margin + 32 + r * rowHeight;
-    for (let col = 0; col < sheet.widths.length;) {
+  ctx.font = '10px sans-serif';
+  if (options.numbers) ctx.fillText(String(page.number), width - margin - 16, height - margin + 6);
+  const left = margin + (options.headings ? 30 : 0);
+  if (options.headings) {
+    let x = left;
+    for (const c of columns) {
+      ctx.fillText(letter(c), x, margin + 35);
+      x += sheet.widths[c] * fit;
+    }
+  }
+  indices.forEach((id, r) => {
+    const row = sheet.rows[id];
+    let x = left;
+    const y = margin + 32 + (options.headings ? 16 : 0) + r * rowHeight;
+    if (options.headings) {
+      ctx.fillStyle = '#171923';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(String(id + 1), margin, y + rowHeight / 2);
+    }
+    for (let pos = 0; pos < columns.length; ) {
+      const col = columns[pos];
       const cell = row[col] ?? { text: '' };
-      const span = Math.max(cell.span ?? 1, 1);
-      const cellWidth = sheet.widths.slice(col, col + span).reduce((sum, n) => sum + n, 0) * fit;
+      const end = col + Math.max(1, cell.span ?? 1);
+      let cellWidth = 0;
+      while (pos < columns.length && columns[pos] < end) cellWidth += sheet.widths[columns[pos++]] * fit;
       ctx.fillStyle = cell.fill ?? '#fff';
       ctx.fillRect(x, y, cellWidth, rowHeight);
       ctx.strokeStyle = '#c8ccd4';
       ctx.lineWidth = 0.45;
-      ctx.strokeRect(x, y, cellWidth, rowHeight);
+      if (options.grid === 'On' || (options.grid === 'As in file' && sheet.setup?.showGridLines))
+        ctx.strokeRect(x, y, cellWidth, rowHeight);
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x + 1, y + 1, Math.max(0, cellWidth - 2), rowHeight - 2);
+      ctx.rect(x, y, cellWidth, rowHeight);
       ctx.clip();
       ctx.fillStyle = cell.color ?? '#171923';
-      ctx.font = `${cell.bold ? 'bold ' : ''}${Math.max(6, 12 * fit)}px sans-serif`;
+      ctx.font = `${cell.bold ? 'bold ' : ''}${12 * fit}px sans-serif`;
       ctx.textBaseline = 'middle';
-      if (cell.illustration) ctx.drawImage(cell.illustration, x + 3, y + 3, cellWidth - 6, rowHeight - 6);
-      ctx.fillText(cell.text.replace(/[\r\n]+/g, ' '), x + 3, y + rowHeight / 2);
+      if (cell.illustration)
+        ctx.drawImage(cell.illustration, x + 3 * fit, y + 3 * fit, cellWidth - 6 * fit, rowHeight - 6 * fit);
+      ctx.fillText(cell.text.replace(/[\r\n]+/g, ' '), x + 3 * fit, y + rowHeight / 2);
       ctx.restore();
       x += cellWidth;
-      col += span;
     }
   });
 }
 
 export async function spreadsheetToPdf(
   sheets: SpreadsheetSheet[],
-  landscape: boolean,
+  landscape: Orientation,
   paper: 'a4' | 'letter',
+  options = defaultLayout,
 ) {
-  const pages = sheetPages(sheets, landscape, paper);
+  const pages = sheetPages(sheets, landscape, paper, options);
   if (pages.length > 150) throw Error('Select fewer sheets or rows to stay within 150 PDF pages.');
   const pdf = await PDFDocument.create();
   const canvas = document.createElement('canvas');
