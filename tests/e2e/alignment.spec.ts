@@ -22,3 +22,27 @@ test('BMI actions stay together on a narrow phone', async ({ page }) => {
   );
   expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(3);
 });
+
+test('Dashboard stays on one navbar row and returns to home', async ({ page }) => {
+  await page.goto('/tools/monthly-expenses/');
+  const nav = page.locator('.xvo-nav');
+  const dashboard = nav.getByRole('button', { name: 'Dashboard', exact: true });
+  await expect(dashboard).toHaveText('Dashboard');
+
+  for (const width of [1440, 941, 940, 768, 541, 540, 390, 320]) {
+    await page.setViewportSize({ width, height: 840 });
+    const size = await nav.evaluate(bar => ({
+      height: bar.offsetHeight,
+      overflow: bar.scrollWidth - bar.clientWidth,
+      labelSize: parseFloat(getComputedStyle(bar.querySelector('.xvo-brand')!).fontSize)
+    }));
+    expect(size.height, 'Navbar height at ' + width).toBeLessThanOrEqual(width <= 540 ? 56 : 60);
+    expect(size.overflow, 'Navbar overflow at ' + width).toBe(0);
+    expect(size.labelSize, 'Dashboard label at ' + width).toBeGreaterThanOrEqual(14);
+  }
+
+  await dashboard.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(dashboard).toHaveAttribute('aria-current', 'page');
+});
