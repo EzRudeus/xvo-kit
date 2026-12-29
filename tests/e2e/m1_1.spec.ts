@@ -52,11 +52,11 @@ test('M1.1 boots XVOKIT offline with zero external requests and sandboxed playgr
       iframe.style.height = '160px';
 
       const onMsg = (ev: MessageEvent) => {
-        if (ev.data?.type === 'jellykit-playground-ready') {
+        if (ev.data?.type === 'xvokit-playground-ready') {
           window.removeEventListener('message', onMsg);
           iframe.contentWindow?.postMessage(
             {
-              type: 'jellykit-preview',
+              type: 'xvokit-preview',
               html: '<div id="out"></div><script>document.getElementById("out").textContent = typeof chrome === "undefined" || !chrome.runtime ? "sandbox-ok" : "leak";</script>'
             },
             '*'

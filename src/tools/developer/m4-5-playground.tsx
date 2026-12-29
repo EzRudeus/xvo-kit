@@ -163,19 +163,19 @@ export function PlaygroundWorkspace({
         | null;
       if (!data || typeof data.type !== 'string') return;
 
-      if (data.type === 'jellykit-playground-ready') {
-        frameWin.postMessage({ type: 'jellykit-preview', html: pendingHtmlRef.current }, '*');
+      if (data.type === 'xvokit-playground-ready') {
+        frameWin.postMessage({ type: 'xvokit-preview', html: pendingHtmlRef.current }, '*');
         return;
       }
 
       if (data.runId && data.runId !== runIdRef.current) return;
 
-      if (data.type === 'jellykit-playground-clear') {
+      if (data.type === 'xvokit-playground-clear') {
         setConsoleLogs([]);
         return;
       }
 
-      if (data.type === 'jellykit-playground-console' && typeof data.text === 'string') {
+      if (data.type === 'xvokit-playground-console' && typeof data.text === 'string') {
         const entry: PlaygroundConsoleEntry = {
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           level: data.level ?? 'log',
@@ -186,7 +186,7 @@ export function PlaygroundWorkspace({
         return;
       }
 
-      if (data.type === 'jellykit-playground-result' && typeof data.text === 'string') {
+      if (data.type === 'xvokit-playground-result' && typeof data.text === 'string') {
         setReturnVal(data.text);
       }
     };

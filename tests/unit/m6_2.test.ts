@@ -231,12 +231,12 @@ describe('M6.2 Asymmetric Key Pair, RSA, and SSH Generators', () => {
       algorithm: 'RSA-PSS',
       modulusBits: 2048,
       hash: 'SHA-256',
-      comment: 'ci@jellykit.local'
+      comment: 'ci@xvokit.local'
     });
     expect(rsa.supported).toBe(true);
     expect(rsa.publicKeyPem).toContain('-----BEGIN PUBLIC KEY-----');
     expect(rsa.privateKeyPem).toContain('-----BEGIN PRIVATE KEY-----');
-    expect(rsa.sshPublicKey).toMatch(/^ssh-rsa AAAA.+ ci@jellykit\.local$/);
+    expect(rsa.sshPublicKey).toMatch(/^ssh-rsa AAAA.+ ci@xvokit\.local$/);
     expect(rsa.sshPrivateKey).toContain('-----BEGIN OPENSSH PRIVATE KEY-----');
     expect(rsa.fingerprintSha256).toMatch(/^SHA256:[A-Za-z0-9+/]+$/);
     expect(rsa.publicKeyJwk?.kty).toBe('RSA');

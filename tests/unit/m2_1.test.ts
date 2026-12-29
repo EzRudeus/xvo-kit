@@ -62,7 +62,7 @@ describe('M2.1 File Handoff & Magic-Byte Detector', () => {
     const texRes = detectBytes(new TextEncoder().encode('\\documentclass{article}\n\\begin{document}Hi\\end{document}'));
     expect(texRes.kind).toBe('latex');
 
-    const yamlRes = detectBytes(new TextEncoder().encode('---\nname: jellykit\nversion: 1'));
+    const yamlRes = detectBytes(new TextEncoder().encode('---\nname: xvokit\nversion: 1'));
     expect(yamlRes.kind).toBe('yaml');
 
     const pasted = createFileFromPastedText('{"offline":true}');

@@ -13,7 +13,20 @@ export const STORAGE_KEYS = {
   supportDismissed: 'jk_support_dismissed'
 } as const;
 
-export const LOCAL_DB_NAME = 'jellykit-local-db';
+export const LOCAL_DB_NAME = 'xvokit-local-db';
+// Existing installations keep their projects and recent files in the original database.
+const LEGACY_DB_NAME = 'jellykit-local-db';
+async function localDatabaseName() {
+  try {
+    const databases = await indexedDB.databases();
+    if (databases.some(db => db.name === LOCAL_DB_NAME)) return LOCAL_DB_NAME;
+    if (databases.some(db => db.name === LEGACY_DB_NAME)) return LEGACY_DB_NAME;
+    return LOCAL_DB_NAME;
+  } catch {
+    // Older browsers cannot enumerate databases.
+    return LEGACY_DB_NAME;
+  }
+}
 export const LOCAL_DB_VERSION = 1;
 export const LOCAL_DB_STORES = ['recentFiles', 'latexProjects', 'texCache'] as const;
 
@@ -220,12 +233,13 @@ export function usePreferences(): PreferencesSnapshot {
   return useSyncExternalStore(subscribePreferences, getPreferencesSnapshot, getPreferencesSnapshot);
 }
 
-export function openLocalDb(): Promise<IDBDatabase | null> {
+export async function openLocalDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') {
-    return Promise.resolve(null);
+    return null;
   }
+  const name = await localDatabaseName();
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(LOCAL_DB_NAME, LOCAL_DB_VERSION);
+    const req = indexedDB.open(name, LOCAL_DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       for (const store of LOCAL_DB_STORES) {
@@ -259,16 +273,18 @@ export async function clearAllLocalData(): Promise<void> {
   }
 
   if (typeof indexedDB !== 'undefined') {
-    await new Promise<void>((resolve) => {
-      try {
-        const req = indexedDB.deleteDatabase(LOCAL_DB_NAME);
-        req.onsuccess = () => resolve();
-        req.onerror = () => resolve();
-        req.onblocked = () => resolve();
-      } catch {
-        resolve();
-      }
-    });
+    for (const name of [LOCAL_DB_NAME, LEGACY_DB_NAME]) {
+      await new Promise<void>((resolve) => {
+        try {
+          const req = indexedDB.deleteDatabase(name);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+          req.onblocked = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
   }
 
   applyThemeToDom('dark');
