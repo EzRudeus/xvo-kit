@@ -592,3 +592,14 @@
   font-size: 1.3rem;
   font-weight: 800;
 }
+
+.kit-full .kit-grid { align-items: stretch; }
+.kit-full .kit-grid article { display: flex; flex-direction: column; min-width: 0; }
+.kit-full .kit-grid details { margin-top: auto; }
+.kit-full .kit-grid article .kit-mini { text-align: start; }
+.kit-mini .kit-info, .kit-rank .kit-info { text-align: start; }
+.kit-group .kit-info strong, .directory-entry { overflow-wrap: anywhere; }
+.directory-entry > div:last-child { gap: 12px; border-block-start: 1px solid var(--line); }
+.directory-entry > div:last-child button { flex: none; min-height: 36px; }
+.directory-entry button:first-child { min-width: 0; text-align: start; }
+.directory-entry > div:first-child p { font-size: .875rem; }

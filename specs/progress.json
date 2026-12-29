@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "product": "Jellykit Site",
-  "totalRoutes": 568,
+  "totalRoutes": 569,
   "totalNonToolRoutes": 19,
-  "totalTools": 549,
+  "totalTools": 550,
   "milestones": {
     "M1.1": {
       "title": "Clean-Room Workspace, Build Targets & Progress Harness",
@@ -809,6 +809,14 @@
       "category": "pdf",
       "slugs": [
         "xlsx-to-pdf"
+      ],
+      "status": "done"
+    },
+    "M5.6": {
+      "title": "Monthly expense manager",
+      "category": "utilities",
+      "slugs": [
+        "monthly-expenses"
       ],
       "status": "done"
     }
@@ -3557,6 +3565,11 @@
     "xlsx-to-pdf": {
       "category": "pdf",
       "milestone": "M9.5",
+      "status": "done"
+    },
+    "monthly-expenses": {
+      "category": "utilities",
+      "milestone": "M5.6",
       "status": "done"
     }
   }

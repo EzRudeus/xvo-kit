@@ -22,6 +22,7 @@ const resolve = (slugs: string[]) => slugs.map(getToolBySlug).filter((x) => x !=
 const sections = CATEGORY_METAS.map((cat) => {
   const tools = getToolsByCategory(cat.id);
   const priority = resolve([
+    ...(cat.id === 'utilities' ? ['monthly-expenses','bmi-calculator','age-calculator'] : []),
     ...picks,
     'unit-converter',
     'zip-extractor',
@@ -38,6 +39,7 @@ export function Directory({ navigate, full = false }: Props) {
     recent = useRecents();
   const [query, search] = useState('');
   const count = getAllTools().length;
+  const privacy = sections.find(cat => cat.id === 'security')!;
   const name = (id: string) => t('categories.' + id + '.name');
   const open = (tool: ToolDefinition) => navigate('/tools/' + tool.slug + '/');
   function tile(tool: ToolDefinition, style = 'mini', index = 0) {
@@ -224,7 +226,7 @@ export function Directory({ navigate, full = false }: Props) {
           </div>
         );
         if (!list.length) return null;
-        if (!full && id === 'security') return <PrivacyFeature key={id} order={cat.order} tools={tools} navigate={navigate} />;
+        if (!full && id === 'security') return null;
         return (
           <section
             key={id}
@@ -300,6 +302,7 @@ export function Directory({ navigate, full = false }: Props) {
           </p>
         </details>
       </section>
+      {!full && <PrivacyFeature order={privacy.order} tools={privacy.tools} navigate={navigate} />}
     </div>
   );
 }

@@ -12,8 +12,8 @@ export const CATEGORY_METAS: readonly CategoryMeta[] = [
   { id: 'utilities', accent: '#ffa94d', accentVar: 'var(--accent-orange)', order: 8 },
   { id: 'media', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 9 },
   { id: 'business', accent: '#ffd84d', accentVar: 'var(--accent-yellow)', order: 10 },
-  { id: 'security', accent: '#6ee7b7', accentVar: 'var(--accent-mint)', order: 11 },
-  { id: 'social', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 12 },
+  { id: 'social', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 11 },
+  { id: 'security', accent: '#6ee7b7', accentVar: 'var(--accent-mint)', order: 12 },
 ] as const;
 
 const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(CATEGORY_METAS.map((meta) => [meta.id, meta]));

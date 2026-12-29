@@ -105,7 +105,7 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
             return (
               <div
                 key={tool.slug}
-                className="p-4 bg-[var(--surface)] jk-tactile flex flex-col justify-between gap-3"
+                className="directory-entry p-4 bg-[var(--surface)] jk-tactile flex flex-col justify-between gap-3"
                 style={{ borderRadius: 'var(--radius-md)' }}
               >
                 <div className="space-y-1.5">

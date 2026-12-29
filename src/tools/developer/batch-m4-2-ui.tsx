@@ -1,3 +1,4 @@
+import { SqlPreview } from './SqlPreview';
 import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Copy, Download, FileUp, Play, RotateCcw, Sparkles } from 'lucide-react';
@@ -80,6 +81,9 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
 
   const [input, setInput] = useState('');
   const [opts, setOpts] = useState<M42RunOptions>(() => ({ ...INITIAL_OPTS, jsonPathExpr: spec.samplePath ?? '$' }));
+  const [view, setView] = useState<'Code' | 'Tree' | 'Table'>('Code');
+  const sqlOutput = ['sql-insert-generator', 'sql-in-clause', 'json-to-sql', 'csv-to-sql'].includes(tool.slug);
+  const sqlInput = tool.slug === 'sql-formatter' || tool.slug === 'sql-minifier';
   const [rawOutputMode, setRawOutputMode] = useState(false);
   const [copied, setCopied] = useState(false);
   const [dragActive, setDragActive] = useState(false);
@@ -89,6 +93,7 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
   }, []);
 
   useEffect(() => {
+    setView('Code');
     setInput('');
     setOpts((prev) => ({ ...prev, jsonPathExpr: M42_TOOL_SPECS[tool.slug]?.samplePath ?? '$' }));
     setCopied(false);
@@ -405,8 +410,15 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex flex-wrap items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
             <span className="font-mono-jk text-xs font-extrabold uppercase">{spec.outputLabel}</span>
+            {(sqlInput || sqlOutput) && (
+              <div className="kit-segments" role="group" aria-label="SQL view">
+                {(['Code','Tree','Table'] as const).map(mode =>
+                  <button type="button" key={mode} aria-pressed={view === mode}
+                    onClick={() => setView(mode)}>{mode}</button>)}
+              </div>
+            )}
             <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => setRawOutputMode((v) => !v)} className="px-2 py-1 text-[11px] font-mono-jk font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+              <button type="button" hidden={view !== 'Code'} onClick={() => setRawOutputMode((v) => !v)} className="px-2 py-1 text-[11px] font-mono-jk font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
                 {rawOutputMode ? 'Highlighted' : 'Raw'}
               </button>
               <button type="button" onClick={() => void handleCopy()} disabled={!result.output} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
@@ -420,7 +432,9 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
             </div>
           </div>
 
-          {result.error ? (
+          {view !== 'Code' && (sqlInput || sqlOutput) && !(sqlOutput && result.error) ? (
+            <SqlPreview view={view} source={sqlInput ? input : result.output} />
+          ) : result.error ? (
             <div className="p-4 m-3 bg-[var(--accent-coral)] text-[#111111] jk-surface-lg flex items-start gap-2.5">
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">

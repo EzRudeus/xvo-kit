@@ -75,7 +75,7 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle?.replaceAll('XVO Kit','XVOKIT') || 'XVOKIT — 549 Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle?.replaceAll('XVO Kit','XVOKIT') || 'XVOKIT — 550 Free Offline Browser Tools',
       description:
         dict?.meta?.homeDescription ||
         'Edit images, work with PDFs and convert files in your browser. Network tools and paired transfers connect when you use them.'
@@ -101,7 +101,7 @@ function getMetaForRoute(route, locale) {
     titleCaseSlug(pageKey);
   return {
     title: `${label} — XVOKIT`,
-    description: `${label} on XVOKIT — 549 private, 100% offline browser tools.`
+    description: `${label} on XVOKIT — 550 private, 100% offline browser tools.`
   };
 }
 
@@ -124,13 +124,13 @@ function renderShellHtml(route, locale) {
   let html = template;
   if (preloads.has(route)) html = html.replace('</head>', preloads.get(route) + '\n  </head>');
   html = html.replace(/<html[^>]*>/i, `<html data-theme="dark" lang="${locale}" dir="${dir}">`);
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('ToolBox','XVOKIT').replace('548+', '549'))}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('549','550').replaceAll('ToolBox','XVOKIT').replace('548+', '550'))}</title>`);
 
   const seoBlock = [
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${escapeHtml(title.replaceAll('ToolBox','XVOKIT').replace('548+', '549'))}" />`,
+    `<meta property="og:title" content="${escapeHtml(title.replaceAll('549','550').replaceAll('ToolBox','XVOKIT').replace('548+', '550'))}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`,
