@@ -1,8 +1,57 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Changelog — XVOKIT</title>
-<style>html{color-scheme:dark light;font:16px/1.6 system-ui}body{max-width:660px;margin:8vh auto;padding:0 20px}h1{font-size:clamp(2rem,7vw,4rem);letter-spacing:-.06em}h2{margin-top:2em}a{color:inherit}</style></head>
-<body><a href="/">← Dashboard</a><h1>XVOKIT changelog</h1>
-<h2>Planning and creative tools</h2><p>Explore 14 additions, including the <a href="/tools/daily-planner/">Daily Planner</a>, <a href="/tools/resume-builder/">Resume Builder</a>, <a href="/tools/sql-sandbox/">SQL Sandbox</a> and <a href="/tools/brand-kit/">Brand Kit</a>. Use the new phone navigation to find recent tools and reorder favorites.</p>
-<h2>Monthly finances</h2><p><a href="/tools/monthly-expenses/">Monthly Expense Manager</a> now shows income, savings, category limits, recurring bills and yearly totals. Import or export CSV and Excel sheets and customize your A4 report.</p>
-<h2>Offline access</h2><p>Your first visit saves the library in the background. Check its status in <a href="/settings/">Settings</a>. External API requests and device transfers still need a connection.</p>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/initial-theme.js"></script>
+<title>Changelog · XVOKIT</title>
+<meta name="description" content="Explore XVOKIT releases, new browser tools, improvements and fixes.">
+<link rel="icon" href="/xvo.svg">
+<style>
+*{box-sizing:border-box}html{--bg:#000;--panel:#1e1d1c;--text:#f6f3ee;--soft:#c2bdb5;--line:#383735;color-scheme:dark}
+html[data-theme=light]{--bg:#faf9f4;--panel:white;--text:#152721;--soft:#555e58;--line:#d7ddd9;color-scheme:light}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui;margin:0}
+a{color:inherit;text-underline-offset:4px}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #cf9945}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1040px,92%);margin:auto}
+nav,footer,nav a,.current{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{min-height:54px;font-weight:700;font-size:14px}nav a,.card a,footer a{text-decoration:none}
+main{padding:clamp(30px,6vw,72px) 0}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,7vw,72px);letter-spacing:-.065em;line-height:1.1}
+h2{font-size:clamp(22px,4vw,34px);letter-spacing:-.045em;line-height:1.2}
+.current{flex-wrap:wrap;padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.badge,small,time,.change a{font:bold 13px ui-monospace,monospace}
+.badge{padding:9px 14px;border-radius:7px;color:#122820;background:#95d2b3}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 36px}
+.card{border-radius:14px;padding:24px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.card p,.change p,footer,time{color:var(--soft)}
+.card small{border-left:12px solid var(--tone);padding-left:8px}
+.card a{margin-top:auto;font-weight:700;font-size:14px;align-self:start}
+.change{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.change p{margin-top:5px}
+.history{margin-bottom:32px}
+details{border-block-start:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:700}details p{padding-top:10px;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:14px}
+@media(max-width:650px){.cards{grid-template-columns:1fr}.card{padding:18px}.change{grid-template-columns:1fr auto}.change time{grid-column:1/-1}.current{gap:16px}}
+</style>
+</head>
+<body>
+<header><nav><a href="/"><img src="/xvo.svg" width="26" height="26" alt="">Dashboard</a><a href="/all-tools/">All tools ↗</a></nav></header>
+<main>
+<div class="current"><h1>Changelog</h1><span class="badge">Latest · v<!--current-->1.0.0</span></div>
+<div class="history"><!--history--></div>
+<h2>Version 1.0.0</h2>
+<div class="cards">
+<article class="card" style="--tone:#94a7ec"><small>NEW · IMAGES</small><h2>Passport Photo Maker</h2><p>Frame a portrait using size presets and face guides. Remove a plain background, choose a color or save a transparent PNG. Arrange up to 12 copies on A4.</p><a href="/tools/passport-photo-maker/">Make a passport photo →</a></article>
+<article class="card" style="--tone:#e3bf9a"><small>UPDATED · FINANCE</small><h2>Monthly expenses</h2><p>Enter expenses alongside a live report. Try a sample month without changing your records, then customize the title and download an A4 statement.</p><a href="/tools/monthly-expenses/">Open monthly expenses →</a></article>
+<article class="card" style="--tone:#94a7ec"><small>UPDATED · IMAGES</small><h2>Compare directly on the image</h2><p>Drag the divider to inspect the original and edited image. Use the arrow keys for small adjustments while checking background edges or compression.</p><a href="/tools/remove-background/">Try background removal →</a></article>
+<article class="card" style="--tone:#91c9ae"><small>UPDATED · OFFLINE</small><h2>Background downloads</h2><p>The tool library downloads after the page loads. Interrupted files retry automatically when you reconnect. Online requests and device transfers still need a connection.</p><a href="/all-tools/">Browse tools →</a></article>
+</div>
+<h2>Earlier updates</h2>
+<details><summary>Spreadsheets and PDFs</summary><p>Open an XLSX or CSV, adjust cell values and check page breaks in <a href="/tools/xlsx-to-pdf/">Excel to PDF</a>. The original file stays unchanged.</p></details>
+<details><summary>Planning, design and developer tools</summary><p>Explore the <a href="/tools/daily-planner/">Daily Planner</a>, <a href="/tools/resume-builder/">Resume Builder</a>, <a href="/tools/brand-kit/">Brand Kit</a> and <a href="/tools/sql-sandbox/">SQL Sandbox</a>. Reorder favorites and access recent tools from mobile navigation.</p></details>
+<details><summary>Monthly budgets and spreadsheets</summary><p>Track income, savings, recurring bills and yearly totals. Import and export CSV and Excel files from the monthly report.</p></details>
+</main>
+<footer><a href="/">← Dashboard</a><a href="/privacy/">Privacy</a></footer>
 </body></html>

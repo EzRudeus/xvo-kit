@@ -1,3 +1,4 @@
+import { writeRelease } from './release-history.mjs';
 import { toolPreloads } from './tool-preloads.mjs';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -160,6 +161,8 @@ function renderShellHtml(route, locale) {
 
 const privatePages = new Set(['/settings/','/recent/','/favorites/']);
 const urls = routes.filter(route=>!privatePages.has(route)).map(route=>'<url><loc>'+SITE_ORIGIN+route+'</loc></url>');
+urls.push('<url><loc>'+SITE_ORIGIN+'/changelog.html</loc></url>');
+writeRelease(rootDir,distDir);
 fs.writeFileSync(path.join(distDir,'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join('')+'</urlset>');
 fs.writeFileSync(path.join(distDir,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+SITE_ORIGIN+'/sitemap.xml\n');
 let shellCount = 0;
@@ -179,7 +182,7 @@ fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, '404.html')
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 // Collect built asset URLs for precache manifest
-const precacheUrls = ['/', '/index.html', '/404.html', '/xvo.svg', '/favicon.ico', '/logo.png', '/og.png', '/playground.html', '/initial-theme.js', '/manifest.webmanifest', '/changelog.html'];
+const precacheUrls = ['/', '/index.html', '/404.html', '/xvo.svg', '/favicon.ico', '/logo.png', '/og.png', '/version.json', '/playground.html', '/initial-theme.js', '/manifest.webmanifest', '/changelog.html'];
 const assetsDir = path.join(distDir, 'assets');
 if (fs.existsSync(assetsDir)) {
   for (const f of fs.readdirSync(assetsDir)) {
@@ -199,41 +202,46 @@ for (const dir of ['tex','pdfjs','icons']) {
     precacheUrls.push(url);
   }
 }
-const startup = precacheUrls;
+// Cache common UI before specialist PDF and typesetting data.
+const startup = [...precacheUrls].sort((a,b)=>Number(a.startsWith('/tex/'))-Number(b.startsWith('/tex/')));
 fs.writeFileSync(path.join(distDir,'offline-assets.json'), JSON.stringify(precacheUrls))
 const swSource = `const CACHE_NAME = 'xvo-kit-${Date.now()}';
 const PRECACHE_URLS = ${JSON.stringify(startup)};
 const versions = ${JSON.stringify(fingerprints)};
 let saving;
-function fillLibrary(port) {
+function fillLibrary(retry=false) {
   if (saving) return saving;
   saving=(async()=>{
     const cache=await caches.open(CACHE_NAME);
+    const pending=retry && await cache.match('/__pending');
+    if(retry && !pending) return;
     const prior=(await caches.keys()).filter(k=>k.startsWith('xvo-kit-') && k!==CACHE_NAME).pop();
     const old=prior && await caches.open(prior);
     const previous=await old?.match('/__asset_versions');
     const known=previous ? await previous.json() : {};
-    const missing=PRECACHE_URLS.slice();
-    let completed=0, failed=0;
+    const missing=retry ? await pending.json() : PRECACHE_URLS.slice();
+    const failed=[];
+    const existing=new Set((await cache.keys()).map(req=>new URL(req.url).pathname));
     async function take() {
       while(missing.length) {
         const url=missing.shift();
         try {
-          if(!await cache.match(url)) {
+          if(!existing.has(url)) {
             const reuse=url.startsWith('/assets/') || (versions[url] && known[url]===versions[url]);
             const hit=reuse && await old?.match(url);
             if(hit) await cache.put(url,hit);
             else await cache.add(new Request(url,{priority:'low'}));
           }
-        }catch{failed++}
-        completed++;
-        if(completed%10===0) port?.postMessage(Math.min(99, Math.floor(100*completed/PRECACHE_URLS.length)));
+        }catch{failed.push(url)}
       }
     }
-    await Promise.all(Array.from({length:8},take));
+    const workers=/2g|3g/.test(self.navigator.connection?.effectiveType || '') ? 2 : 5;
+    await Promise.all(Array.from({length:workers},take));
+    if(failed.length) await cache.put('/__pending',new Response(JSON.stringify(failed)));
+    else if(retry) await cache.delete('/__pending');
     await cache.put('/__asset_versions',new Response(JSON.stringify(versions)));
     if(!await cache.match('/index.html')) throw Error('Missing offline shell');
-    return failed?-1:100;
+
   })().finally(()=>{saving=undefined});
   return saving;
 }
@@ -241,9 +249,7 @@ self.addEventListener('install', event=>{
   event.waitUntil(fillLibrary().then(()=>self.skipWaiting()));
 });
 self.addEventListener('message',event=>{
-  if(event.data!=='save-library'||!event.ports.length)return;
-  const port=event.ports[0];
-  event.waitUntil(fillLibrary(port).then(n=>port.postMessage(n),()=>port.postMessage(-1)));
+  if(event.data==='retry-library') event.waitUntil(fillLibrary(true));
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -267,6 +273,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/initial-theme.js' ||
     url.pathname === '/manifest.webmanifest' ||
     url.pathname === '/changelog.html' ||
+    url.pathname === '/version.json' ||
     url.pathname === '/playground.html' ||
     url.pathname === '/xvo.svg' ||
     url.pathname === '/favicon.ico' ||

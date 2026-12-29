@@ -1,3 +1,4 @@
+import { Comparison } from '../tools/images/Comparison';
 import { useEffect, useRef, useState } from 'react';
 import { command, defaults, valid, type Recipe } from './process';
 import { processFile } from './runner';
@@ -214,25 +215,10 @@ export default function Flow({ open }: { open: (f: File) => void }) {
         </div>
         {item && (
           <>
-            <div className="flow-stage">
-              <img
-                src={source || undefined}
-                alt="Original"
-                style={{ clipPath: output ? 'inset(0 ' + (100 - split) + '% 0 0)' : undefined }}
-              />
-              {output && (
-                <img src={output} alt="Processed" style={{ clipPath: 'inset(0 0 0 ' + split + '%)' }} />
-              )}
-              {output && <div style={{ left: split + '%' }} />}
-            </div>
+            {output && source ? <Comparison before={source} after={output} value={split} onChange={slide}/> :
+              <div className="flow-stage"><img src={source || undefined} alt="Original"/></div>}
             {item.result && (
               <>
-                <input
-                  type="range"
-                  aria-label="Compare before and after"
-                  value={split}
-                  onChange={(e) => slide(+e.target.value)}
-                />
                 <div className="flow-row">
                   Original {kb(item.file)} → Result {kb(item.result)}
                   <a href={output} download={item.result.name}>

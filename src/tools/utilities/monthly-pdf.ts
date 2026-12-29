@@ -2,6 +2,7 @@ import { PDFDocument, PageSizes, StandardFonts, rgb, type PDFPage } from 'pdf-li
 
 type Row = { date: string; title: string; category: string; amount: number; task: boolean; done: boolean };
 type Report = {
+  sample?: boolean;
   heading?: string;
   period: string;
   currency: string;
@@ -12,7 +13,8 @@ type Report = {
 };
 
 export async function monthlyPdf({
-  heading = 'Expense report',
+  heading = 'Monthly expenses',
+  sample = false,
   period,
   currency,
   budget,
@@ -21,16 +23,16 @@ export async function monthlyPdf({
   draft,
 }: Report) {
   const doc = await PDFDocument.create();
-  doc.setTitle('Expense report — ' + period);
+  doc.setTitle((sample ? 'Sample — ' : '') + heading + ' — ' + period);
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const [width, height] = PageSizes.A4;
   const margin = 40,
     right = width - margin;
-  const ink = rgb(0.07, 0.19, 0.16),
-    green = rgb(0.08, 0.44, 0.32),
+  const ink = rgb(0.055, 0.055, 0.055),
+    green = rgb(0.08, 0.08, 0.08),
     muted = rgb(0.31, 0.39, 0.37);
-  const pale = rgb(0.92, 0.97, 0.94),
+  const pale = rgb(0.956, 0.956, 0.956),
     rule = rgb(0.83, 0.88, 0.86);
   const money = (n: number) =>
     currency +
@@ -115,10 +117,10 @@ export async function monthlyPdf({
   }
   async function start(first = false) {
     page = doc.addPage(PageSizes.A4);
-    text('XVOKIT    /    MONTHLY FINANCE', margin, 46, 9, true, green);
+    text(sample ? 'XVOKIT    /    SAMPLE' : 'XVOKIT    /    MONTHLY FINANCE', margin, 46, 9, true, green);
     text(period + (draft ? '   /   DRAFT' : ''), right, 46, 10, true, ink, true);
     try {
-      text(heading, margin, 83, 26, true, ink, false, width - 2 * margin);
+      text(heading.toUpperCase(), margin, 83, 26, true, ink, false, width - 2 * margin);
     } catch {
       const title = document.createElement('canvas');
       title.width = 2100;
@@ -126,7 +128,7 @@ export async function monthlyPdf({
       const ctx = title.getContext('2d')!;
       ctx.font = 'bold 96px sans-serif';
       ctx.fillStyle = '#123029';
-      ctx.fillText(heading, 0, 106, 2060);
+      ctx.fillText(heading.toUpperCase(), 0, 106, 2060);
       page.drawImage(await doc.embedPng(title.toDataURL()), {
         x: margin,
         y: height - 92,
@@ -134,7 +136,8 @@ export async function monthlyPdf({
         height: 36,
       });
     }
-    y = 102;
+    block(96, 2);
+    y = 110;
     if (first) {
       block(y, 60, pale);
       const stats = [

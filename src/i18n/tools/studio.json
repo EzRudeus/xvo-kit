@@ -54,5 +54,9 @@
   "schema-designer": {
     "name": "Schema Designer",
     "shortDesc": "Design related tables with primary and foreign keys and export SQLite code."
+  },
+  "passport-photo-maker": {
+    "name": "Passport Photo Maker",
+    "shortDesc": "Crop ID photos, remove or change a plain background and print a sheet at actual size."
   }
 }

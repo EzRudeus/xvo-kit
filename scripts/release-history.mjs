@@ -1,0 +1,54 @@
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// The first mainline release after this revision is 1.0.0.
+const base = '0da9b940da92e817fa2c186d26d8ae24633fee03';
+const repo = 'https://github.com/EzRudeus/xvo-kit';
+const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+export function releaseHistory(root, env = process.env) {
+  const git = (...args) =>
+    execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 45000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  if (git('rev-parse', '--is-shallow-repository') === 'true' && env.VERCEL) {
+    git('fetch', '--unshallow', '--no-tags', repo + '.git', 'main');
+  }
+  const sha = git('rev-parse', 'HEAD');
+  const first = git('rev-list', '--first-parent', '--reverse', base + '..HEAD').split('\n')[0];
+  if (!first) return { version: '1.0.0', sha, changes: [] };
+  const count = Number(git('rev-list', '--count', first + '..HEAD'));
+  const pr = env.VERCEL_GIT_PULL_REQUEST_ID || env.PR_NUMBER;
+  const suffix = /^[1-9]\d*$/.test(pr || '') ? '-pr.' + pr : '';
+  const changes = git('log', '--topo-order', '--max-count=40', '--format=%H%x09%cs%x09%s', first + '..HEAD')
+    .split('\n')
+    .filter(Boolean)
+    .map((line, i) => {
+      const [hash, date, ...title] = line.split('\t');
+      const subject = title.join(' ');
+      const pull = subject.match(/(?:Merge (?:pull request )?#|\(#)(\d+)/i)?.[1];
+      return { version: '1.0.' + (count - i) + (i === 0 ? suffix : ''), hash, date, subject, pull };
+    });
+  return { version: '1.0.' + count + suffix, sha, changes };
+}
+
+export function writeRelease(root, dist) {
+  const release = releaseHistory(root);
+  const rows = release.changes
+    .map(
+      (item) =>
+        `<article class="change"><time>${item.date}</time><div><strong>v${item.version}</strong><p>${escape(item.subject)}</p></div><a href="${repo}/${item.pull ? 'pull/' + item.pull : 'commit/' + item.hash}">${item.pull ? 'PR #' + item.pull : item.hash.slice(0, 7)} ↗</a></article>`,
+    )
+    .join('');
+  const file = join(dist, 'changelog.html');
+  const html = readFileSync(join(root, 'public', 'changelog.html'), 'utf8')
+    .replace('<!--history-->', () => rows)
+    .replace('<!--current-->1.0.0', release.version);
+  writeFileSync(file, html);
+  writeFileSync(join(dist, 'version.json'), JSON.stringify(release));
+  console.log('XVOKIT release', release.version, release.sha.slice(0, 7));
+}

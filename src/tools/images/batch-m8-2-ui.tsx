@@ -1,3 +1,4 @@
+import {SplitControl} from './Comparison';
 import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Download, ImagePlus, RotateCcw, Sparkles, Upload } from 'lucide-react';
@@ -119,51 +120,23 @@ export default function BatchM82Ui({
     }
   }, [previewSrc, fullSrc, processed, paletteMode, transparentMode, setStatusText]);
 
-  // Paint Before/After/Split onto preview canvas
+  const originalRef = useRef<HTMLCanvasElement>(null);
+  // Paint once per filter update. Moving the divider only changes the overlay clip.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !previewSrc || !processed) return;
-    canvas.width = previewSrc.width;
-    canvas.height = previewSrc.height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = previewSrc.width;
-    const h = previewSrc.height;
-    const imgData = ctx.createImageData(w, h);
-    const dst = imgData.data;
-    const before = previewSrc.data;
-    const after = processed.output.data;
-
-    if (viewMode === 'before') {
-      dst.set(before);
-    } else if (viewMode === 'after') {
-      dst.set(after);
-    } else {
-      const splitX = Math.round((w * splitPct) / 100);
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const idx = (y * w + x) * 4;
-          const srcArr = x < splitX ? before : after;
-          dst[idx] = srcArr[idx];
-          dst[idx + 1] = srcArr[idx + 1];
-          dst[idx + 2] = srcArr[idx + 2];
-          dst[idx + 3] = srcArr[idx + 3];
-        }
-      }
+    if (!previewSrc || !processed) return;
+    function paint(canvas: HTMLCanvasElement | null, buffer: PixelBuffer) {
+      if (!canvas) return;
+      canvas.width = buffer.width;
+      canvas.height = buffer.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const pixels = ctx.createImageData(buffer.width, buffer.height);
+      pixels.data.set(buffer.data);
+      ctx.putImageData(pixels, 0, 0);
     }
-    ctx.putImageData(imgData, 0, 0);
-
-    if (viewMode === 'split') {
-      const splitX = Math.round((w * splitPct) / 100);
-      ctx.save();
-      ctx.fillStyle = '#111111';
-      ctx.fillRect(Math.max(0, splitX - 1), 0, 3, h);
-      ctx.fillStyle = '#FFD84D';
-      ctx.fillRect(splitX, 0, 1, h);
-      ctx.restore();
-    }
-  }, [previewSrc, processed, viewMode, splitPct]);
+    paint(canvasRef.current, viewMode === 'before' ? previewSrc : processed.output);
+    if (viewMode === 'split') paint(originalRef.current, previewSrc);
+  }, [previewSrc, processed, viewMode]);
 
   const updateParams = useCallback((patch: Partial<M82Params>) => {
     setParams((prev) => ({ ...prev, ...patch }));
@@ -419,23 +392,8 @@ export default function BatchM82Ui({
                 )}
               </div>
 
-              {viewMode === 'split' && !paletteMode && (
-                <label className="flex items-center gap-3 text-xs font-bold">
-                  <span className="shrink-0 font-mono-jk">Before / After Split</span>
-                  <input
-                    type="range"
-                    min={5}
-                    max={95}
-                    value={splitPct}
-                    onChange={(e) => setSplitPct(Number(e.target.value))}
-                    className="w-full accent-[var(--accent-blue)] cursor-pointer"
-                  />
-                  <span className="font-mono-jk w-10 text-end">{splitPct}%</span>
-                </label>
-              )}
-
               <div
-                className="relative overflow-hidden border-2 border-[var(--ink)] rounded-md flex items-center justify-center min-h-[260px] p-2"
+                className="image-wipe filter-wipe border-2 border-[var(--ink)]" dir="ltr"
                 style={checkerboardBg}
               >
                 <canvas
@@ -450,6 +408,18 @@ export default function BatchM82Ui({
                       : ''
                   }`}
                 />
+                {viewMode === 'split' && !paletteMode && (
+                  <>
+                    <div className="filter-original" style={{ ...checkerboardBg, clipPath: 'inset(0 ' + (100 - splitPct) + '% 0 0)' }}>
+                      <canvas ref={originalRef} aria-hidden="true" />
+                    </div>
+                    <SplitControl
+                      value={splitPct}
+                      onChange={setSplitPct}
+                      pick={toolId === 'green-screen-remover' || toolId === 'remove-background'}
+                    />
+                  </>
+                )}
               </div>
             </>
           )}

@@ -1,0 +1,364 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Camera, Download, FlipHorizontal2, RotateCw, Printer } from 'lucide-react';
+import type { ToolComponentProps } from '../../types/tool';
+import { removeBackgroundAuto } from '../../engines/image-filters';
+import { Comparison } from './Comparison';
+import { download, useHistory } from '../studio/common';
+import './passport.css';
+
+const sizes = {
+  '35 × 45 mm': [35, 45],
+  '2 × 2 in': [50.8, 50.8],
+  '30 × 40 mm': [30, 40],
+  '25 × 35 mm': [25, 35],
+  '40 × 50 mm': [40, 50],
+};
+const initial = {
+  size: '35 × 45 mm' as keyof typeof sizes,
+  zoom: 100,
+  x: 0,
+  y: 0,
+  angle: 0,
+  mirror: false,
+  background: 'Original',
+  color: '#ffffff',
+  tolerance: 35,
+  feather: 10,
+};
+function sample() {
+  const c = document.createElement('canvas');
+  c.width = 700;
+  c.height = 900;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#b7cedf';
+  ctx.fillRect(0, 0, 700, 900);
+  function oval(x: number, y: number, w: number, h: number, color: string) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  const hair = '#32242b',
+    skin = '#df986e';
+  oval(350, 337, 215, 254, hair);
+  oval(350, 870, 344, 202, '#263d54');
+  ctx.fillStyle = skin;
+  ctx.fillRect(264, 505, 172, 180);
+  oval(350, 668, 86, 65, skin);
+  for (const x of [166, 534]) oval(x, 389, 33, 57, skin);
+  oval(350, 378, 181, 227, skin);
+  oval(290, 189, 137, 66, hair);
+  for (const x of [274, 426]) {
+    oval(x, 364, 14, 18, hair);
+    oval(x, 319, 43, 7, hair);
+  }
+  ctx.strokeStyle = '#893d36';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(299, 495);
+  ctx.quadraticCurveTo(350, 506, 401, 495);
+  ctx.stroke();
+  return c;
+}
+function frame(w: number, h: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  return canvas;
+}
+export default function PassportPhoto({ initialFile, onClearInitialFile }: ToolComponentProps) {
+  const [source, setSource] = useState<HTMLCanvasElement>(sample);
+  const [name, setName] = useState('Sample portrait');
+  const [session, reset] = useState(0);
+  const [error, fail] = useState('');
+  const picker = useRef<HTMLInputElement>(null);
+  const request = useRef(0);
+  function replace(c: HTMLCanvasElement, label: string) {
+    request.current++;
+    setSource(c);
+    setName(label);
+    reset((v) => v + 1);
+    fail('');
+  }
+  async function open(file: File) {
+    const id = ++request.current;
+    try {
+      if (file.size > 30 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+        throw Error('Choose a JPG, PNG or WebP up to 30 MB.');
+      const bitmap = await createImageBitmap(file);
+      try {
+        if (id !== request.current) return;
+        const scale = Math.min(1, 3200 / Math.max(bitmap.width, bitmap.height));
+        const c = frame(
+          Math.max(1, Math.round(bitmap.width * scale)),
+          Math.max(1, Math.round(bitmap.height * scale)),
+        );
+        c.getContext('2d')!.drawImage(bitmap, 0, 0, c.width, c.height);
+        replace(c, file.name);
+      } finally {
+        bitmap.close();
+      }
+    } catch (e) {
+      if (id === request.current) fail(e instanceof Error ? e.message : 'Unable to open this photo.');
+    }
+  }
+  const handled = useRef<File | null>(null);
+  useEffect(() => {
+    if (initialFile && handled.current !== initialFile) {
+      handled.current = initialFile;
+      void open(initialFile).finally(() => onClearInitialFile?.());
+    }
+  }, [initialFile, onClearInitialFile]);
+  return (
+    <div className="passport">
+      <div className="photo-files">
+        <input
+          hidden
+          ref={picker}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-label="Photo file"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void open(f);
+            e.target.value = '';
+          }}
+        />
+        <button onClick={() => picker.current?.click()}>
+          <Camera size={16} />
+          Open photo
+        </button>
+        <button onClick={() => replace(sample(), 'Sample portrait')}>Load sample</button>
+        <small>{name}</small>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <PhotoEditor key={session} source={source} />
+    </div>
+  );
+}
+function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
+  const { value: v, change, actions } = useHistory(initial);
+  const patch = (p: Partial<typeof initial>) => change({ ...v, ...p });
+  const [compare, toggle] = useState(false),
+    [split, slide] = useState(50),
+    [guides, guide] = useState(true);
+  const [copies, count] = useState(6),
+    [format, formatAs] = useState('png'),
+    [error, fail] = useState('');
+  const [mmW, mmH] = sizes[v.size];
+  const w = Math.round((mmW * 300) / 25.4),
+    h = Math.round((mmH * 300) / 25.4);
+  const rotated = v.angle % 180 !== 0;
+  const scale =
+    (Math.max(w / (rotated ? source.height : source.width), h / (rotated ? source.width : source.height)) *
+      v.zoom) /
+    100;
+  const crop = useMemo(() => {
+    const c = frame(w, h),
+      ctx = c.getContext('2d')!;
+    const dx = (((rotated ? source.height : source.width) * scale - w) * v.x) / 200;
+    const dy = (((rotated ? source.width : source.height) * scale - h) * v.y) / 200;
+    ctx.translate(w / 2 + dx, h / 2 + dy);
+    ctx.scale(v.mirror ? -scale : scale, scale);
+    ctx.rotate((v.angle * Math.PI) / 180);
+    ctx.drawImage(source, -source.width / 2, -source.height / 2);
+    return c;
+  }, [source, w, h, scale, rotated, v.angle, v.x, v.y, v.mirror]);
+  const transparent = v.background === 'Transparent';
+  const out = useMemo(() => {
+    if (v.background === 'Original') return crop;
+    const c = frame(w, h),
+      ctx = c.getContext('2d')!;
+    const pixels = crop.getContext('2d')!.getImageData(0, 0, w, h);
+    const cut = removeBackgroundAuto(pixels, v.tolerance, v.feather);
+    pixels.data.set(cut.data);
+    ctx.putImageData(pixels, 0, 0);
+    if (!transparent) {
+      ctx.globalCompositeOperation = 'destination-over';
+      ctx.fillStyle = v.background === 'White' ? '#fff' : v.color;
+      ctx.fillRect(0, 0, w, h);
+    }
+    return c;
+  }, [crop, w, h, transparent, v.background, v.color, v.tolerance, v.feather]);
+  const before = useMemo(() => crop.toDataURL(), [crop]),
+    after = useMemo(() => out.toDataURL(), [out]);
+  const ext = transparent ? 'png' : format;
+  async function save(pdf: boolean) {
+    fail('');
+    try {
+      if (pdf) {
+        const { PDFDocument, PageSizes, rgb } = await import('pdf-lib');
+        const doc = await PDFDocument.create(),
+          page = doc.addPage(PageSizes.A4),
+          img = await doc.embedPng(after);
+        const pt = 72 / 25.4,
+          width = mmW * pt,
+          height = mmH * pt,
+          gap = 4 * pt;
+        const cols = Math.min(copies, Math.floor((page.getWidth() - 20 * pt + gap) / (width + gap)));
+        for (let i = 0; i < copies; i++) {
+          const x = (page.getWidth() - cols * (width + gap) + gap) / 2 + (i % cols) * (width + gap);
+          const y = page.getHeight() - 12 * pt - height - Math.floor(i / cols) * (height + gap);
+          page.drawImage(img, { x, y, width, height });
+          page.drawRectangle({ x, y, width, height, borderColor: rgb(0.7, 0.7, 0.7), borderWidth: 0.35 });
+        }
+        download(new Uint8Array(await doc.save()), 'passport-sheet.pdf', 'application/pdf');
+      } else {
+        const c = frame(w, h),
+          ctx = c.getContext('2d')!;
+        if (ext === 'jpg') {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(out, 0, 0);
+        const blob = await new Promise<Blob | null>((resolve) =>
+          c.toBlob(resolve, ext === 'jpg' ? 'image/jpeg' : 'image/png', 0.96),
+        );
+        if (!blob) throw Error();
+        download(blob, 'passport-photo.' + ext, blob.type);
+      }
+    } catch {
+      fail('Unable to export this photo. Try another image.');
+    }
+  }
+  function range(key: 'zoom' | 'x' | 'y' | 'tolerance' | 'feather', title: string, min: number, max: number) {
+    return (
+      <label className="photo-range">
+        <span>
+          {title}
+          <output>
+            {v[key]}
+            {key === 'zoom' ? '%' : ''}
+          </output>
+        </span>
+        <input
+          type="range"
+          aria-label={title}
+          min={min}
+          max={max}
+          value={v[key]}
+          onChange={(e) => patch({ [key]: e.target.valueAsNumber })}
+        />
+      </label>
+    );
+  }
+  return (
+    <div className="photo-layout">
+      <section className="jk-surface">
+        <h2>Size &amp; framing</h2>
+        <label>
+          Photo size
+          <select
+            aria-label="Photo size"
+            value={v.size}
+            onChange={(e) => patch({ size: e.target.value as typeof v.size })}
+          >
+            {Object.keys(sizes).map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <div className="photo-row">
+          <button onClick={() => patch({ angle: (v.angle + 90) % 360 })}>
+            <RotateCw size={15} />
+            Rotate
+          </button>
+          <button aria-pressed={v.mirror} onClick={() => patch({ mirror: !v.mirror })}>
+            <FlipHorizontal2 size={15} />
+            Flip
+          </button>
+        </div>
+        {range('zoom', 'Zoom', 100, 350)}
+        {range('x', 'Horizontal', -100, 100)}
+        {range('y', 'Vertical', -100, 100)}
+        <small>Zoom in to make room for repositioning.</small>
+        {actions}
+      </section>
+      <section className="jk-surface">
+        <div className="photo-row">
+          <h2>Preview</h2>
+          <button aria-pressed={guides} onClick={() => guide(!guides)}>
+            Guides
+          </button>
+          <button aria-pressed={compare} onClick={() => toggle(!compare)}>
+            Compare
+          </button>
+        </div>
+        <div className="photo-frame" style={{ aspectRatio: w + '/' + h }}>
+          {compare ? (
+            <Comparison before={before} after={after} value={split} onChange={slide} />
+          ) : (
+            <img src={after} alt="Cropped passport photo" />
+          )}
+          {guides && !compare && <div className="head-guide" />}
+        </div>
+        <small>
+          {w} × {h} px · 300 pixels per inch at print size. Guides won’t print.
+        </small>
+        {scale > 1 && <small>Low resolution. Use a larger source or reduce zoom.</small>}
+      </section>
+      <section className="jk-surface">
+        <h2>Background</h2>
+        <div className="photo-options">
+          {['Original', 'Transparent', 'White', 'Custom'].map((background) => (
+            <button
+              key={background}
+              aria-pressed={background === v.background}
+              onClick={() => patch({ background })}
+            >
+              {background}
+            </button>
+          ))}
+        </div>
+        {v.background === 'Custom' && (
+          <label>
+            Background color
+            <input type="color" value={v.color} onChange={(e) => patch({ color: e.target.value })} />
+          </label>
+        )}
+        {v.background !== 'Original' && (
+          <>
+            {range('tolerance', 'Removal strength', 4, 130)}
+            {range('feather', 'Edge softness', 0, 60)}
+          </>
+        )}
+        <small>Choose Transparent to remove a plain background. Check the edges before saving.</small>
+        <h2>Export</h2>
+        <div className="photo-row">
+          <label>
+            Format
+            <select
+              aria-label="Format"
+              value={ext}
+              disabled={transparent}
+              onChange={(e) => formatAs(e.target.value)}
+            >
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+            </select>
+          </label>
+          <label>
+            Copies on A4
+            <select value={copies} onChange={(e) => count(+e.target.value)}>
+              {[1, 2, 4, 6, 8, 12].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <button className="photo-save" onClick={() => save(false)}>
+          <Download size={16} />
+          Download {ext.toUpperCase()}
+        </button>
+        <button onClick={() => save(true)}>
+          <Printer size={16} />
+          Download A4 PDF
+        </button>
+        {error && <p role="alert">{error}</p>}
+        <small>
+          Print at 100% scale. Check the issuing authority’s size and photo editing rules before submitting.
+        </small>
+      </section>
+    </div>
+  );
+}

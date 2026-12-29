@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "product": "Jellykit Site",
-  "totalRoutes": 583,
+  "totalRoutes": 584,
   "totalNonToolRoutes": 19,
-  "totalTools": 564,
+  "totalTools": 565,
   "milestones": {
     "M1.1": {
       "title": "Clean-Room Workspace, Build Targets & Progress Harness",
@@ -837,7 +837,8 @@
         "brand-kit",
         "social-templates",
         "sql-sandbox",
-        "schema-designer"
+        "schema-designer",
+        "passport-photo-maker"
       ],
       "status": "done"
     }
@@ -3660,6 +3661,11 @@
     },
     "schema-designer": {
       "category": "developer",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "passport-photo-maker": {
+      "category": "images",
       "milestone": "M14",
       "status": "done"
     }

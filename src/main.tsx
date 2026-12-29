@@ -27,7 +27,9 @@ if (
   'serviceWorker' in navigator
 ) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(resolveAssetUrl('sw.js')).catch(() => {
+    const retry = () => navigator.serviceWorker.controller?.postMessage('retry-library');
+    window.addEventListener('online', retry);
+    navigator.serviceWorker.register(resolveAssetUrl('sw.js')).then(retry).catch(() => {
       // Service worker registration is best-effort
     });
   });
