@@ -96,6 +96,8 @@ export function getFeaturedTools(limit = 12): ToolDefinition[] {
   return (featured.length > 0 ? featured : all).slice(0, limit);
 }
 
+const normalized = new WeakMap<ToolDefinition, {keywords:string[]; extensions:string[]}>();
+
 export function searchTools(query: string, limit = 40): ToolDefinition[] {
   const q = query.trim().toLowerCase();
   const all = getAllTools();
@@ -114,6 +116,10 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
     [/cut.*video|shorten.*clip/, 'video-trim'],
     [/count.*words|how many words/, 'word-counter'],
     [/change.*dimensions|resize.*photo/, 'image-resize'],
+    [/api playground|rest client/, 'http-client'],
+    [/compare pdf/, 'pdf-compare'],
+    [/mockup generator/, 'browser-mockup'],
+    [/run sql|execute sql/, 'sql-sandbox'],
     [/make.*qr|create.*qr/, 'qr-generator'],
   ] as const;
   const suggested = intent.find(([pattern]) => pattern.test(q))?.[1];
@@ -123,8 +129,15 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
     const meta = getToolMeta(tool.slug);
     const nameLower = meta.name.toLowerCase();
     const slugLower = tool.slug.toLowerCase();
-    const keywordsLower = tool.keywords.map((k) => k.toLowerCase());
-    const extsLower = (tool.accepts?.extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase());
+    let index=normalized.get(tool);
+    if (!index) {
+      index={
+        keywords:tool.keywords.map(k=>k.toLowerCase()),
+        extensions:(tool.accepts?.extensions??[]).map(e=>e.replace(/^\./,'').toLowerCase())
+      };
+      normalized.set(tool,index);
+    }
+    const {keywords:keywordsLower,extensions:extsLower}=index;
 
     let score = suggested === tool.slug ? 85 : 0;
     if (slugLower === q || nameLower === q) score += 100;

@@ -1,0 +1,135 @@
+.studio {
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1250px;
+  overflow-wrap: anywhere;
+}
+.studio > section,
+.studio form,
+.studio-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.studio > section {
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 14px;
+}
+.studio label,
+.finance-panel label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.83rem;
+  min-width: 0;
+}
+.studio :is(input:not([type='checkbox']), select, textarea),
+.finance-panel :is(select, input:not([type='checkbox'])) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  background: var(--bg);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 1rem;
+  min-height: 40px;
+}
+.studio button,
+.finance-panel button,
+.ledger-toolbar .month-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  min-height: 38px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  background: var(--bg);
+  cursor: pointer;
+}
+.studio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.studio .primary,
+.finance-panel .primary {
+  background: var(--accent-mint);
+  color: #112b23;
+}
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.studio-actions > * {
+  min-width: 0;
+}
+.studio h2,
+.finance-panel h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.studio small,
+.finance-panel small {
+  color: var(--muted);
+}
+.studio-scroll {
+  max-height: 560px;
+  overflow: auto;
+  min-width: 0;
+}
+.studio table,
+.finance-panel table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.studio :is(td, th),
+.finance-panel :is(td, th) {
+  padding: 10px 8px;
+  text-align: start;
+  border-bottom: var(--border);
+  white-space: nowrap;
+}
+.studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: var(--border);
+}
+.studio-row > div:first-child {
+  flex: 1 1 130px;
+}
+.studio-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 10px;
+}
+.studio-summary > div {
+  background: var(--mint);
+  padding: 12px;
+  border-radius: 9px;
+}
+.studio-summary b {
+  display: block;
+  font-size: 1.18rem;
+}
+@media (max-width: 760px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio button,
+  .finance-panel button {
+    min-height: 44px;
+  }
+}

@@ -123,3 +123,13 @@ export function useFavorites(): string[] {
 export function useRecents(): RecentToolEntry[] {
   return useSyncExternalStore(subscribe, getRecents, getRecents);
 }
+
+export function moveFavorite(slug:string, delta:1|-1) {
+  const list=loadFavorites();
+  const i=list.indexOf(slug);
+  if (i<0 || !list[i+delta]) return;
+  [list[i],list[i+delta]]=[list[i+delta],list[i]];
+  safeWriteJson(STORAGE_KEYS.favorites,list);
+  favoritesCache=list;
+  for (const notify of listeners) notify();
+}

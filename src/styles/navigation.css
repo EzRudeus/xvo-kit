@@ -49,3 +49,22 @@
   .jk-topbar .tool-actions > div button:has(> span:not(:empty)) > svg { display: none; }
   .jk-topbar .tool-actions > div button { min-width: 44px; padding-inline: 4px; }
 }
+
+/* Keep the primary navigation available while scrolling through the directory. */
+body {overflow-x:clip}
+.xvo-nav {position:sticky; inset-block-start:0; z-index:24}
+.xvo-nav + .jk-topbar {position:static}
+.mobile-dock {display:none}
+.editor-actions {display:flex;justify-content:end;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.editor-actions button {display:grid;place-items:center;width:36px;height:36px;border:var(--border);border-radius:var(--radius-sm);background:var(--paper);cursor:pointer}
+.editor-actions button:hover {background:var(--mint)}
+.editor-actions [role=status] {font-size:13px}
+@media(max-width:540px) {
+  .mobile-dock {position:fixed;inset:auto 0 0;z-index:26;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border-top:var(--border);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .mobile-dock button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0;min-height:50px;font-size:11px;border-radius:8px;overflow-wrap:anywhere}
+  .mobile-dock svg {width:18px;height:18px}
+  .mobile-dock button[aria-current] {background:var(--mint);text-decoration:none}
+  .jk-main-column:has(.mobile-dock) {padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  html:has(.mobile-dock) {scroll-padding-bottom:78px}
+  .editor-actions button {height:40px;width:40px}
+}

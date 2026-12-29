@@ -1,3 +1,4 @@
+import { EditorActions } from './EditorActions';
 import './tool-layout.css';
 import { cachedTool, loadTool } from '../../tools/tool-loader';
 import {ToolStatus} from './ToolStatus'
@@ -155,6 +156,7 @@ export function ToolShell({
     initialFile?: File | null;
     onClearInitialFile?: () => void;
   }> | null>(() => cachedTool(tool));
+  const [version, refresh] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -199,7 +201,8 @@ export function ToolShell({
       <div className="flex flex-col min-h-[calc(100dvh-116px)]">
         {/* Interactive Workspace */}
         <section data-slug={tool.slug} aria-label={meta.name} className="tool-workspace flex-1 p-3 sm:p-5">
-          <ToolErrorBoundary slug={tool.slug}>
+          <EditorActions key={'actions'+version} reset={()=>{onClearInitialFile?.(); refresh(v=>v+1);}}/>
+          <ToolErrorBoundary key={version} slug={tool.slug}>
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">
                 <h2 className="text-base font-extrabold">{t('toolShell.toolUnavailableTitle')}</h2>

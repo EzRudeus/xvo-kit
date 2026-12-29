@@ -1,6 +1,6 @@
 import { ArrowRight, Star, Trash2 } from 'lucide-react';
 import { useT } from '../../i18n';
-import { clearFavorites, toggleFavorite, useFavorites } from '../../state/favorites-recents';
+import { clearFavorites, moveFavorite, toggleFavorite, useFavorites } from '../../state/favorites-recents';
 import { getCategoryMeta, getToolBySlug } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
@@ -43,7 +43,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {favorites.map((slug) => {
+          {favorites.map((slug,index) => {
             const tool = getToolBySlug(slug);
             const meta = toolMeta(slug);
             const cat = getCategoryMeta(tool?.category ?? 'utilities');
@@ -85,6 +85,10 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
                   </button>
                 </div>
 
+                <div className="flex gap-2 items-center">
+                  <button className="jk-tactile-sm p-2 disabled:opacity-40" aria-label={'Move '+meta.name+' earlier'} disabled={!index} onClick={()=>moveFavorite(slug,-1)}>↑</button>
+                  <button className="jk-tactile-sm p-2 disabled:opacity-40" aria-label={'Move '+meta.name+' later'} disabled={index===favorites.length-1} onClick={()=>moveFavorite(slug,1)}>↓</button>
+                </div>
                 <button
                   type="button"
                   data-tool={slug} onClick={() => onNavigate(`/tools/${slug}/`)}

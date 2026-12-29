@@ -119,7 +119,7 @@ export const SOCIAL_CANVAS_PRESETS: readonly SocialCanvasPreset[] = [
     width: 1200,
     height: 630,
     aspectLabel: '1.91:1',
-    defaultHeadline: 'XVOKIT — 549 Local Browser Tools',
+    defaultHeadline: 'XVOKIT — 564 Browser Tools',
     defaultSubhead: 'Images, PDFs, Data, Code & Social graphics with zero uploads.',
     defaultBadge: 'XVOKIT.VERCEL.APP',
     safeZones: [

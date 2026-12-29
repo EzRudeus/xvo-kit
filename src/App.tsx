@@ -66,14 +66,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let hoverTimer: number | undefined;
     const warm = (event: Event) => {
       if (!(event.target instanceof Element)) return;
       const slug = event.target.closest<HTMLElement>('[data-tool]')?.dataset.tool;
-      if (slug) prepareTool(getToolBySlug(slug));
+      window.clearTimeout(hoverTimer);
+      if (!slug) return;
+      if(event.type==='pointerover') hoverTimer=window.setTimeout(()=>prepareTool(getToolBySlug(slug)),80);
+      else prepareTool(getToolBySlug(slug));
     };
     const events = ['focusin', 'pointerover', 'pointerdown'];
     events.forEach(name => document.addEventListener(name, warm, true));
-    return () => events.forEach(name => document.removeEventListener(name, warm, true));
+    return () => { window.clearTimeout(hoverTimer); events.forEach(name => document.removeEventListener(name, warm, true)); };
   }, []);
 
   // Navigation listener
@@ -326,6 +330,21 @@ export default function App() {
       document.title = `404 — XVOKIT`;
     }
   }, [route, t, toolMeta]);
+
+  useEffect(()=>{
+    if(isExtensionRuntime()) return;
+    const url='https://xvokit.vercel.app'+location.pathname;
+    const desc=route.kind==='tool' ? toolMeta(route.slug).shortDesc : route.kind==='home' ? t('meta.homeDescription') : viewLabel+' on XVOKIT';
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href',url);
+    for(const [key,value] of Object.entries({'og:url':url,'og:title':document.title,'og:description':desc,description:desc})) {
+      document.querySelector('meta[property="'+key+'"],meta[name="'+key+'"]')?.setAttribute('content',value||document.title);
+    }
+    const schema=document.querySelector('script[type="application/ld+json"]');
+    if(schema) schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':route.kind==='tool'?'WebApplication':'WebPage',name:document.title,url,description:desc,inLanguage:route.locale});
+    let robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots)}
+    robots.content=['settings','recent','favorites','not-found'].includes(route.kind)?'noindex,follow':'index,follow';
+  },[route,toolMeta,t,viewLabel]);
 
   const renderPage = () => {
     switch (route.kind) {

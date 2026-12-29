@@ -48,6 +48,7 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
   }, [open]);
 
   const items = useMemo<PaletteItem[]>(() => {
+    if (!open) return [];
     const q = query.trim().toLowerCase();
     const matchedTools = searchTools(query, 18).map((tool) => {
       const catMeta = getCategoryMeta(tool.category);
@@ -148,7 +149,7 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
           ...filteredPages.filter((p) => p.title.toLowerCase() !== q),
         ].slice(0, 24)
       : [...filteredPages, ...matchedTools].slice(0, 24);
-  }, [query, t, toolMeta]);
+  }, [open, query, t, toolMeta]);
 
   useEffect(() => {
     setActiveIndex((idx) => (items.length === 0 ? 0 : Math.min(idx, items.length - 1)));

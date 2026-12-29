@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "XVO Kit — 550 Free Offline Browser Tools",
+    "homeTitle": "XVO Kit — 564 Free Browser Tools",
     "homeDescription": "Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
   },
   "nav": {
@@ -99,7 +99,7 @@
     "pasteBtn": "Paste",
     "nothingLeaves": "NOTHING LEAVES THIS DEVICE",
     "statToolsLabel": "TOOLS",
-    "statToolsValue": "550",
+    "statToolsValue": "564",
     "statCategoriesLabel": "CATEGORIES",
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
@@ -229,7 +229,7 @@
     "attribution": "Vibe Coded By Rudy",
     "handle": "@EzRudeus",
     "email": "avixwz@gmail.com",
-    "tagline": "550 Local Tools · 100% Offline & Private · 3.0000000+ users"
+    "tagline": "564 browser tools · No account needed"
   },
   "tools": {}
 }

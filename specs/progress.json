@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "product": "Jellykit Site",
-  "totalRoutes": 569,
+  "totalRoutes": 583,
   "totalNonToolRoutes": 19,
-  "totalTools": 550,
+  "totalTools": 564,
   "milestones": {
     "M1.1": {
       "title": "Clean-Room Workspace, Build Targets & Progress Harness",
@@ -817,6 +817,27 @@
       "category": "utilities",
       "slugs": [
         "monthly-expenses"
+      ],
+      "status": "done"
+    },
+    "M14": {
+      "title": "Planning, design and SQL tools",
+      "category": null,
+      "slugs": [
+        "loan-planner",
+        "sip-tracker",
+        "subscription-manager",
+        "habit-tracker",
+        "daily-planner",
+        "water-intake",
+        "nutrition-planner",
+        "body-measurements",
+        "resume-builder",
+        "certificate-maker",
+        "brand-kit",
+        "social-templates",
+        "sql-sandbox",
+        "schema-designer"
       ],
       "status": "done"
     }
@@ -3570,6 +3591,76 @@
     "monthly-expenses": {
       "category": "utilities",
       "milestone": "M5.6",
+      "status": "done"
+    },
+    "loan-planner": {
+      "category": "utilities",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "sip-tracker": {
+      "category": "business",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "subscription-manager": {
+      "category": "business",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "habit-tracker": {
+      "category": "utilities",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "daily-planner": {
+      "category": "utilities",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "water-intake": {
+      "category": "utilities",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "nutrition-planner": {
+      "category": "utilities",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "body-measurements": {
+      "category": "utilities",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "resume-builder": {
+      "category": "business",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "certificate-maker": {
+      "category": "design",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "brand-kit": {
+      "category": "design",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "social-templates": {
+      "category": "social",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "sql-sandbox": {
+      "category": "developer",
+      "milestone": "M14",
+      "status": "done"
+    },
+    "schema-designer": {
+      "category": "developer",
+      "milestone": "M14",
       "status": "done"
     }
   }

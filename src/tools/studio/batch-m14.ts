@@ -1,0 +1,103 @@
+import type { ToolDefinition } from '../../types/tool';
+
+const tools: ToolDefinition[] = [
+  {
+    slug: 'loan-planner',
+    category: 'utilities',
+    milestone: 'M14',
+    keywords: ['loan', 'planner'],
+    load: () => import('./Finance'),
+  },
+  {
+    slug: 'sip-tracker',
+    category: 'business',
+    milestone: 'M14',
+    keywords: ['sip', 'tracker'],
+    load: () => import('./Tracker'),
+  },
+  {
+    slug: 'subscription-manager',
+    category: 'business',
+    milestone: 'M14',
+    keywords: ['subscription', 'manager'],
+    load: () => import('./Tracker'),
+  },
+  {
+    slug: 'habit-tracker',
+    category: 'utilities',
+    milestone: 'M14',
+    keywords: ['habit', 'tracker'],
+    load: () => import('./Tracker'),
+  },
+  {
+    slug: 'daily-planner',
+    category: 'utilities',
+    milestone: 'M14',
+    keywords: ['daily', 'planner'],
+    load: () => import('./Tracker'),
+  },
+  {
+    slug: 'water-intake',
+    category: 'utilities',
+    milestone: 'M14',
+    keywords: ['water', 'intake', 'tracker'],
+    load: () => import('./Tracker'),
+  },
+  {
+    slug: 'nutrition-planner',
+    category: 'utilities',
+    milestone: 'M14',
+    keywords: ['nutrition', 'planner'],
+    load: () => import('./Tracker'),
+  },
+  {
+    slug: 'body-measurements',
+    category: 'utilities',
+    milestone: 'M14',
+    keywords: ['body', 'measurements'],
+    load: () => import('./Tracker'),
+  },
+  {
+    slug: 'resume-builder',
+    category: 'business',
+    milestone: 'M14',
+    keywords: ['resume', 'builder'],
+    load: () => import('./Designer'),
+  },
+  {
+    slug: 'certificate-maker',
+    category: 'design',
+    milestone: 'M14',
+    keywords: ['certificate', 'maker'],
+    load: () => import('./Designer'),
+  },
+  {
+    slug: 'brand-kit',
+    category: 'design',
+    milestone: 'M14',
+    keywords: ['brand', 'kit'],
+    load: () => import('./Designer'),
+  },
+  {
+    slug: 'social-templates',
+    category: 'social',
+    milestone: 'M14',
+    keywords: ['social', 'templates'],
+    load: () => import('./Designer'),
+  },
+  {
+    slug: 'sql-sandbox',
+    category: 'developer',
+    milestone: 'M14',
+    keywords: ['sql', 'sandbox'],
+    load: () => import('./Sql'),
+  },
+  {
+    slug: 'schema-designer',
+    category: 'developer',
+    milestone: 'M14',
+    keywords: ['schema', 'designer'],
+    load: () => import('./Schema'),
+  },
+];
+export default tools;

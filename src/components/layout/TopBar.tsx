@@ -1,7 +1,7 @@
 import '../../styles/navigation.css';
 import { useRef, useEffect, useState, type ReactNode } from 'react';
 import {
-  Globe,
+  House, Globe,
   Search,
   Clock,
   Star,
@@ -61,6 +61,12 @@ export function TopBar({
   return (
     <>
       <CategoryPicker picker={picker} route={route} onNavigate={onNavigate} />
+      {!(isToolRoute && focus) && route.kind!=='space' && <nav className="mobile-dock" aria-label="Quick navigation">
+        <button aria-current={route.kind==='home'?'page':undefined} onClick={()=>onNavigate('/')}><House/>Dashboard</button>
+        <button aria-haspopup="dialog" aria-current={['category','tool','directory'].includes(route.kind)?'page':undefined} onClick={()=>picker.current?.showModal()}><LayoutGrid/>Tools</button>
+        <button aria-current={route.kind==='recent'?'page':undefined} onClick={()=>onNavigate('/recent/')}><Clock/>{t('nav.recent')}</button>
+        <button aria-current={route.kind==='favorites'?'page':undefined} onClick={()=>onNavigate('/favorites/')}><Star/>{t('nav.favorites')}</button>
+      </nav>}
       <header className="xvo-nav" style={focus && isToolRoute ? { display: 'none' } : undefined}>
         <button className="xvo-brand" onClick={() => onNavigate('/')} aria-current={route.kind === 'home' ? 'page' : undefined}>
           <img alt="" src="/xvo.svg" width="28" height="28" />

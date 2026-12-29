@@ -1,0 +1,58 @@
+{
+  "loan-planner": {
+    "name": "Loan Planner",
+    "shortDesc": "Compare monthly payments and interest with a regular extra payment."
+  },
+  "sip-tracker": {
+    "name": "SIP Tracker",
+    "shortDesc": "Record investments and current values to monitor gains over time."
+  },
+  "subscription-manager": {
+    "name": "Subscription Manager",
+    "shortDesc": "Track renewal dates and monthly and annual subscription costs."
+  },
+  "habit-tracker": {
+    "name": "Habit Tracker",
+    "shortDesc": "Check off daily habits and see completion streaks."
+  },
+  "daily-planner": {
+    "name": "Daily Planner",
+    "shortDesc": "Schedule and complete tasks by day and time."
+  },
+  "water-intake": {
+    "name": "Water Intake Tracker",
+    "shortDesc": "Log water in milliliters against a personal daily goal."
+  },
+  "nutrition-planner": {
+    "name": "Nutrition Planner",
+    "shortDesc": "Plan meals with calories and protein totals for each day."
+  },
+  "body-measurements": {
+    "name": "Body Measurements",
+    "shortDesc": "Record weight, waist and chest measurements over time."
+  },
+  "resume-builder": {
+    "name": "Resume Builder",
+    "shortDesc": "Build a résumé with contact details, experience, skills and education."
+  },
+  "certificate-maker": {
+    "name": "Certificate Maker",
+    "shortDesc": "Create a personalized award certificate for print or download."
+  },
+  "brand-kit": {
+    "name": "Brand Kit",
+    "shortDesc": "Preview a wordmark, typeface and brand palette together."
+  },
+  "social-templates": {
+    "name": "Social Templates",
+    "shortDesc": "Design a square post, story or landscape announcement."
+  },
+  "sql-sandbox": {
+    "name": "SQL Sandbox",
+    "shortDesc": "Run SQLite queries against a temporary database in this browser."
+  },
+  "schema-designer": {
+    "name": "Schema Designer",
+    "shortDesc": "Design related tables with primary and foreign keys and export SQLite code."
+  }
+}
