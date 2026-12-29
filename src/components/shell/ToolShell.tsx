@@ -199,14 +199,6 @@ export function ToolShell({
       <div className="flex flex-col min-h-[calc(100dvh-116px)]">
         {/* Interactive Workspace */}
         <section data-slug={tool.slug} aria-label={meta.name} className="tool-workspace flex-1 p-3 sm:p-5">
-          {['monthly-expenses', 'bmi-calculator', 'age-calculator'].includes(tool.slug) && (
-            <nav className="kit-segments utility-links" aria-label="Personal tools">
-              {['monthly-expenses', 'bmi-calculator', 'age-calculator'].map(slug => (
-                <button key={slug} type="button" data-tool={slug} aria-current={slug === tool.slug ? 'page' : undefined}
-                  onClick={() => onNavigate('/tools/' + slug + '/')}>{toolMeta(slug).name}</button>
-              ))}
-            </nav>
-          )}
           <ToolErrorBoundary slug={tool.slug}>
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">

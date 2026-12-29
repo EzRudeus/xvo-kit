@@ -1,0 +1,80 @@
+.monthly-ledger {
+  container: ledger / inline-size;
+  max-width: 1480px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ledger-desk {
+  display:grid; gap:16px; align-items:start;
+  grid-template-columns:minmax(265px,1fr) minmax(350px,1.4fr) minmax(250px,.94fr);
+}
+.ledger-desk * { min-width:0 }
+.ledger-editor,.ledger-box,.ledger-settings,.monthly-ledger form,.monthly-ledger label {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
+}
+.ledger-box,.ledger-settings,.ledger-preview {
+  padding:16px; background:var(--paper); border:var(--border); border-radius:14px;
+}
+.monthly-ledger label { font-size:13px; font-weight:650; gap:6px }
+.monthly-ledger :is(input:not([type=checkbox]),select) {
+  width:100%; max-width:100%; height:40px; padding:0 10px;
+  font:inherit; border:var(--border); border-radius:6px; background:var(--bg); color:var(--ink);
+}
+.monthly-ledger input[type=checkbox] { width:18px; height:18px }
+.monthly-ledger .kit-segments { display:grid; grid-template-columns:1fr 1fr }
+.ledger-budget button { background:var(--mint); border:var(--border) }
+.ledger-settings h3,.ledger-row { border-top:var(--border); padding-top:12px }
+.ledger-settings h3:first-child { padding:0; border:0 }
+.ledger-row,.ledger-foot,.ledger-heading,.ledger-check,.ledger-foot [role=status] {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between;
+}
+.ledger-row { font-size:13px }
+.ledger-row div { flex:1 1 90px }
+.ledger-row small { display:block }
+.monthly-ledger .ledger-row button { padding:8px }
+.ledger-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.monthly-ledger .ledger-grid button {
+  display:flex; flex-direction:column; align-items:start; justify-content:center;
+  gap:6px; padding:10px; text-align:left; border:var(--border); background:var(--bg); font-size:12px;
+}
+.ledger-grid button svg { color:var(--lime) }
+.ledger-grid button[aria-pressed=true] { outline:2px solid var(--lime); outline-offset:-2px; background:var(--mint) }
+.ledger-grid button:last-child { grid-column:1/-1; flex-direction:row; align-items:center; border-style:dashed }
+.ledger-preview { padding:0; overflow:hidden }
+.ledger-preview>h3 { padding:10px 16px; font-size:13px; color:var(--muted) }
+.monthly-ledger .ledger-sheet {
+  background:white; color:#151515; padding:clamp(16px,2cqi,36px);
+  font:14px/1.45 Arial,sans-serif; font-variant-numeric:tabular-nums; min-height:520px;
+}
+.ledger-heading { border-bottom:3px solid; padding:10px 0 22px; align-items:start }
+.ledger-sheet .ledger-heading h2 { font:900 clamp(24px,2.6cqi,40px)/1.06 Arial,sans-serif; text-transform:uppercase; letter-spacing:-.04em; color:#111 }
+.ledger-heading span { text-align:right; font-weight:bold }
+.ledger-summary { display:flex; flex-wrap:wrap; gap:12px; margin:22px 0; font-size:12px }
+.ledger-summary div { flex:1 1 76px }
+.ledger-summary b { display:block; font-size:14px }
+.ledger-sheet table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px }
+.ledger-sheet :is(td,th) { padding:10px 5px; text-align:left; vertical-align:top; border-bottom:1px solid #ddd; color:#151515; background:white }
+.ledger-sheet thead th { background:#141414; color:white; text-transform:uppercase; font-size:11px }
+.ledger-sheet thead th:first-child { width:40px }
+.ledger-sheet thead th:last-child { width:35% }
+.ledger-sheet tr>:last-child:not(:only-child) { text-align:right }
+.ledger-sheet td span { display:block; font-size:12px; color:#595959 }
+.ledger-sheet tfoot { border-top:2px solid; font-weight:bold }
+.ledger-check { margin-top:24px }
+.ledger-foot { padding:12px 0; font-size:13px }
+.ledger-foot button { text-decoration:underline }
+@container ledger (max-width:940px) {
+  .ledger-desk { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) }
+  .ledger-settings { grid-column:1/-1; grid-row:1 }
+  .ledger-settings .ledger-budget { grid-template-columns:1fr 1fr auto; align-items:end }
+  .ledger-grid { grid-template-columns:repeat(auto-fit,minmax(118px,1fr)) }
+}
+@container ledger (max-width:660px) {
+  .ledger-desk,.ledger-settings .ledger-budget { grid-template-columns:minmax(0,1fr) }
+  .ledger-settings { grid-row:auto }
+  .ledger-sheet { min-height:0 }
+  .monthly-ledger :is(input:not([type=checkbox]),select,button) { min-height:44px }
+  .monthly-ledger :is(input:not([type=checkbox]),select) { font-size:16px }
+  .ledger-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ledger-box,.ledger-settings { padding:12px }
+}

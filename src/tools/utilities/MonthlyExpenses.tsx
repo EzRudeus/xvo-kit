@@ -1,3 +1,4 @@
+import './monthly.css';
 import { useState, type FormEvent } from 'react';
 import { Banknote, HeartPulse, ShoppingBasket, ReceiptText, Shapes, Plus, Pencil, Trash2 } from 'lucide-react';
 import { cents, totals } from './monthly-ledger.mjs';
@@ -97,16 +98,62 @@ export default function MonthlyExpenses() {
     </section>;
   }
 
+  const period = new Date(month+'-01T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const completed = tasks.filter(t=>t.done).length;
   return <div className="monthly-ledger">
-    <header>
-      <div><h2>Monthly expenses</h2><p>Records stay in this browser. Clearing local data erases them.</p></div>
+    <div className="ledger-desk">
+      <div className="ledger-editor">
+      <section className="ledger-box" id="monthly-form">
+        <div className="kit-segments">{['Expense','To-do'].map((label,i)=>
+          <button key={label} disabled={!!editing} aria-pressed={task===Boolean(i)} onClick={()=>setTask(Boolean(i))}>{label}</button>)}</div>
+        <form key={month+(editing?.id ?? String(task))} onSubmit={submit}>
+          <label>Category<select value={category} onChange={e=>choose(e.target.value)}>
+            {book.categories.map(name=><option key={name}>{name}</option>)}
+          </select></label>
+          <label>{task?'Task':'Description'}<input name="title" maxLength={100} required defaultValue={editing?.title}/></label>
+          {!task && <label>Amount<input name="amount" inputMode="decimal" placeholder="0.00" required defaultValue={editing ? editing.amount/100 : ''}/></label>}
+          <label>{task?'Due date':'Date'}<input name="date" type="date" required defaultValue={editing?.date ?? first}/></label>
+          <button className="ledger-primary">{editing?'Save changes':task?'Add task':'Add expense'}</button>
+          {editing && <button type="button" onClick={()=>edit(undefined)}>Cancel</button>}
+        </form>
+      </section>
+
+        {renderList(expenses,'Expenses')}
+        {renderList(tasks,'Tasks')}
+      </div>
+      <section className="ledger-preview">
+        <h3>Preview</h3>
+        <article className="ledger-sheet">
+          <div className="ledger-heading"><h2>Expense<br/>report</h2><span>{period}<br/>{current.currency}</span></div>
+          <div className="ledger-summary">
+            <div>Budget<b>{money(current.budget)}</b></div>
+            <div>Spent<b>{money(summary.spent)}</b></div>
+            <div>{summary.remaining < 0 ? 'Over budget' : 'Remaining'}<b>{money(Math.abs(summary.remaining))}</b></div>
+          </div>
+          <table aria-label="Monthly expenses">
+            <thead><tr><th>Day</th><th>Description</th><th>Amount</th></tr></thead>
+            <tbody>
+            {!expenses.length && <tr><td colSpan={3}>Add an expense to start your report.</td></tr>}
+            {expenses.map(row=><tr key={row.id}>
+              <td>{row.date.slice(8)}</td><td>{row.title}<span>{row.category}</span></td><td>{money(row.amount)}</td>
+            </tr>)}
+            </tbody>
+            <tfoot><tr><th colSpan={2}>Total</th><td>{money(summary.spent)}</td></tr></tfoot>
+          </table>
+          <div className="ledger-check">Tasks completed <b>{completed} / {tasks.length}</b></div>
+        </article>
+      </section>
+      <section className="ledger-settings">
+        <h3>Report settings</h3>
+        <label>Month
       <input aria-label="Month" type="month" value={month} onChange={e => {
         const next = e.target.value;
         if (/^\d{4}-(0[1-9]|1[0-2])$/.test(next)) {
           setMonth(next); edit(undefined); undo(undefined); say('');
         }
       }}/>
-    </header>
+
+        </label>
     <form className="ledger-budget" key={month} onSubmit={e => {
       e.preventDefault();
       try { save({...current, budget: cents(String(new FormData(e.currentTarget).get('budget'))) }); }
@@ -118,12 +165,8 @@ export default function MonthlyExpenses() {
       </select></label>
       <button>Set budget</button>
     </form>
-    <div className="ledger-grid">
-      <div className="ledger-box">Budget<strong>{money(current.budget)}</strong></div>
-      <div className="ledger-box">Spent<strong>{money(summary.spent)}</strong></div>
-      <div className="ledger-box">{summary.remaining < 0 ? 'Over budget' : 'Remaining'}<strong>{money(Math.abs(summary.remaining))}</strong></div>
-      <div className="ledger-box">Tasks done<strong>{tasks.filter(x=>x.done).length} / {tasks.length}</strong></div>
-    </div>
+
+        <h3>Categories</h3>
     <div className="ledger-grid" role="group" aria-label="Choose category">
       {book.categories.map((name,i)=>{
         const Icon=icons[i] ?? Banknote;
@@ -141,23 +184,14 @@ export default function MonthlyExpenses() {
     }}>
       <label>Category name<input name="category" maxLength={36} required/></label><button>Add category</button>
     </form>}
-    <div className="ledger-columns">
-      <section className="ledger-box" id="monthly-form">
-        <div className="kit-segments">{['Expense','To-do'].map((label,i)=>
-          <button key={label} disabled={!!editing} aria-pressed={task===Boolean(i)} onClick={()=>setTask(Boolean(i))}>{label}</button>)}</div>
-        <form key={month+(editing?.id ?? String(task))} onSubmit={submit}>
-          <h3>{editing?'Edit':'New'} · {category}</h3>
-          <label>{task?'Task':'Description'}<input name="title" maxLength={100} required defaultValue={editing?.title}/></label>
-          {!task && <label>Amount<input name="amount" inputMode="decimal" placeholder="0.00" required defaultValue={editing ? editing.amount/100 : ''}/></label>}
-          <label>{task?'Due date':'Date'}<input name="date" type="date" required defaultValue={editing?.date ?? first}/></label>
-          <button className="ledger-primary">{editing?'Save changes':task?'Add task':'Add expense'}</button>
-          {editing && <button type="button" onClick={()=>edit(undefined)}>Cancel</button>}
-        </form>
+
       </section>
-      <div>{renderList(tasks,'Tasks')}{renderList(expenses,'Expenses')}</div>
     </div>
-    <div role="status">{status}{deleted && <button onClick={()=>{
+    <div className="ledger-foot"><span>{expenses.length} expenses · {money(summary.spent)}</span>
+    <div role="status">{status || (store.blocked ? 'Session only' : 'Stored in this browser')}{deleted && <button onClick={()=>{
       if(save({...current, entries:[deleted,...current.entries]})) undo(undefined);
     }}>Undo delete</button>}</div>
+
+    </div>
   </div>;
 }
