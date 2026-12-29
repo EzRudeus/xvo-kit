@@ -19,7 +19,8 @@ import { Star } from 'lucide-react';
 import type { ToolDefinition } from '../../types/tool';
 import { useT } from '../../i18n';
 import { recordRecentTool, toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import { getCategoryMeta, getRelatedTools } from '../../tools/registry';
+import { getCategoryMeta } from '../../tools/registry';
+import { ToolGuide } from './ToolGuide';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface ToolShellContextValue {
@@ -198,7 +199,7 @@ export function ToolShell({
     [onHeaderActionsChange]
   );
 
-  const related = useMemo(() => getRelatedTools(tool, 6), [tool]);
+
   const meta = toolMeta(tool.slug);
 
   return (
@@ -235,75 +236,7 @@ export function ToolShell({
           </ToolErrorBoundary>
         </section>
 
-        {/* 3-Step How To Use + 6 Related Tools */}
-        <div className="px-4 sm:px-6 py-8 max-w-6xl w-full mx-auto space-y-8">
-          <section
-            aria-labelledby="how-to-use-heading"
-            className="p-5 sm:p-6 bg-[var(--surface)] jk-surface"
-          >
-            <h2 id="how-to-use-heading" className="text-lg font-extrabold uppercase tracking-tight mb-4">
-              {t('toolShell.howToUseHeading')} · {meta.name}
-            </h2>
-            <p className="text-sm text-[var(--ink-muted)] mb-5">{meta.shortDesc}</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[
-                { title: t('toolShell.step1Title'), desc: t('toolShell.step1Desc') },
-                { title: t('toolShell.step2Title'), desc: t('toolShell.step2Desc') },
-                { title: t('toolShell.step3Title'), desc: t('toolShell.step3Desc') }
-              ].map((step) => (
-                <div
-                  key={step.title}
-                  className="p-4 bg-[var(--bg-subtle)]"
-                  style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
-                >
-                  <h3 className="text-sm font-extrabold mb-1">{step.title}</h3>
-                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {related.length > 0 && (
-            <section id="related-tools" aria-labelledby="related-tools-heading" className="space-y-4">
-              <h2 id="related-tools-heading" className="text-lg font-extrabold uppercase tracking-tight">
-                {t('toolShell.relatedHeading')}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {related.map((rel) => {
-                  const relCat = getCategoryMeta(rel.category);
-                  const relMeta = toolMeta(rel.slug);
-                  return (
-                    <button
-                      key={rel.slug}
-                      type="button"
-                      onClick={() => onNavigate(`/tools/${rel.slug}/`)}
-                      className="p-4 text-start bg-[var(--surface)] jk-tactile cursor-pointer space-y-1.5"
-                      style={{ borderRadius: 'var(--radius-md)' }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-6 h-6 shrink-0 inline-flex items-center justify-center"
-                          style={{
-                            backgroundColor: relCat.accentVar,
-                            color: '#111111',
-                            border: '1.5px solid #111111',
-                            borderRadius: '5px'
-                          }}
-                        >
-                          <CategoryIcon category={rel.category} className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="font-extrabold text-sm truncate">{relMeta.name}</span>
-                      </div>
-                      <p className="text-xs text-[var(--ink-muted)] line-clamp-2">
-                        {relMeta.shortDesc}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-        </div>
+        <ToolGuide tool={tool} onNavigate={onNavigate} />
         <ToolStatus slug={tool.slug} status={statusText}/>
       </div>
     </ToolShellContext.Provider>

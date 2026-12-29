@@ -77,3 +77,18 @@ body {overflow-x:clip}
 .language-options small{color:var(--muted);font-size:11px}
 .xvo-nav .language-options svg{display:block}
 @media(max-width:600px){.xvo-language .language-options{position:fixed;inset-inline-end:10px;top:60px}}
+
+/* Keep the wide monogram proportional in both navigation surfaces. */
+.xvo-nav .xvo-brand img, .xvo-categories h2 img {
+  width: 44px;
+  height: auto;
+  aspect-ratio: 32 / 17;
+}
+.xvo-nav .xvo-brand {
+  font-family: system-ui, sans-serif;
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+@media (max-width: 600px) {
+  .xvo-nav .xvo-brand img { width: 34px; }
+}

@@ -1,0 +1,23 @@
+.kit-guide {width:min(100%,1080px);margin:0 auto;padding:48px clamp(16px,4vw,48px);font-family:system-ui,sans-serif;overflow-wrap:anywhere}
+.kit-guide section+section {margin-top:40px}
+.kit-guide h2 {font:750 22px/1.2 system-ui,sans-serif;letter-spacing:-.035em;margin-bottom:16px}
+.kit-guide #how-to-use-heading {font-size:clamp(26px,4vw,40px);letter-spacing:-.05em;margin-top:8px}
+.kit-guide small,.kit-guide p {color:var(--ink-muted);line-height:1.6}
+.kit-guide section>p {max-width:72ch}
+.kit-guide ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+.kit-guide li,.kit-guide button {font:inherit}
+.kit-guide ol li,.kit-guide section button {border:1px solid color-mix(in srgb,currentColor 16%,transparent);background:var(--surface);border-radius:14px;padding:20px}
+.kit-guide ol span {display:grid;place-items:center;width:32px;height:32px;border-radius:5px;color:#131313;font-weight:750}
+.kit-guide h3 {margin:12px 0 4px;font-weight:700}
+.kit-guide li p,.kit-guide .guide-topics,.kit-guide ul {font-size:14px}
+.kit-guide ul,.kit-guide section>div {display:flex;flex-wrap:wrap;gap:8px}
+.kit-guide ul {margin-top:20px;gap:8px 32px}
+.kit-guide ul li::before {content:'✓';margin-inline-end:8px}
+.kit-guide section button {border-radius:9px;padding:8px 12px;font:650 13px/1.35 system-ui,sans-serif;cursor:pointer;transition:border-color .15s}
+.kit-guide section button:is(:hover,:focus-visible){border-color:currentColor}
+@media(max-width:740px){
+.kit-guide ol {grid-template-columns:1fr;gap:12px}
+.kit-guide ol li {padding:16px}
+.kit-guide section button {min-height:44px}
+.kit-guide ul {flex-direction:column}
+}
