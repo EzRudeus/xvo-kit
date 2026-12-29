@@ -25,7 +25,10 @@ export async function toolPreloads(root, manifest) {
           const target = (body?.callee?.object ?? body)?.source?.value;
           if (slug && target) {
             const id = path.posix.join('src/tools', category.name, target);
-            const entry = manifest[id + '.tsx'] ?? manifest[id + '.ts'];
+            // Vite may promote a dynamic entry to a shared chunk when an exporter imports it.
+            const entry = manifest[id + '.tsx'] ?? manifest[id + '.ts'] ??
+              Object.values(manifest).find(chunk => chunk.name === path.posix.basename(id) &&
+                chunk.file.endsWith('.js') && chunk.isDynamicEntry);
             if (entry) links.set('/tools/' + slug + '/', preloadTags(entry, manifest));
           }
         }

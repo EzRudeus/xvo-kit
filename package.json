@@ -47,6 +47,7 @@
     "react": "latest",
     "react-dom": "latest",
     "sql-formatter": "latest",
+    "sql.js": "^1.14.1",
     "turndown": "latest",
     "upng-js": "latest"
   },

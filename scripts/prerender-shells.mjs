@@ -1,5 +1,6 @@
 import { toolPreloads } from './tool-preloads.mjs';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,7 +76,7 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle?.replaceAll('XVO Kit','XVOKIT') || 'XVOKIT — 550 Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle?.replaceAll('XVO Kit','XVOKIT') || 'XVOKIT — 564 Free Offline Browser Tools',
       description:
         dict?.meta?.homeDescription ||
         'Edit images, work with PDFs and convert files in your browser. Network tools and paired transfers connect when you use them.'
@@ -89,7 +90,7 @@ function getMetaForRoute(route, locale) {
       title: `${name} — XVOKIT`,
       description:
         toolEntry?.shortDesc ||
-        `Free offline ${name} running directly in your browser with XVOKIT. Nothing leaves your device.`
+        `Open ${name} in your browser with XVOKIT. No account needed.`
     };
   }
   const pageKey = route.replace(/^\/|\/$/g, '');
@@ -101,7 +102,7 @@ function getMetaForRoute(route, locale) {
     titleCaseSlug(pageKey);
   return {
     title: `${label} — XVOKIT`,
-    description: `${label} on XVOKIT — 550 private, 100% offline browser tools.`
+    description: `${label} on XVOKIT — 564 free browser tools.`
   };
 }
 
@@ -124,13 +125,22 @@ function renderShellHtml(route, locale) {
   let html = template;
   if (preloads.has(route)) html = html.replace('</head>', preloads.get(route) + '\n  </head>');
   html = html.replace(/<html[^>]*>/i, `<html data-theme="dark" lang="${locale}" dir="${dir}">`);
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('549','550').replaceAll('ToolBox','XVOKIT').replace('548+', '550'))}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('549','564').replaceAll('ToolBox','XVOKIT').replace('548+', '564'))}</title>`);
 
+  const schema = JSON.stringify({
+    '@context':'https://schema.org', '@type':route.startsWith('/tools/')?'WebApplication':'WebPage',
+    name:title.split(' — ')[0], description, url:canonicalUrl, inLanguage:locale,
+    ...(route.startsWith('/tools/') ? {operatingSystem:'Any',applicationCategory:'UtilitiesApplication',
+      offers:{'@type':'Offer',price:0,priceCurrency:'USD'}} : {})
+  }).replaceAll('<','\\u003c');
   const seoBlock = [
+    '<script type="application/ld+json">'+schema+'</script>',
+    '<meta name="twitter:card" content="summary_large_image" />',
+    privatePages.has(route)?'<meta name="robots" content="noindex,follow" />':'',
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${escapeHtml(title.replaceAll('549','550').replaceAll('ToolBox','XVOKIT').replace('548+', '550'))}" />`,
+    `<meta property="og:title" content="${escapeHtml(title.replaceAll('549','564').replaceAll('ToolBox','XVOKIT').replace('548+', '564'))}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`,
@@ -141,9 +151,15 @@ function renderShellHtml(route, locale) {
   html = html.replace(/<meta\s+name="description"[^>]*>/gi, '');
   html = html.replace(/<link\s+rel="canonical"[^>]*>/gi, '');
   html = html.replace(/<\/head>/i, `    ${seoBlock}\n  </head>`);
-  return html;
+  const links = route==='/all-tools/' ? routes.filter(p=>p.startsWith('/tools/')).map(p=>
+    '<a href="'+(locale==='en'?'':'/'+locale)+p+'">'+escapeHtml(getMetaForRoute(p,locale).title.split(' — ')[0])+'</a>').join(' · ') : '<a href="'+(locale==='en'?'':'/'+locale)+'/all-tools/">All tools</a>';
+  return html.replace('<div id="root"></div>', '<div id="root"><noscript><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(description)+'</p>'+links+'</noscript></div>');
 }
 
+const privatePages = new Set(['/settings/','/recent/','/favorites/']);
+const urls = routes.filter(route=>!privatePages.has(route)).map(route=>'<url><loc>'+SITE_ORIGIN+route+'</loc></url>');
+fs.writeFileSync(path.join(distDir,'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join('')+'</urlset>');
+fs.writeFileSync(path.join(distDir,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+SITE_ORIGIN+'/sitemap.xml\n');
 let shellCount = 0;
 for (const locale of allLocales) {
   for (const route of routes) {
@@ -161,7 +177,7 @@ fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, '404.html')
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 // Collect built asset URLs for precache manifest
-const precacheUrls = ['/', '/index.html', '/404.html', '/xvo.svg', '/favicon.ico', '/playground.html', '/initial-theme.js', '/manifest.webmanifest'];
+const precacheUrls = ['/', '/index.html', '/404.html', '/xvo.svg', '/favicon.ico', '/logo.png', '/og.png', '/playground.html', '/initial-theme.js', '/manifest.webmanifest', '/changelog.html'];
 const assetsDir = path.join(distDir, 'assets');
 if (fs.existsSync(assetsDir)) {
   for (const f of fs.readdirSync(assetsDir)) {
@@ -169,30 +185,63 @@ if (fs.existsSync(assetsDir)) {
   }
 }
 
+const fingerprints = {};
+for (const dir of ['tex','pdfjs','icons']) {
+  const base = path.join(distDir,dir);
+  if (!fs.existsSync(base)) continue;
+  for (const file of fs.readdirSync(base,{recursive:true})) {
+    const source=path.join(base,file);
+    if (!fs.statSync(source).isFile()) continue;
+    const url='/'+dir+'/'+file.split(path.sep).join('/');
+    fingerprints[url]=createHash('sha256').update(fs.readFileSync(source)).digest('hex');
+    precacheUrls.push(url);
+  }
+}
 const startup = precacheUrls;
 fs.writeFileSync(path.join(distDir,'offline-assets.json'), JSON.stringify(precacheUrls))
 const swSource = `const CACHE_NAME = 'xvo-kit-${Date.now()}';
-const PRECACHE_URLS = ${JSON.stringify(startup, null, 2)};
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
-  );
+const PRECACHE_URLS = ${JSON.stringify(startup)};
+const versions = ${JSON.stringify(fingerprints)};
+let saving;
+function fillLibrary(port) {
+  if (saving) return saving;
+  saving=(async()=>{
+    const cache=await caches.open(CACHE_NAME);
+    const prior=(await caches.keys()).filter(k=>k.startsWith('xvo-kit-') && k!==CACHE_NAME).pop();
+    const old=prior && await caches.open(prior);
+    const previous=await old?.match('/__asset_versions');
+    const known=previous ? await previous.json() : {};
+    const missing=PRECACHE_URLS.slice();
+    let completed=0, failed=0;
+    async function take() {
+      while(missing.length) {
+        const url=missing.shift();
+        try {
+          if(!await cache.match(url)) {
+            const reuse=url.startsWith('/assets/') || (versions[url] && known[url]===versions[url]);
+            const hit=reuse && await old?.match(url);
+            if(hit) await cache.put(url,hit);
+            else await cache.add(new Request(url,{priority:'low'}));
+          }
+        }catch{failed++}
+        completed++;
+        if(completed%10===0) port?.postMessage(Math.min(99, Math.floor(100*completed/PRECACHE_URLS.length)));
+      }
+    }
+    await Promise.all(Array.from({length:8},take));
+    await cache.put('/__asset_versions',new Response(JSON.stringify(versions)));
+    if(!await cache.match('/index.html')) throw Error('Missing offline shell');
+    return failed?-1:100;
+  })().finally(()=>{saving=undefined});
+  return saving;
+}
+self.addEventListener('install', event=>{
+  event.waitUntil(fillLibrary().then(()=>self.skipWaiting()));
 });
-
 self.addEventListener('message',event=>{
   if(event.data!=='save-library'||!event.ports.length)return;
   const port=event.ports[0];
-  event.waitUntil((async()=>{
-    try{
-      const urls=await (await fetch('/offline-assets.json',{cache:'no-store'})).json();
-      const cache=await caches.open(CACHE_NAME);
-      for(let i=0;i<urls.length;i+=3){
-        await Promise.all(urls.slice(i,i+3).map(async url=>{if(!await cache.match(url))await cache.add(url)}));
-        port.postMessage(Math.min(100,Math.floor((i+3)*100/urls.length)));
-      }
-    }catch{port.postMessage(-1)}
-  })());
+  event.waitUntil(fillLibrary(port).then(n=>port.postMessage(n),()=>port.postMessage(-1)));
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -215,6 +264,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/initial-theme.js' ||
     url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/changelog.html' ||
     url.pathname === '/playground.html' ||
     url.pathname === '/xvo.svg' ||
     url.pathname === '/favicon.ico' ||
@@ -223,7 +273,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isStatic) {
     event.respondWith(
-      caches.match(req).then((cached) => {
+      caches.match(req,{cacheName:CACHE_NAME}).then((cached) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
           if (res && res.ok) {

@@ -4,7 +4,7 @@ import Workspace from '../../flow/Workspace';
 import { useRef, useState } from 'react';
 import { ClipboardPaste, Plus, Star } from 'lucide-react';
 import { useT } from '../../i18n';
-import { toggleFavorite, useFavorites } from '../../state/favorites-recents';
+import { toggleFavorite, useFavorites, useRecents } from '../../state/favorites-recents';
 import { getToolBySlug, getCategoryMeta } from '../../tools/registry';
 
 import { CategoryIcon } from '../layout/Icons';
@@ -18,12 +18,14 @@ export interface HomePageProps {
 export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageProps) {
   const { t, toolMeta } = useT();
   const favorites = useFavorites();
+  const recent = useRecents();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const featuredTools = [
     ...new Set([
       ...favorites,
+      ...recent.slice(0,4).map(row=>row.slug),
       'image-compress',
       'image-resize',
       'pdf-merge',
@@ -165,7 +167,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
       {featuredTools.length > 0 && (
         <section aria-labelledby="featured-tools-heading" className="space-y-4">
           <h2 id="featured-tools-heading" className="text-xl font-black uppercase tracking-tight">
-            {t('home.popularHeading')}
+            {recent.length || favorites.length ? 'Quick access' : t('home.popularHeading')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {featuredTools.map((tool) => {

@@ -23,6 +23,9 @@ const sections = CATEGORY_METAS.map((cat) => {
   const tools = getToolsByCategory(cat.id);
   const priority = resolve([
     ...(cat.id === 'utilities' ? ['monthly-expenses','bmi-calculator','age-calculator'] : []),
+    ...(cat.id === 'business' ? ['subscription-manager','sip-tracker','resume-builder'] : []),
+    ...(cat.id === 'developer' ? ['sql-sandbox','schema-designer','http-client'] : []),
+    ...(cat.id === 'design' ? ['brand-kit','certificate-maker'] : []),
     ...picks,
     'unit-converter',
     'zip-extractor',

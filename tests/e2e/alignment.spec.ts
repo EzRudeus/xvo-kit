@@ -32,7 +32,7 @@ test('Dashboard stays on one navbar row and returns to home', async ({ page }) =
   for (const width of [1440, 941, 940, 768, 541, 540, 390, 320]) {
     await page.setViewportSize({ width, height: 840 });
     const size = await nav.evaluate(bar => ({
-      height: bar.offsetHeight,
+      height: bar.getBoundingClientRect().height,
       overflow: bar.scrollWidth - bar.clientWidth,
       labelSize: parseFloat(getComputedStyle(bar.querySelector('.xvo-brand')!).fontSize)
     }));
