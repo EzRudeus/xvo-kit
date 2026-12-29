@@ -398,9 +398,9 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                     onChange={(e) => setTargetPercentile(Number(e.target.value))}
                     className="w-full"
                   />
-                  <div className="flex items-center gap-2 text-xs font-bold">
+                  <div className="flex flex-col items-stretch sm:flex-row sm:items-center gap-2 text-xs font-bold">
                     <span>Method:</span>
-                    <select aria-label="Interpolation method" value={pctMethod} onChange={(e) => setPctMethod(e.target.value as PercentileMethod)} className="jk-select py-1 text-xs">
+                    <select aria-label="Interpolation method" value={pctMethod} onChange={(e) => setPctMethod(e.target.value as PercentileMethod)} className="jk-select min-w-0 py-1 text-xs">
                       <option value="linear">Linear Interpolation (R-7 / Excel)</option>
                       <option value="nearest">Nearest Rank</option>
                       <option value="lower">Lower</option>

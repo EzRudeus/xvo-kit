@@ -215,7 +215,7 @@ export function PasswordInput({
 }) {
   const [visible, setVisible] = useState(false);
   return (
-    <div className="relative flex items-center flex-1 min-w-[200px]">
+    <div className="relative flex items-center flex-auto min-w-0">
       <input
         id={id}
         type={visible ? 'text' : 'password'}

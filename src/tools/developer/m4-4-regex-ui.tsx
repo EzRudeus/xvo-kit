@@ -432,14 +432,14 @@ export function RegexSplitterView({ initialFile, onClearInitialFile }: ToolCompo
     <div className="max-w-7xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-1.5 text-xs font-bold flex-1 min-w-[220px]">
+          <label className="inline-flex flex-col items-stretch sm:flex-row sm:items-center gap-1.5 text-xs font-bold flex-1 basis-64 min-w-0">
             <span>Delimiter Regex:</span>
             <input
               type="text"
               aria-label="Delimiter regex"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
-              className="jk-input font-mono-jk text-xs py-1"
+              className="jk-input min-w-0 font-mono-jk text-xs py-1"
             />
           </label>
           <select aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as 'lines' | 'json' | 'csv')} className="jk-select py-1 text-xs">

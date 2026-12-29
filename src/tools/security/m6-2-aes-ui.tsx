@@ -89,7 +89,7 @@ export function EncryptTextView({ initialFile, onClearInitialFile }: ToolCompone
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+        <div className="flex flex-col items-stretch sm:flex-row sm:items-center gap-2 flex-1 basis-64 min-w-0">
           <span className="text-xs font-extrabold uppercase whitespace-nowrap">Passphrase:</span>
           <PasswordInput
             id="encrypt-text-password"
@@ -221,7 +221,7 @@ export function DecryptTextView({ initialFile, onClearInitialFile }: ToolCompone
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+        <div className="flex flex-col items-stretch sm:flex-row sm:items-center gap-2 flex-1 basis-64 min-w-0">
           <span className="text-xs font-extrabold uppercase whitespace-nowrap">Passphrase:</span>
           <PasswordInput
             id="decrypt-text-password"
@@ -373,7 +373,7 @@ export function EncryptFileView({ initialFile, onClearInitialFile }: ToolCompone
             <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
             <span><ControlLabel name="Choose File"/></span>
           </ActionBtn>
-          <div className="flex items-center gap-2 flex-1 min-w-[220px]">
+          <div className="flex flex-col items-stretch sm:flex-row sm:items-center gap-2 flex-1 basis-64 min-w-0">
             <span className="text-xs font-extrabold uppercase whitespace-nowrap">Password:</span>
             <PasswordInput
               ariaLabel="File encryption password"
@@ -496,7 +496,7 @@ export function DecryptFileView({ initialFile, onClearInitialFile }: ToolCompone
             <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Open .jkenc File</span>
           </ActionBtn>
-          <div className="flex items-center gap-2 flex-1 min-w-[220px]">
+          <div className="flex flex-col items-stretch sm:flex-row sm:items-center gap-2 flex-1 basis-64 min-w-0">
             <span className="text-xs font-extrabold uppercase whitespace-nowrap">Password:</span>
             <PasswordInput
               ariaLabel="File decryption password"

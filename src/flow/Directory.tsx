@@ -278,6 +278,7 @@ export function Directory({ navigate, full = false }: Props) {
             .toLowerCase()
             .includes(query.trim().toLowerCase()),
         ) && <p>No tools match that search.</p>}
+      {!full && <PrivacyFeature order={privacy.order} tools={privacy.tools} navigate={navigate} />}
       <section className="kit-faq">
         <h2>About XVOKIT</h2>
         <details>
@@ -302,7 +303,6 @@ export function Directory({ navigate, full = false }: Props) {
           </p>
         </details>
       </section>
-      {!full && <PrivacyFeature order={privacy.order} tools={privacy.tools} navigate={navigate} />}
     </div>
   );
 }

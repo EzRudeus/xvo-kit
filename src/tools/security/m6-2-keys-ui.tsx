@@ -387,7 +387,7 @@ export function SshKeyGeneratorView() {
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold">
+        <label className="inline-flex flex-col items-stretch sm:flex-row sm:items-center min-w-0 gap-1.5 text-xs font-bold">
           <span>SSH Key Type:</span>
           <select
             aria-label="SSH key type"
@@ -402,7 +402,7 @@ export function SshKeyGeneratorView() {
             <option value="ecdsa-p384">ecdsa-sha2-nistp384</option>
           </select>
         </label>
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold flex-1 min-w-[200px]">
+        <label className="inline-flex flex-col items-stretch sm:flex-row sm:items-center gap-1.5 text-xs font-bold flex-1 basis-64 min-w-0">
           <span>Comment:</span>
           <input
             type="text"
@@ -410,7 +410,7 @@ export function SshKeyGeneratorView() {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="user@host"
-            className="jk-input py-1 font-mono-jk text-xs"
+            className="jk-input min-w-0 py-1 font-mono-jk text-xs"
           />
         </label>
         <ActionBtn

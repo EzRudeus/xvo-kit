@@ -120,7 +120,7 @@ export function TopBar({
       {isToolRoute && (
         <div className="jk-topbar">
           <div className="flex-1 min-w-0">{toolHeaderSlot}</div>
-          <div className="flex flex-wrap gap-2 items-center">
+          <div className="tool-actions flex flex-wrap gap-2 items-center">
             {toolActionsSlot}
             <button aria-pressed={focus} onClick={() => setFocus(!focus)}>
               {focus ? 'Exit focus' : 'Focus'}
@@ -139,10 +139,10 @@ export function TopBar({
             >
               <ClipboardPaste size={17} />
             </button>
-            {route.kind === 'tool' && route.slug !== 'http-client' && (
-              <span className="jk-pill jk-pill-mint">{t('topBar.localPill')}</span>
-            )}
           </div>
+          {route.kind === 'tool' && route.slug !== 'http-client' && (
+            <span className="jk-pill jk-pill-mint">{t('topBar.localPill')}</span>
+          )}
         </div>
       )}
     </>

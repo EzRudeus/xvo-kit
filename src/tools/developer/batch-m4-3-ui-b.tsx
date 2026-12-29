@@ -102,9 +102,9 @@ export function UrlOrUtmCleanerTool({ mode, initialText }: { mode: 'all-tracking
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-4 jk-surface flex flex-wrap items-center gap-3">
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold flex-1 min-w-[220px]">
+        <label className="inline-flex flex-col items-stretch sm:flex-row sm:items-center gap-1.5 text-xs font-bold flex-1 basis-64 min-w-0">
           <span className="shrink-0">Custom keys:</span>
-          <input type="text" aria-label="Custom query parameter keys to remove" value={customParams} onChange={(e) => setCustomParams(e.target.value)} placeholder="ref, source, affiliate_id" className="jk-input py-1 px-2 font-mono-jk text-xs" />
+          <input type="text" aria-label="Custom query parameter keys to remove" value={customParams} onChange={(e) => setCustomParams(e.target.value)} placeholder="ref, source, affiliate_id" className="jk-input min-w-0 py-1 px-2 font-mono-jk text-xs" />
         </label>
         <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={stripSlash} onChange={(e) => setStripSlash(e.target.checked)} /><span>Trim trailing /</span></label>
         <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={sortParams} onChange={(e) => setSortParams(e.target.checked)} /><span>Sort params</span></label>

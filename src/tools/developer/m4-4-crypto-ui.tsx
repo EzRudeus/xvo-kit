@@ -266,7 +266,7 @@ export function JwtDecoderView() {
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span><ControlLabel name="Clear"/></span>
         </ActionBtn>
-        <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+        <div className="flex flex-wrap items-center gap-2 flex-1 basis-72 min-w-0">
           <KeyRound className="w-4 h-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
           <input
             type="text"
@@ -274,9 +274,9 @@ export function JwtDecoderView() {
             value={secret}
             onChange={(e) => setSecret(e.target.value)}
             placeholder="Optional HMAC secret (HS256/384/512) to verify signature..."
-            className="jk-input py-1 font-mono-jk text-xs"
+            className="jk-input flex-1 min-w-0 py-1 font-mono-jk text-xs"
           />
-          <label className="inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap cursor-pointer">
+          <label className="inline-flex shrink-0 items-center gap-1 text-xs font-bold whitespace-nowrap cursor-pointer">
             <input type="checkbox" checked={secretIsBase64} onChange={(e) => setSecretIsBase64(e.target.checked)} />
             <span>Base64</span>
           </label>
@@ -436,14 +436,14 @@ export function JwtGeneratorView() {
             <option value="HS512">HS512 (HMAC SHA-512)</option>
           </select>
         </label>
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold flex-1 min-w-[220px]">
+        <label className="inline-flex flex-col items-stretch sm:flex-row sm:items-center gap-1.5 text-xs font-bold flex-1 basis-64 min-w-0">
           <span>Secret:</span>
           <input
             type="text"
             aria-label="JWT signing secret"
             value={secret}
             onChange={(e) => setSecret(e.target.value)}
-            className="jk-input py-1 font-mono-jk text-xs"
+            className="jk-input min-w-0 py-1 font-mono-jk text-xs"
           />
         </label>
         <label className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer">

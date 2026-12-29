@@ -67,12 +67,12 @@
   .ledger-desk { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) }
   .ledger-settings { grid-column:1/-1; grid-row:1 }
   .ledger-settings .ledger-budget { grid-template-columns:1fr 1fr auto; align-items:end }
-  .ledger-grid { grid-template-columns:repeat(auto-fit,minmax(118px,1fr)) }
+  .ledger-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
 @container ledger (max-width:660px) {
   .ledger-desk,.ledger-settings .ledger-budget { grid-template-columns:minmax(0,1fr) }
   .ledger-settings { grid-row:auto }
-  .ledger-sheet { min-height:0 }
+  .monthly-ledger .ledger-sheet { min-height:0 }
   .monthly-ledger :is(input:not([type=checkbox]),select,button) { min-height:44px }
   .monthly-ledger :is(input:not([type=checkbox]),select) { font-size:16px }
   .ledger-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }

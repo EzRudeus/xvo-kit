@@ -15,3 +15,40 @@
 .xvo-nav>button[aria-label][data-shortcut]{display:none}
 }
 @media(max-width:374px){.xvo-nav>button.xvo-brand{font-size:0;gap:0}}
+
+/* Allow long titles to wrap independently of each tool's actions. */
+.jk-topbar h1 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  padding-bottom: 0;
+  text-decoration: none;
+}
+.jk-topbar .tool-actions { min-width: 0; }
+.jk-topbar .tool-actions > button { min-height: 36px; }
+.jk-topbar .tool-actions > button:has(svg) { display: grid; place-items: center; min-width: 36px; }
+.jk-topbar .tool-actions > div { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.jk-topbar .jk-pill { justify-self: end; }
+@media (max-width: 940px) {
+  .jk-topbar {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 8px;
+    position: static;
+  }
+  .jk-topbar > div:first-child { grid-column: 1 / -1; }
+  .jk-topbar .tool-actions { gap: 4px; }
+  .jk-topbar .tool-actions > button { min-height: 40px; }
+  .jk-topbar .tool-actions > div button { min-height: 40px; }
+  .jk-topbar .jk-pill { padding-inline: 6px; }
+  .jk-topbar .xvo-related-toggle { min-height: 40px; }
+}
+@media (max-width: 420px) {
+  .jk-topbar .tool-actions > div { gap: 4px; }
+  .jk-topbar .tool-actions > div button { padding-inline: 6px; }
+  .jk-topbar .tool-actions > button { font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .jk-topbar .tool-actions > div button:has(> span:not(:empty)) > svg { display: none; }
+  .jk-topbar .tool-actions > div button { min-width: 44px; padding-inline: 4px; }
+}

@@ -481,7 +481,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3 items-end">
               <div className="space-y-2">
                 <label htmlFor="m51-unit-input" className="block font-mono-jk text-xs font-extrabold uppercase">
                   From Value
