@@ -21,7 +21,7 @@
   font:inherit; border:var(--border); border-radius:6px; background:var(--bg); color:var(--ink);
 }
 .monthly-ledger input[type=checkbox] { width:18px; height:18px }
-.monthly-ledger .kit-segments { display:grid; grid-template-columns:1fr 1fr }
+.monthly-ledger .ledger-switch { display:grid; grid-template-columns:1fr 1fr }
 .ledger-budget button { background:var(--mint); border:var(--border) }
 .ledger-settings h3,.ledger-row { border-top:var(--border); padding-top:12px }
 .ledger-settings h3:first-child { padding:0; border:0 }
@@ -77,4 +77,22 @@
   .monthly-ledger :is(input:not([type=checkbox]),select) { font-size:16px }
   .ledger-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .ledger-box,.ledger-settings { padding:12px }
+}
+.monthly-ledger .ledger-switch { gap:6px }
+.monthly-ledger .ledger-switch button,.monthly-ledger label,.ledger-preview h3,.monthly-ledger .ledger-primary,.ledger-budget button {
+  font:800 12px/1.4 var(--font-mono); text-transform:uppercase;
+}
+.monthly-ledger .ledger-switch button { background:var(--surface); border:var(--border) }
+.monthly-ledger .ledger-switch button[aria-pressed=true] { background:var(--ink);color:var(--surface);text-decoration:none }
+.monthly-ledger :is(.ledger-switch button,.ledger-primary,.ledger-budget button) { border-radius:var(--radius-sm); min-height:40px }
+.monthly-ledger .jk-input,.monthly-ledger .jk-select { text-transform:none; font-size:14px }
+.ledger-preview h3 {display:flex;justify-content:space-between;align-items:center}
+.ledger-preview h3 small {color:var(--lime)}
+.ledger-sheet [data-draft=true] td,.ledger-sheet p[data-draft=true] {background:#fff3c5}
+.ledger-sheet p {color:#151515;padding:6px 0}
+@media(max-width:640px){.monthly-ledger .ledger-switch button{min-height:44px}}
+@container ledger (max-width:660px) {
+  .ledger-editor { display:contents }
+  .ledger-preview { grid-row:2 }
+  .ledger-settings { grid-row:3 }
 }

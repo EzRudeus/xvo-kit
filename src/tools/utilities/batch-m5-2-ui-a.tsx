@@ -1,3 +1,4 @@
+import { bmiBand } from './bmi-age';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Delete, Trash2 } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
@@ -89,11 +90,25 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
     catch (e) { return { error: e instanceof Error ? e.message : 'Invalid expression.', data: null }; }
   }, [slug, expr, angleMode, ans]);
 
+  const [months, setMonths] = useState('0');
+  const [chart, setChart] = useState('');
+  const youth = Number(age) >= 2 && Number(age) < 20;
   const bmiState = useMemo(() => {
     if (slug !== 'bmi-calculator') return null;
-    try { return { error: null, data: calculateBmi(weightKg, resolvedHeightCm) }; }
+    try {
+      const years = Number(age);
+      if (!Number.isInteger(years) || years < 2 || years > 120)
+        throw new Error('Enter a whole age from 2 to 120. BMI is not used here for children under 2.');
+      const data = calculateBmi(weightKg, resolvedHeightCm);
+      if (!youth) return { error: null, data, report: { ...data, ageYears: years } };
+      const ageMonths = years * 12 + Number(months);
+      const category = bmiBand(data.bmi, ageMonths, chart);
+      return { error: null, data: { ...data, category }, report: {
+        bmi: data.bmi, category, ageMonths, chart, reference: 'CDC 2000 BMI-for-age'
+      }};
+    }
     catch (e) { return { error: e instanceof Error ? e.message : 'Invalid measurements.', data: null }; }
-  }, [slug, weightKg, resolvedHeightCm]);
+  }, [slug, weightKg, resolvedHeightCm, age, youth, months, chart]);
 
   const calState = useMemo(() => {
     if (slug !== 'calorie-calculator') return null;
@@ -151,7 +166,7 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
 
   const { copyText, exportObj, status } = useMemo(() => {
     if (sciState?.data) return { copyText: sciState.data.formatted, exportObj: { ...sciState.data, memory, tape }, status: `${angleMode} · = ${sciState.data.formatted}` };
-    if (bmiState?.data) return { copyText: `${formatCleanNumber(bmiState.data.bmi, 1)} (${bmiState.data.category})`, exportObj: bmiState.data, status: `BMI ${formatCleanNumber(bmiState.data.bmi, 1)} · ${bmiState.data.category}` };
+    if (bmiState?.data) return { copyText: `Age ${age}${youth ? "y " + months + "m · " + chart : ""} · BMI ${formatCleanNumber(bmiState.data.bmi, 1)} (${bmiState.data.category})`, exportObj: bmiState.report, status: `BMI ${formatCleanNumber(bmiState.data.bmi, 1)} · ${bmiState.data.category}` };
     if (calState?.data) return { copyText: `${Math.round(calState.data.tdee)} kcal/day (BMR ${Math.round(calState.data.bmr)})`, exportObj: calState.data, status: `TDEE ${Math.round(calState.data.tdee)} kcal/day · BMR ${Math.round(calState.data.bmr)} kcal` };
     if (paceState?.data) return { copyText: `${formatDurationSeconds(paceState.data.paceSecPerKm)} /km (${formatCleanNumber(paceState.data.speedKph, 2)} km/h)`, exportObj: paceState.data, status: `${formatDurationSeconds(paceState.data.paceSecPerKm)} /km · ${formatDurationSeconds(paceState.data.paceSecPerMile)} /mi` };
     if (pctState?.data) return { copyText: formatCleanNumber(pctState.data.primaryValue, 6), exportObj: pctState.data, status: pctState.data.summary };
@@ -278,6 +293,23 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
                 <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Height (in)</span><input type="number" min={0} max={11.9} step="0.5" value={heightIn} onChange={(e) => setHeightIn(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
               </>
             )}
+            {slug === 'bmi-calculator' && <>
+              <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Age (years)</span>
+                <input type="number" min="2" max="120" value={age} onChange={e=>setAge(e.target.value)} className="jk-input font-mono-jk font-bold"/>
+              </label>
+              {youth && <>
+                <label className="space-y-1 block">Additional months
+                  <select className="jk-select w-full" value={months} onChange={e=>setMonths(e.target.value)}>
+                    {Array.from({length:12},(_,i)=><option key={i}>{i}</option>)}
+                  </select>
+                </label>
+                <label className="space-y-1 block">CDC growth chart
+                  <select className="jk-select w-full" value={chart} onChange={e=>setChart(e.target.value)}>
+                    <option value="">Choose by sex</option><option>Boys</option><option>Girls</option>
+                  </select>
+                </label>
+              </>}
+            </>}
             {slug === 'calorie-calculator' && (
               <>
                 <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Age (years)</span><input id="m52-age" type="number" min={10} max={120} value={age} onChange={(e) => setAge(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
@@ -285,14 +317,20 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
               </>
             )}
           </div>
+          {slug === 'bmi-calculator' && <p className="text-xs">Height and weight determine BMI. Ages 2–19 use CDC growth charts. Ages 20 and up use adult ranges. BMI is a screening measure.</p>}
           {bmiState?.error && <M52ErrorBox message={bmiState.error} />}
           {calState?.error && <M52ErrorBox message={calState.error} />}
           {bmiState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Body Mass Index</div><div className="text-3xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.bmi, 1)}</div><div className="font-mono-jk text-xs font-bold mt-1">{bmiState.data.category}</div></div>
+              {youth ? <div className="p-4 jk-surface sm:col-span-1 lg:col-span-3">
+                <strong>CDC BMI-for-age · {chart} · {age} years, {months} months</strong>
+                <p className="text-sm mt-2">This screening range compares BMI with children of the same age and sex. A clinician can interpret growth over time.</p>
+              </div> : <>
               <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Healthy Weight Range</div><div className="text-lg font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.healthyMinKg, 1)}–{formatCleanNumber(bmiState.data.healthyMaxKg, 1)} kg</div><div className="font-mono-jk text-xs mt-1">{formatCleanNumber(bmiState.data.healthyMinLb, 1)}–{formatCleanNumber(bmiState.data.healthyMaxLb, 1)} lb</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">BMI Prime</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.bmiPrime, 2)}</div><div className="font-mono-jk text-xs text-[var(--ink-muted)] mt-1">Ratio to 25.0 upper normal</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Ponderal Index</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.ponderalIndex, 2)}</div><div className="font-mono-jk text-xs text-[var(--ink-muted)] mt-1">kg / m³</div></div>
+              </>}
             </div>
           )}
           {calState?.data && (

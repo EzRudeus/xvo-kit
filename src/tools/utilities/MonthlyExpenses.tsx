@@ -1,5 +1,6 @@
 import './monthly.css';
-import { useState, type FormEvent } from 'react';
+import { useM52HeaderActions } from './batch-m5-2-ui';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Banknote, HeartPulse, ShoppingBasket, ReceiptText, Shapes, Plus, Pencil, Trash2 } from 'lucide-react';
 import { cents, totals } from './monthly-ledger.mjs';
 
@@ -33,12 +34,42 @@ export default function MonthlyExpenses() {
   const [deleted, undo] = useState<Entry>();
   const { book } = store;
   const current = book.months[month] ?? { currency: 'INR', budget: 0, entries: [] };
-  const summary = totals(current.entries, current.budget);
+
   const formatter = new Intl.NumberFormat(undefined, { style: 'currency', currency: current.currency });
   const money = (n: number) => formatter.format(n / 100);
   const first = today.startsWith(month) ? today : month + '-01';
   const tasks = current.entries.filter(entry => entry.task);
   const expenses = current.entries.filter(entry => !entry.task);
+
+  const [draft, setDraft] = useState<{title:string; amount:string; date:string}>();
+  const [budgetText, setBudgetText] = useState<string>();
+  function startEdit(row?: Entry) {
+    edit(row);
+    setDraft(row ? { title: row.title, amount: String(row.amount/100), date: row.date } : undefined);
+  }
+  function previewAmount(value: string | undefined, fallback: number) {
+    if (value === undefined) return fallback;
+    try { return cents(value); } catch { return fallback; }
+  }
+  const budget = previewAmount(budgetText, current.budget);
+  const pending = draft && (editing || draft.title || draft.amount || draft.date !== first) ? {
+    id: editing?.id ?? 'draft', title: draft.title || (task ? 'New task' : 'New expense'),
+    category, date: draft.date, amount: task ? 0 : previewAmount(draft.amount,0),
+    task, done: editing?.done ?? false
+  } : undefined;
+  const preview = pending ? [pending,...current.entries.filter(x=>x.id!==pending.id)] : current.entries;
+  const previewExpenses = preview.filter(x=>!x.task);
+  const previewTasks = preview.filter(x=>x.task);
+  const summary = totals(preview, budget);
+  const unsaved = !!pending || budgetText !== undefined;
+  const reportJson = JSON.stringify({month,currency:current.currency,budget:budget/100,
+    spent:summary.spent/100,remaining:summary.remaining/100,unsaved,
+    entries:preview.map(({amount,...row})=>({...row,amount:amount/100}))});
+  const report = useMemo(()=>JSON.parse(reportJson),[reportJson]);
+  const copy = [month, 'Budget '+money(budget), 'Spent '+money(summary.spent),
+    'Remaining '+money(summary.remaining), ...preview.map(row=>
+      [row.date,row.category,row.title,row.task ? (row.done?'Done':'To-do') : money(row.amount)].join(' · '))].join('\n');
+  useM52HeaderActions('monthly-expenses-'+month,copy,report,unsaved?'Unsaved preview':month);
 
   function save(next: Month, categories = book.categories) {
     try {
@@ -71,7 +102,7 @@ export default function MonthlyExpenses() {
       if (!task && amount === 0) throw Error('Expense amount must be positive.');
       const row = { id: editing?.id ?? crypto.randomUUID(), title, amount, category, task, date, done: editing?.done ?? false };
       const entries = [row, ...current.entries.filter(x => x.id !== row.id)].sort((a,b) => b.date.localeCompare(a.date));
-      if (save({ ...current, entries })) { form.reset(); edit(undefined); }
+      if (save({ ...current, entries })) { form.reset(); startEdit(); }
     } catch (error) { say(String(error)); }
   }
 
@@ -86,12 +117,12 @@ export default function MonthlyExpenses() {
           <small>{row.date.slice(8)} · {row.category}</small></div>
         {!row.task && <b>{money(row.amount)}</b>}
         <button aria-label={'Edit ' + row.title} onClick={() => {
-          setTask(row.task); choose(row.category); edit(row);
+          setTask(row.task); choose(row.category); startEdit(row);
           document.getElementById('monthly-form')?.scrollIntoView({block:'center'});
         }}><Pencil size={15}/></button>
         <button aria-label={'Delete ' + row.title} onClick={() => {
           if (save({...current, entries: current.entries.filter(x => x.id !== row.id)})) {
-            undo(row); if (editing?.id === row.id) edit(undefined);
+            undo(row); if (editing?.id === row.id) startEdit();
           }
         }}><Trash2 size={15}/></button>
       </div>)}
@@ -99,22 +130,25 @@ export default function MonthlyExpenses() {
   }
 
   const period = new Date(month+'-01T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'});
-  const completed = tasks.filter(t=>t.done).length;
+  const completed = previewTasks.filter(t=>t.done).length;
   return <div className="monthly-ledger">
     <div className="ledger-desk">
       <div className="ledger-editor">
       <section className="ledger-box" id="monthly-form">
-        <div className="kit-segments">{['Expense','To-do'].map((label,i)=>
-          <button key={label} disabled={!!editing} aria-pressed={task===Boolean(i)} onClick={()=>setTask(Boolean(i))}>{label}</button>)}</div>
-        <form key={month+(editing?.id ?? String(task))} onSubmit={submit}>
-          <label>Category<select value={category} onChange={e=>choose(e.target.value)}>
+        <div className="ledger-switch" role="group" aria-label="Entry type">{['Expense','To-do'].map((label,i)=>
+          <button key={label} className="jk-tactile-sm" disabled={!!editing} aria-pressed={task===Boolean(i)} onClick={()=>{if(task!==Boolean(i)){setDraft(undefined);setTask(Boolean(i));}}}>{label}</button>)}</div>
+        <form key={month+(editing?.id ?? String(task))} onSubmit={submit} onChange={e=>{
+          const values = new FormData(e.currentTarget);
+          setDraft({title:String(values.get('title')),amount:String(values.get('amount')??''),date:String(values.get('date'))});
+        }}>
+          <label>Category<select className="jk-select" value={category} onChange={e=>choose(e.target.value)}>
             {book.categories.map(name=><option key={name}>{name}</option>)}
           </select></label>
-          <label>{task?'Task':'Description'}<input name="title" maxLength={100} required defaultValue={editing?.title}/></label>
-          {!task && <label>Amount<input name="amount" inputMode="decimal" placeholder="0.00" required defaultValue={editing ? editing.amount/100 : ''}/></label>}
-          <label>{task?'Due date':'Date'}<input name="date" type="date" required defaultValue={editing?.date ?? first}/></label>
-          <button className="ledger-primary">{editing?'Save changes':task?'Add task':'Add expense'}</button>
-          {editing && <button type="button" onClick={()=>edit(undefined)}>Cancel</button>}
+          <label>{task?'Task':'Description'}<input className="jk-input" name="title" maxLength={100} required defaultValue={editing?.title}/></label>
+          {!task && <label>Amount<input className="jk-input" name="amount" inputMode="decimal" placeholder="0.00" required defaultValue={editing ? editing.amount/100 : ''}/></label>}
+          <label>{task?'Due date':'Date'}<input className="jk-input" name="date" type="date" required defaultValue={editing?.date ?? first}/></label>
+          <button className="ledger-primary jk-tactile-sm">{editing?'Save changes':task?'Add task':'Add expense'}</button>
+          {pending && <button type="button" onClick={e=>{e.currentTarget.form?.reset();startEdit();}}>Cancel</button>}
         </form>
       </section>
 
@@ -122,48 +156,49 @@ export default function MonthlyExpenses() {
         {renderList(tasks,'Tasks')}
       </div>
       <section className="ledger-preview">
-        <h3>Preview</h3>
+        <h3>Live preview {unsaved && <small>Unsaved</small>}</h3>
         <article className="ledger-sheet">
           <div className="ledger-heading"><h2>Expense<br/>report</h2><span>{period}<br/>{current.currency}</span></div>
           <div className="ledger-summary">
-            <div>Budget<b>{money(current.budget)}</b></div>
+            <div>Budget<b>{money(budget)}</b></div>
             <div>Spent<b>{money(summary.spent)}</b></div>
             <div>{summary.remaining < 0 ? 'Over budget' : 'Remaining'}<b>{money(Math.abs(summary.remaining))}</b></div>
           </div>
           <table aria-label="Monthly expenses">
             <thead><tr><th>Day</th><th>Description</th><th>Amount</th></tr></thead>
             <tbody>
-            {!expenses.length && <tr><td colSpan={3}>Add an expense to start your report.</td></tr>}
-            {expenses.map(row=><tr key={row.id}>
+            {!previewExpenses.length && <tr><td colSpan={3}>Add an expense to start your report.</td></tr>}
+            {previewExpenses.map(row=><tr key={row.id} data-draft={row===pending}>
               <td>{row.date.slice(8)}</td><td>{row.title}<span>{row.category}</span></td><td>{money(row.amount)}</td>
             </tr>)}
             </tbody>
             <tfoot><tr><th colSpan={2}>Total</th><td>{money(summary.spent)}</td></tr></tfoot>
           </table>
-          <div className="ledger-check">Tasks completed <b>{completed} / {tasks.length}</b></div>
+          <div className="ledger-check">Tasks completed <b>{completed} / {previewTasks.length}</b></div>
+          {previewTasks.map(row=><p key={row.id} data-draft={row===pending}>{row.done?'☑':'☐'} {row.title} · {row.date}</p>)}
         </article>
       </section>
       <section className="ledger-settings">
         <h3>Report settings</h3>
         <label>Month
-      <input aria-label="Month" type="month" value={month} onChange={e => {
+      <input className="jk-input" aria-label="Month" type="month" value={month} onChange={e => {
         const next = e.target.value;
         if (/^\d{4}-(0[1-9]|1[0-2])$/.test(next)) {
-          setMonth(next); edit(undefined); undo(undefined); say('');
+          setMonth(next); setBudgetText(undefined); startEdit(); undo(undefined); say('');
         }
       }}/>
 
         </label>
     <form className="ledger-budget" key={month} onSubmit={e => {
       e.preventDefault();
-      try { save({...current, budget: cents(String(new FormData(e.currentTarget).get('budget'))) }); }
+      try { if(save({...current, budget: cents(String(new FormData(e.currentTarget).get('budget'))) })) setBudgetText(undefined); }
       catch(error) { say(String(error)); }
     }}>
-      <label>Monthly budget<input name="budget" inputMode="decimal" required defaultValue={current.budget/100}/></label>
-      <label>Currency<select value={current.currency} disabled={expenses.length>0} onChange={e=>save({...current,currency:e.target.value})}>
+      <label>Monthly budget<input className="jk-input" name="budget" inputMode="decimal" required value={budgetText ?? current.budget/100} onChange={e=>setBudgetText(e.target.value)}/></label>
+      <label>Currency<select className="jk-select" value={current.currency} disabled={expenses.length>0} onChange={e=>save({...current,currency:e.target.value})}>
         {['INR','USD','EUR','GBP','CAD','AUD','AED','SGD'].map(code=><option key={code}>{code}</option>)}
       </select></label>
-      <button>Set budget</button>
+      <button className="jk-tactile-sm">Set budget</button>{budgetText!==undefined && <button type="button" onClick={()=>setBudgetText(undefined)}>Reset budget</button>}
     </form>
 
         <h3>Categories</h3>
@@ -182,13 +217,13 @@ export default function MonthlyExpenses() {
       if (!name || book.categories.some(c=>c.toLowerCase()===name.toLowerCase())) return say('Choose a new category name.');
       if(save(current,[...book.categories,name])) {choose(name);showCustom(false);}
     }}>
-      <label>Category name<input name="category" maxLength={36} required/></label><button>Add category</button>
+      <label>Category name<input className="jk-input" name="category" maxLength={36} required/></label><button>Add category</button>
     </form>}
 
       </section>
     </div>
     <div className="ledger-foot"><span>{expenses.length} expenses · {money(summary.spent)}</span>
-    <div role="status">{status || (store.blocked ? 'Session only' : 'Stored in this browser')}{deleted && <button onClick={()=>{
+    <div role="status">{unsaved ? 'Preview includes unsaved changes. ' : ''}{status || (store.blocked ? 'Session only' : 'Stored in this browser')}{deleted && <button onClick={()=>{
       if(save({...current, entries:[deleted,...current.entries]})) undo(undefined);
     }}>Undo delete</button>}</div>
 
