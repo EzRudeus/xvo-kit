@@ -2,9 +2,11 @@ import { notify } from '../../state/notify';
 import LedgerExtras, { shiftMonth, type Bill } from './LedgerExtras';
 import './monthly.css';
 import { useM52HeaderActions } from './batch-m5-2-ui';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Download,
+  Printer,
+  RotateCcw,
   Banknote,
   HeartPulse,
   ShoppingBasket,
@@ -28,6 +30,7 @@ export type Entry = {
 };
 export type Month = {
   income?: number;
+  notes?: string;
   bills?: Bill[];
   stopped?: string[];
   limits?: Record<string, number>;
@@ -57,7 +60,15 @@ function load() {
 
 export default function MonthlyExpenses() {
   const [sample, showSample] = useState(false);
-  return <MonthlyWorkspace key={String(sample)} sample={sample} toggle={() => showSample(!sample)} />;
+  const [revision, reset] = useState(0);
+  return (
+    <MonthlyWorkspace
+      key={String(sample) + revision}
+      sample={sample}
+      toggle={() => showSample(!sample)}
+      reset={() => reset(revision + 1)}
+    />
+  );
 }
 
 function exampleBook(): Book {
@@ -84,12 +95,29 @@ function exampleBook(): Book {
   };
 }
 
-function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => void }) {
+function MonthlyWorkspace({
+  sample,
+  toggle,
+  reset,
+}: {
+  sample: boolean;
+  toggle: () => void;
+  reset: () => void;
+}) {
   const [store, setStore] = useState(() =>
     sample ? { book: exampleBook(), raw: null, blocked: true } : load(),
   );
   const [month, setMonth] = useState(today.slice(0, 7));
   const [category, choose] = useState('Medical');
+  const [adding, setAdding] = useState(false);
+  const [accent, setAccent] = useState('#ff5c89');
+  const [printUrl, print] = useState('');
+  useEffect(
+    () => () => {
+      if (printUrl) URL.revokeObjectURL(printUrl);
+    },
+    [printUrl],
+  );
   const [task, setTask] = useState(false);
   const [editing, edit] = useState<Entry>();
   const [status, say] = useState('');
@@ -108,6 +136,7 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
   const [budgetText, setBudgetText] = useState<string>();
   function startEdit(row?: Entry) {
     edit(row);
+    setAdding(false);
     setDraft(row ? { title: row.title, amount: String(row.amount / 100), date: row.date } : undefined);
   }
   function previewAmount(value: string | undefined, fallback: number) {
@@ -132,7 +161,9 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
         }
       : undefined;
   const preview = pending
-    ? [pending, ...current.entries.filter((x) => x.id !== pending.id)]
+    ? editing
+      ? current.entries.map((x) => (x.id === editing.id ? pending : x))
+      : [pending, ...current.entries]
     : current.entries;
   const previewExpenses = preview.filter((x) => !x.task);
   const previewTasks = preview.filter((x) => x.task);
@@ -145,6 +176,7 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
     spent: summary.spent / 100,
     remaining: summary.remaining / 100,
     unsaved,
+    notes: current.notes,
     entries: preview.map(({ amount, ...row }) => ({ ...row, amount: amount / 100 })),
   });
   const report = useMemo(() => JSON.parse(reportJson), [reportJson]);
@@ -177,7 +209,7 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
     back([]);
     forward([]);
   }
-  function save(next: Month, categories = book.categories, history = false) {
+  function save(next: Month, categories = book.categories, history = false, quiet = false) {
     try {
       totals(next.entries, next.budget);
       const updated = { categories, months: { ...book.months, [month]: next } };
@@ -192,7 +224,7 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
         forward([]);
       }
       setStore({ book: updated, raw, blocked: store.blocked });
-      if (!store.blocked) notify('Expenses saved in this browser.');
+      if (!quiet && !store.blocked) notify('Expenses saved in this browser.');
       say(
         sample
           ? 'Sample changes stay in this preview.'
@@ -239,63 +271,181 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
     }
   }
 
-  function renderList(rows: Entry[], label: string) {
+  function renderList(rows: Entry[], isTask: boolean) {
+    const kind = isTask ? 'task' : 'expense';
+    const creating = !editing && ((adding && task === isTask) || (!adding && !isTask && !rows.length));
+    const items = creating ? [undefined, ...rows] : rows;
     return (
       <section className="ledger-box">
-        <h3>
-          {label} <small>{rows.length}</small>
-        </h3>
-        {!rows.length && <p>No {label.toLowerCase()} this month.</p>}
-        {rows.map((row) => (
-          <div className="ledger-row" key={row.id}>
-            {row.task && (
-              <input
-                type="checkbox"
-                checked={row.done}
-                aria-label={'Complete ' + row.title}
-                onChange={() =>
-                  save({
-                    ...current,
-                    entries: current.entries.map((x) => (x.id === row.id ? { ...x, done: !x.done } : x)),
-                  })
-                }
-              />
-            )}
-            <div>
-              <strong style={{ textDecoration: row.done ? 'line-through' : undefined }}>{row.title}</strong>
-              <small>
-                {row.date.slice(8)} · {row.category}
-              </small>
-            </div>
-            {!row.task && <b>{money(row.amount)}</b>}
-            <button
-              aria-label={'Edit ' + row.title}
-              onClick={() => {
-                setTask(row.task);
-                choose(row.category);
-                startEdit(row);
-                document.getElementById('monthly-form')?.scrollIntoView({ block: 'center' });
+        <div className="ledger-bar">
+          <h3>
+            {isTask ? 'To-do list' : 'Expenses'} ({rows.length})
+          </h3>
+          <button
+            className="mint"
+            disabled={!!pending}
+            onClick={() => {
+              setTask(isTask);
+              setAdding(true);
+              requestAnimationFrame(() =>
+                document.querySelector<HTMLInputElement>('#monthly-form [name=title]')?.focus(),
+              );
+            }}
+          >
+            <Plus size={15} />
+            Add {kind}
+          </button>
+        </div>
+        {items.map((row, i) => {
+          const active = row ? editing?.id === row.id : creating;
+          const locked = !active && !!pending;
+          function begin() {
+            if (!row || active || locked) return;
+            setTask(isTask);
+            choose(row.category);
+            startEdit(row);
+          }
+          return (
+            <form
+              className="entry-card"
+              id={active ? 'monthly-form' : undefined}
+              key={month + (row?.id ?? kind)}
+              onSubmit={(e) => (active ? submit(e) : e.preventDefault())}
+              onChange={(e) => {
+                const data = new FormData(e.currentTarget);
+                if (!active) begin();
+                setTask(isTask);
+                choose(String(data.get('category')));
+                setDraft({
+                  title: String(data.get('title')),
+                  amount: String(data.get('amount') ?? ''),
+                  date: String(data.get('date')),
+                });
               }}
             >
-              <Pencil size={15} />
-            </button>
-            <button
-              aria-label={'Delete ' + row.title}
-              onClick={() => {
-                if (save({ ...current, entries: current.entries.filter((x) => x.id !== row.id) })) {
-                  undo(row);
-                  if (editing?.id === row.id) startEdit();
-                }
-              }}
-            >
-              <Trash2 size={15} />
-            </button>
-          </div>
-        ))}
+              <div className="ledger-bar">
+                <strong>
+                  {row ? (isTask ? 'Task' : 'Item') + ' #' + (i + (creating ? 0 : 1)) : 'New ' + kind}
+                </strong>
+                {row && (
+                  <div className="ledger-actions">
+                    {row.task && (
+                      <label className="inline-check">
+                        <input
+                          type="checkbox"
+                          checked={row.done}
+                          aria-label={'Complete ' + row.title}
+                          disabled={!!pending}
+                          onChange={(e) => {
+                            e.stopPropagation();
+                            save({
+                              ...current,
+                              entries: current.entries.map((x) =>
+                                x.id === row.id ? { ...x, done: !x.done } : x,
+                              ),
+                            });
+                          }}
+                        />
+                        Done
+                      </label>
+                    )}
+                    <button
+                      type="button"
+                      disabled={locked}
+                      aria-label={'Edit ' + row.title}
+                      onClick={(e) => {
+                        begin();
+                        e.currentTarget.form?.querySelector<HTMLInputElement>('input[name=title]')?.focus();
+                      }}
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={locked}
+                      aria-label={'Delete ' + row.title}
+                      onClick={() => {
+                        if (save({ ...current, entries: current.entries.filter((x) => x.id !== row.id) })) {
+                          undo(row);
+                          if (active) startEdit();
+                        }
+                      }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="ledger-pair">
+                <label>
+                  {isTask ? 'Task' : 'Description'}
+                  <input
+                    disabled={locked}
+                    name="title"
+                    required
+                    maxLength={100}
+                    placeholder={isTask ? 'Pay electricity bill' : 'e.g. Weekly groceries'}
+                    value={active ? (draft?.title ?? '') : (row?.title ?? '')}
+                    onChange={() => {}}
+                  />
+                </label>
+                {!isTask && (
+                  <label>
+                    Amount
+                    <input
+                      name="amount"
+                      inputMode="decimal"
+                      disabled={locked}
+                      placeholder="0.00"
+                      required
+                      value={active ? (draft?.amount ?? '') : row ? row.amount / 100 : ''}
+                      onChange={() => {}}
+                    />
+                  </label>
+                )}
+                <label>
+                  {isTask ? 'Due date' : 'Date'}
+                  <input
+                    name="date"
+                    disabled={locked}
+                    type="date"
+                    required
+                    value={active ? (draft?.date ?? first) : row?.date}
+                    onChange={() => {}}
+                  />
+                </label>
+                <label>
+                  Category
+                  <select
+                    name="category"
+                    disabled={locked}
+                    value={active ? category : row?.category}
+                    onChange={() => {}}
+                  >
+                    {book.categories.map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {active && (
+                <div className="ledger-actions">
+                  <button className="mint" type="submit">
+                    {row ? 'Save changes' : 'Save ' + kind}
+                  </button>
+                  {(pending || adding) && (
+                    <button type="button" onClick={() => startEdit()}>
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              )}
+            </form>
+          );
+        })}
       </section>
     );
   }
-
   const period = new Date(month + '-01T12:00:00').toLocaleDateString('en-US', {
     month: 'long',
     year: 'numeric',
@@ -303,7 +453,7 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
   const completed = previewTasks.filter((t) => t.done).length;
   const [downloading, setDownloading] = useState(false);
   const [pdfError, setPdfError] = useState('');
-  async function downloadReport() {
+  async function downloadReport(printing = false) {
     setPdfError('');
     if (budgetText !== undefined && previewAmount(budgetText, -1) < 0) {
       setPdfError('Check the monthly budget before downloading.');
@@ -328,8 +478,15 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
         draft: unsaved,
         heading: reportTitle.trim() || 'Monthly expenses',
         sample,
+        accent,
+        notes: current.notes,
+        income: current.income,
       });
       const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
+      if (printing) {
+        print(url);
+        return;
+      }
       const link = document.createElement('a');
       link.href = url;
       link.download = (sample ? 'sample-' : '') + 'expenses-' + month + (unsaved ? '-draft' : '') + '.pdf';
@@ -341,221 +498,344 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
       setDownloading(false);
     }
   }
-  const used = budget ? Math.round((summary.spent / budget) * 100) : 0;
+
+  const amountLeft = summary.remaining < 0 ? 'Over budget' : 'Remaining';
   return (
-    <div className="monthly-ledger">
-      <div className="ledger-toolbar">
-        <div>
-          <div className="studio-actions">
+    <div className="monthly-ledger" style={{ '--report-color': accent } as React.CSSProperties}>
+      <div className="ledger-toolbar jk-surface">
+        <div className="ledger-actions">
+          <button className="yellow" disabled={downloading} onClick={() => downloadReport()}>
+            <Download size={16} />
+            {downloading ? 'Preparing…' : 'Download PDF'}
+          </button>
+          <button className="sky" disabled={downloading} onClick={() => downloadReport(true)}>
+            <Printer size={16} />
+            Print A4
+          </button>
+          {sample && (
             <button
-              className="month-button"
-              aria-label="Previous month"
-              onClick={() => switchMonth(shiftMonth(month, -1))}
+              onClick={() => {
+                if (confirm('Reset the sample month?')) reset();
+              }}
             >
-              ←
+              <RotateCcw size={14} />
+              Reset sample
             </button>
-            <h2>{period}</h2>
-            <button
-              className="month-button"
-              aria-label="Next month"
-              onClick={() => switchMonth(shiftMonth(month, 1))}
-            >
-              →
-            </button>
-          </div>
-          <p>
-            {previewExpenses.length} {previewExpenses.length === 1 ? 'expense' : 'expenses'} · {completed} of{' '}
-            {previewTasks.length} tasks done
-          </p>
-        </div>
-        <div className="studio-actions">
+          )}
           <button
-            type="button"
-            disabled={unsaved || !past.length}
+            className="month-button"
+            disabled={downloading || (!sample && store.blocked)}
             onClick={() => {
-              const prev = past.at(-1)!;
               if (
-                save(prev.months[month] ?? { budget: 0, currency: 'INR', entries: [] }, prev.categories, true)
-              ) {
-                forward([book, ...future]);
-                back(past.slice(0, -1));
-                choose(prev.categories[0]);
-                undo(undefined);
-              }
+                (sample || unsaved) &&
+                !confirm(
+                  sample
+                    ? 'Leave the example and discard sample edits?'
+                    : 'Discard your unsaved draft and view the sample?',
+                )
+              )
+                return;
+              toggle();
             }}
           >
-            Undo
-          </button>
-          <button
-            type="button"
-            disabled={unsaved || !future.length}
-            onClick={() => {
-              const next = future[0];
-              if (save(next.months[month], next.categories, true)) {
-                back([...past, book]);
-                forward(future.slice(1));
-                undo(undefined);
-              }
-            }}
-          >
-            Redo
+            {sample ? 'Back to my expenses' : 'Try sample'}
           </button>
         </div>
-        <button
-          className="month-button"
-          disabled={downloading || (!sample && store.blocked)}
-          onClick={() => {
-            if (
-              (sample || unsaved) &&
-              !confirm(
-                sample
-                  ? 'Leave the example and discard sample edits?'
-                  : 'Discard your unsaved draft and view the sample?',
-              )
-            )
-              return;
-            toggle();
-          }}
-        >
-          {sample ? 'Back to my expenses' : 'Try sample'}
-        </button>
-        <button type="button" className="ledger-download" disabled={downloading} onClick={downloadReport}>
-          <Download size={17} aria-hidden="true" />
-          {downloading ? 'Creating PDF…' : 'Download A4 PDF'}
-        </button>
-      </div>
-      {pdfError && <div role="alert">{pdfError}</div>}
-      {sample && (
-        <p className="sample-note">
-          Sample month · Edit these entries or download a sample PDF. Your own records stay separate.
-        </p>
-      )}
-      <details className="monthly-tools">
-        <summary>Income, category limits, recurring bills &amp; spreadsheets</summary>
-        <LedgerExtras
-          key={month + current.currency}
-          book={book}
-          current={current}
-          save={save}
-          month={month}
-          category={category}
-          money={money}
-          preview={preview}
-          today={today}
-          unsaved={unsaved}
-        />
-      </details>
-      <div className="ledger-desk" onChange={() => setPdfError('')} onClick={() => setPdfError('')}>
-        <div className="ledger-editor">
-          <section className="ledger-box" id="monthly-form">
-            <h3>Entry details</h3>
-            <div className="ledger-switch" role="group" aria-label="Entry type">
-              {['Expense', 'To-do'].map((label, i) => (
+        <div className="ledger-actions">
+          <div className="swatches" role="group" aria-label="Report accent color">
+            {['#ffd84d', '#6ee7b7', '#7fd8ff', '#b8f34a', '#c4b5fd', '#ffa94d', '#ff6b5e', '#ff5c89'].map(
+              (color, i) => (
                 <button
-                  key={label}
-                  className="jk-tactile-sm"
-                  disabled={!!editing}
-                  aria-pressed={task === Boolean(i)}
+                  key={color}
+                  aria-pressed={accent === color}
+                  aria-label={['Yellow', 'Mint', 'Sky', 'Lime', 'Violet', 'Orange', 'Coral', 'Pink'][i]}
+                  onClick={() => setAccent(color)}
+                  style={{ background: color }}
+                />
+              ),
+            )}
+          </div>
+          <select
+            aria-label="Currency"
+            value={current.currency}
+            onChange={(e) => {
+              if (
+                (expenses.length || current.bills?.length || current.income) &&
+                !confirm('Change currency labels for this month? Amounts will not be converted.')
+              )
+                return;
+              save({ ...current, currency: e.target.value });
+            }}
+          >
+            {['INR', 'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'AED', 'SGD'].map((code) => (
+              <option key={code} value={code}>
+                {
+                  new Intl.NumberFormat('en', { style: 'currency', currency: code })
+                    .formatToParts(1)
+                    .find((part) => part.type === 'currency')?.value
+                }{' '}
+                {code}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {printUrl && (
+        <iframe
+          className="ledger-print"
+          title="Print monthly statement"
+          key={printUrl}
+          src={printUrl}
+          onLoad={(e) => {
+            try {
+              e.currentTarget.contentWindow?.print();
+            } catch {
+              setPdfError('Download the PDF to print in this browser.');
+            }
+          }}
+        />
+      )}
+      {pdfError && <div role="alert">{pdfError}</div>}
+      <div className="ledger-desk">
+        <div className="ledger-editor">
+          <section className="ledger-box">
+            <div className="ledger-bar">
+              <h3>{sample ? 'Sample month' : 'Monthly details'}</h3>
+              <div className="studio-actions">
+                <button
+                  type="button"
+                  disabled={unsaved || !past.length}
                   onClick={() => {
-                    if (task !== Boolean(i)) {
-                      setDraft(undefined);
-                      setTask(Boolean(i));
+                    const prev = past.at(-1)!;
+                    if (
+                      save(
+                        prev.months[month] ?? { budget: 0, currency: 'INR', entries: [] },
+                        prev.categories,
+                        true,
+                      )
+                    ) {
+                      forward([book, ...future]);
+                      back(past.slice(0, -1));
+                      choose(prev.categories[0]);
+                      undo(undefined);
                     }
                   }}
                 >
-                  {label}
+                  Undo
                 </button>
-              ))}
-            </div>
-            <form
-              key={month + (editing?.id ?? String(task))}
-              onSubmit={submit}
-              onChange={(e) => {
-                const values = new FormData(e.currentTarget);
-                setDraft({
-                  title: String(values.get('title')),
-                  amount: String(values.get('amount') ?? ''),
-                  date: String(values.get('date')),
-                });
-              }}
-            >
-              <label>
-                Category
-                <select className="jk-select" value={category} onChange={(e) => choose(e.target.value)}>
-                  {book.categories.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {task ? 'Task' : 'Description'}
-                <input
-                  className="jk-input"
-                  name="title"
-                  maxLength={100}
-                  required
-                  defaultValue={editing?.title}
-                />
-              </label>
-              {!task && (
-                <label>
-                  Amount
-                  <input
-                    className="jk-input"
-                    name="amount"
-                    inputMode="decimal"
-                    placeholder="0.00"
-                    required
-                    defaultValue={editing ? editing.amount / 100 : ''}
-                  />
-                </label>
-              )}
-              <label>
-                {task ? 'Due date' : 'Date'}
-                <input
-                  className="jk-input"
-                  name="date"
-                  type="date"
-                  required
-                  defaultValue={editing?.date ?? first}
-                />
-              </label>
-              <button className="ledger-primary jk-tactile-sm">
-                {editing ? 'Save changes' : task ? 'Add task' : 'Add expense'}
-              </button>
-              {pending && (
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.currentTarget.form?.reset();
-                    startEdit();
+                  disabled={unsaved || !future.length}
+                  onClick={() => {
+                    const next = future[0];
+                    if (save(next.months[month], next.categories, true)) {
+                      back([...past, book]);
+                      forward(future.slice(1));
+                      undo(undefined);
+                    }
                   }}
                 >
-                  Cancel
+                  Redo
                 </button>
-              )}
-            </form>
+              </div>
+            </div>
+            <div className="ledger-pair metadata">
+              <label>
+                Report title
+                <input maxLength={45} value={reportTitle} onChange={(e) => titleReport(e.target.value)} />
+              </label>
+              <div className="month-field">
+                Month
+                <div className="month-picker">
+                  <button aria-label="Previous month" onClick={() => switchMonth(shiftMonth(month, -1))}>
+                    ←
+                  </button>
+                  <input
+                    aria-label="Month"
+                    type="month"
+                    value={month}
+                    onChange={(e) => switchMonth(e.target.value)}
+                  />
+                  <button aria-label="Next month" onClick={() => switchMonth(shiftMonth(month, 1))}>
+                    →
+                  </button>
+                </div>
+              </div>
+              <label>
+                Monthly budget
+                <input
+                  name="budget"
+                  inputMode="decimal"
+                  value={budgetText ?? current.budget / 100}
+                  onChange={(e) => setBudgetText(e.target.value)}
+                />
+              </label>
+              <label>
+                Monthly income
+                <input
+                  key={month + '-' + current.income}
+                  defaultValue={(current.income ?? 0) / 100}
+                  inputMode="decimal"
+                  onBlur={(e) => {
+                    try {
+                      const income = cents(e.target.value);
+                      if (income !== (current.income ?? 0) && !save({ ...current, income }))
+                        e.target.value = String((current.income ?? 0) / 100);
+                    } catch {
+                      e.target.value = String((current.income ?? 0) / 100);
+                      setPdfError('Enter income with up to two decimal places.');
+                    }
+                  }}
+                />
+              </label>
+            </div>
+            {budgetText !== undefined && (
+              <div className="ledger-actions">
+                <button
+                  className="mint"
+                  onClick={() => {
+                    try {
+                      if (save({ ...current, budget: cents(budgetText) })) setBudgetText(undefined);
+                    } catch {
+                      setPdfError('Enter a valid budget.');
+                    }
+                  }}
+                >
+                  Set budget
+                </button>
+                <button onClick={() => setBudgetText(undefined)}>Cancel</button>
+              </div>
+            )}
           </section>
-
-          {renderList(expenses, 'Expenses')}
-          {renderList(tasks, 'Tasks')}
+          <div className="ledger-pair">
+            <section className="ledger-box">
+              <div className="ledger-bar">
+                <h3>Categories</h3>
+                <button
+                  aria-label="Custom category"
+                  aria-expanded={custom}
+                  onClick={() => showCustom(!custom)}
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
+              <div className="category-list">
+                {book.categories.map((name, i) => {
+                  const Icon = icons[i] ?? Banknote;
+                  return (
+                    <button key={name} aria-pressed={category === name} onClick={() => choose(name)}>
+                      <Icon size={15} />
+                      {name}
+                      <b>{money(summary.categories.get(name) ?? 0)}</b>
+                    </button>
+                  );
+                })}
+              </div>
+              {custom && (
+                <form
+                  className="ledger-budget"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const name = String(new FormData(e.currentTarget).get('category')).trim();
+                    if (!name || book.categories.some((c) => c.toLowerCase() === name.toLowerCase()))
+                      return say('Choose a new category name.');
+                    if (save(current, [...book.categories, name])) {
+                      choose(name);
+                      showCustom(false);
+                    }
+                  }}
+                >
+                  <label>
+                    Category name
+                    <input className="jk-input" name="category" maxLength={36} required />
+                  </label>
+                  <button>Add category</button>
+                </form>
+              )}
+            </section>
+            <section className="ledger-box">
+              <h3>Monthly summary</h3>
+              <div className="ledger-bar">
+                Budget<b>{money(budget)}</b>
+              </div>
+              <div className="ledger-bar">
+                Spent<b>{money(summary.spent)}</b>
+              </div>
+              <div className="ledger-bar">
+                {amountLeft}
+                <b>{money(Math.abs(summary.remaining))}</b>
+              </div>
+              <label className="inline-check">
+                <input type="checkbox" checked={showTasks} onChange={(e) => includeTasks(e.target.checked)} />
+                Include tasks in PDF
+              </label>
+            </section>
+          </div>
+          {renderList(expenses, false)}
+          {renderList(tasks, true)}
+          <section className="ledger-box">
+            <h3>Report notes</h3>
+            <textarea
+              aria-label="Report notes"
+              rows={3}
+              maxLength={180}
+              placeholder="Add a note to this month’s statement"
+              value={current.notes ?? ''}
+              onChange={(e) => save({ ...current, notes: e.target.value }, book.categories, false, true)}
+            />
+          </section>
+          <details className="monthly-tools">
+            <summary>Income, category limits, recurring bills &amp; spreadsheets</summary>
+            <LedgerExtras
+              key={month + current.currency}
+              book={book}
+              current={current}
+              save={save}
+              month={month}
+              category={category}
+              money={money}
+              preview={preview}
+              today={today}
+              unsaved={unsaved}
+            />
+          </details>
+          <div role="status">
+            {unsaved ? 'Preview includes unsaved changes. ' : ''}
+            {status ||
+              (sample
+                ? 'Sample · Changes are temporary'
+                : store.blocked
+                  ? 'Session only'
+                  : 'Stored in this browser')}
+            {deleted && (
+              <button
+                onClick={() => {
+                  if (save({ ...current, entries: [deleted, ...current.entries] })) undo(undefined);
+                }}
+              >
+                Undo delete
+              </button>
+            )}
+          </div>
         </div>
         <section className="ledger-preview">
-          <h3>
-            Live preview <small>{unsaved ? 'Unsaved draft' : 'A4 · PDF'}</small>
+          <h3 className="ledger-bar">
+            Live A4 preview{' '}
+            <span>
+              {previewExpenses.length} {previewExpenses.length === 1 ? 'item' : 'items'}
+            </span>
           </h3>
           <article className="ledger-sheet">
-            <div className="statement-kicker">
-              XVOKIT &nbsp; / &nbsp; {sample ? 'SAMPLE' : 'MONTHLY FINANCE'}{' '}
-              <span>{unsaved ? 'DRAFT' : month}</span>
-            </div>
             <div className="ledger-heading">
-              <h2>{reportTitle.trim() || 'Monthly expenses'}</h2>
-              <span>
-                {period}
+              <div>
+                <h2>{reportTitle.trim() || 'Monthly expenses'}</h2>
+                <strong>{sample ? 'Sample' : unsaved ? 'Draft' : 'Monthly report'}</strong>
+              </div>
+              <div>
+                <b>{period}</b>
                 <br />
                 {current.currency}
-              </span>
+              </div>
             </div>
             <div className="ledger-summary">
               <div>
@@ -565,23 +845,10 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
                 Spent<b>{money(summary.spent)}</b>
               </div>
               <div>
-                {summary.remaining < 0 ? 'Over budget' : 'Remaining'}
+                {amountLeft}
                 <b>{money(Math.abs(summary.remaining))}</b>
               </div>
             </div>
-            {budget > 0 && (
-              <div className="ledger-meter">
-                <div>
-                  <span
-                    style={{
-                      width: Math.min(100, used) + '%',
-                      background: summary.remaining < 0 ? '#b34329' : '#157558',
-                    }}
-                  />
-                </div>
-                {used}% of budget used
-              </div>
-            )}
             <table aria-label="Monthly expenses">
               <thead>
                 <tr>
@@ -614,7 +881,7 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
                 </tr>
               </tfoot>
             </table>
-            {showTasks && (
+            {showTasks && previewTasks.length > 0 && (
               <>
                 <div className="ledger-check">
                   Tasks completed{' '}
@@ -629,143 +896,26 @@ function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => v
                 ))}
               </>
             )}
+
+            <div className="statement-bottom">
+              <div>
+                <strong>Notes</strong>
+                <p>{current.notes || '—'}</p>
+              </div>
+              <div>
+                <div className="ledger-bar">
+                  Income<b>{money(current.income ?? 0)}</b>
+                </div>
+                <div className="ledger-bar">
+                  Expenses<b>{money(summary.spent)}</b>
+                </div>
+                <div className="ledger-bar">
+                  Net savings<b>{money((current.income ?? 0) - summary.spent)}</b>
+                </div>
+              </div>
+            </div>
           </article>
         </section>
-        <section className="ledger-settings">
-          <h3>Document</h3>
-          <div className="report-options">
-            <label>
-              Report title
-              <input maxLength={45} value={reportTitle} onChange={(e) => titleReport(e.target.value)} />
-            </label>
-            <label>
-              <input type="checkbox" checked={showTasks} onChange={(e) => includeTasks(e.target.checked)} />{' '}
-              Include tasks
-            </label>
-          </div>
-          <h3>Monthly budget</h3>
-          <label>
-            Month
-            <input
-              className="jk-input"
-              aria-label="Month"
-              type="month"
-              value={month}
-              onChange={(e) => {
-                const next = e.target.value;
-                if (/^\d{4}-(0[1-9]|1[0-2])$/.test(next)) {
-                  switchMonth(next);
-                }
-              }}
-            />
-          </label>
-          <form
-            className="ledger-budget"
-            key={month + current.budget}
-            onSubmit={(e) => {
-              e.preventDefault();
-              try {
-                if (save({ ...current, budget: cents(String(new FormData(e.currentTarget).get('budget'))) }))
-                  setBudgetText(undefined);
-              } catch (error) {
-                say(String(error));
-              }
-            }}
-          >
-            <label>
-              Budget amount
-              <input
-                className="jk-input"
-                name="budget"
-                inputMode="decimal"
-                required
-                value={budgetText ?? current.budget / 100}
-                onChange={(e) => setBudgetText(e.target.value)}
-              />
-            </label>
-            <label>
-              Currency
-              <select
-                className="jk-select"
-                value={current.currency}
-                disabled={expenses.length > 0 || !!current.bills?.length || !!current.income}
-                onChange={(e) => save({ ...current, currency: e.target.value })}
-              >
-                {['INR', 'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'AED', 'SGD'].map((code) => (
-                  <option key={code}>{code}</option>
-                ))}
-              </select>
-            </label>
-            <button className="jk-tactile-sm">Set budget</button>
-            {budgetText !== undefined && (
-              <button type="button" onClick={() => setBudgetText(undefined)}>
-                Reset budget
-              </button>
-            )}
-          </form>
-
-          <h3>Categories</h3>
-          <div className="ledger-grid" role="group" aria-label="Choose category">
-            {book.categories.map((name, i) => {
-              const Icon = icons[i] ?? Banknote;
-              return (
-                <button key={name} aria-pressed={category === name} onClick={() => choose(name)}>
-                  <Icon size={19} />
-                  {name}
-                  <strong>{money(summary.categories.get(name) ?? 0)}</strong>
-                </button>
-              );
-            })}
-            <button aria-expanded={custom} onClick={() => showCustom(!custom)}>
-              <Plus size={19} />
-              Custom category
-            </button>
-          </div>
-          {custom && (
-            <form
-              className="ledger-budget"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const name = String(new FormData(e.currentTarget).get('category')).trim();
-                if (!name || book.categories.some((c) => c.toLowerCase() === name.toLowerCase()))
-                  return say('Choose a new category name.');
-                if (save(current, [...book.categories, name])) {
-                  choose(name);
-                  showCustom(false);
-                }
-              }}
-            >
-              <label>
-                Category name
-                <input className="jk-input" name="category" maxLength={36} required />
-              </label>
-              <button>Add category</button>
-            </form>
-          )}
-        </section>
-      </div>
-      <div className="ledger-foot">
-        <span>
-          {expenses.length} expenses · {money(summary.spent)}
-        </span>
-        <div role="status">
-          {unsaved ? 'Preview includes unsaved changes. ' : ''}
-          {status ||
-            (sample
-              ? 'Sample · Changes are temporary'
-              : store.blocked
-                ? 'Session only'
-                : 'Stored in this browser')}
-          {deleted && (
-            <button
-              onClick={() => {
-                if (save({ ...current, entries: [deleted, ...current.entries] })) undo(undefined);
-              }}
-            >
-              Undo delete
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

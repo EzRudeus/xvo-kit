@@ -284,13 +284,18 @@ function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
             Compare
           </button>
         </div>
-        <div className="photo-frame" style={{ aspectRatio: w + '/' + h }}>
-          {compare ? (
-            <Comparison before={before} after={after} value={split} onChange={slide} />
-          ) : (
-            <img src={after} alt="Cropped passport photo" />
-          )}
-          {guides && !compare && <div className="head-guide" />}
+        <div className="photo-viewport">
+          <div
+            className="photo-frame"
+            style={{ aspectRatio: w + '/' + h, width: `min(100%, ${(100 * w) / h}cqh)` }}
+          >
+            {compare ? (
+              <Comparison before={before} after={after} value={split} onChange={slide} />
+            ) : (
+              <img src={after} alt="Cropped passport photo" />
+            )}
+            {guides && !compare && <div className="head-guide" />}
+          </div>
         </div>
         <small>
           {w} × {h} px · 300 pixels per inch at print size. Guides won’t print.

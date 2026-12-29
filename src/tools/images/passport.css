@@ -7,7 +7,7 @@
   display: grid;
   grid-template-columns: minmax(245px, 1fr) minmax(300px, 1.6fr) minmax(255px, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 .photo-layout section,
 .photo-layout label {
@@ -16,6 +16,7 @@
   gap: 14px;
 }
 .photo-layout section {
+  align-content: space-between;
   padding: 18px;
   border-radius: 14px;
 }
@@ -88,8 +89,17 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+.photo-layout section:nth-child(2) {
+  grid-template-rows: auto minmax(260px, 1fr) auto;
+  align-content: stretch;
+}
+.photo-viewport {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
 .photo-frame {
-  width: min(100%, 460px);
   position: relative;
   margin: auto;
   background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0/18px 18px;
@@ -140,7 +150,7 @@
   .photo-layout section {
     padding: 12px;
   }
-  .photo-frame {
-    max-width: 290px;
+  .photo-viewport {
+    height: clamp(265px, 85cqi, 360px);
   }
 }
