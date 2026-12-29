@@ -1,8 +1,9 @@
 // @ts-expect-error sql.js ships the standalone build without declarations.
-import init from 'sql.js/dist/sql-asm.js';
+import init from 'sql.js/dist/sql-wasm.js';
+import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 self.onmessage = async ({ data }) => {
   try {
-    const SQL = await init();
+    const SQL = await init({ locateFile: () => wasmUrl });
     const db = new SQL.Database();
     const tables = [];
     try {
