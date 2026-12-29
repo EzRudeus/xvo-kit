@@ -1,0 +1,113 @@
+.studio.sheet-studio {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  max-width: 1480px;
+}
+.sheet-studio .sheet-controls {
+  grid-column: 1/-1;
+  padding: 16px;
+  gap: 8px;
+}
+.sheet-controls .studio-actions {
+  align-items: end;
+  gap: 12px;
+}
+.sheet-controls [role='status'] {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sheet-studio .sheet-include {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sheet-grid,
+.sheet-paper {
+  overflow: auto;
+  max-height: 68vh;
+  border-radius: 6px;
+  background: #e5eae8;
+}
+.sheet-grid table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 14px system-ui;
+}
+.sheet-grid :is(th, td) {
+  padding: 0;
+  border: 1px solid #ccd6d2;
+  text-align: center;
+}
+.sheet-grid th {
+  background: #e2ebe6;
+  color: #24443a;
+  padding: 6px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.sheet-grid tbody th {
+  left: 0;
+  top: auto;
+}
+.sheet-grid img {
+  width: 80px;
+  margin: 4px auto;
+}
+.sheet-studio .sheet-grid td input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 8px;
+  min-height: 36px;
+}
+.sheet-grid input:focus {
+  outline: 2px solid #10b981;
+  outline-offset: -2px;
+}
+.sheet-studio .sheet-paper canvas {
+  display: block;
+  max-width: none;
+}
+.sheet-print {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 850px) {
+  .studio.sheet-studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet-grid {
+    max-height: 37vh;
+  }
+}
+.sheet-studio .sheet-jump {
+  display: none;
+}
+.sheet-studio section {
+  scroll-margin-top: 72px;
+}
+@media (max-width: 850px) {
+  .sheet-studio .sheet-jump {
+    display: inline-flex;
+  }
+  .sheet-controls .studio-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sheet-controls .studio-actions button {
+    height: 100%;
+    padding: 6px;
+    font-size: 13px;
+  }
+  .sheet-controls select {
+    font-size: 13px;
+  }
+}
