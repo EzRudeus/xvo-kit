@@ -54,7 +54,7 @@ export function RecentPage({ onNavigate, open }: RecentPageProps) {
               <button
                 key={entry.slug}
                 type="button"
-                onClick={() => onNavigate(`/tools/${entry.slug}/`)}
+                data-tool={entry.slug} onClick={() => onNavigate(`/tools/${entry.slug}/`)}
                 className="p-4 text-start bg-[var(--surface)] jk-tactile cursor-pointer space-y-2"
                 style={{ borderRadius: 'var(--radius-md)' }}
               >

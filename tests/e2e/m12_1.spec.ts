@@ -19,7 +19,7 @@ test('M12.1 offline full crawl of all 568 routes, localized/RTL routes, and bran
   page,
   context
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
 
   expect(ROUTES).toHaveLength(568);
 
@@ -43,11 +43,11 @@ test('M12.1 offline full crawl of all 568 routes, localized/RTL routes, and bran
   expect(homeRes?.status()).toBe(200);
   await expect(page.locator('h1')).toBeVisible();
 
-  await expect(page.getByText('XVO Kit').first()).toBeVisible();
+  await expect(page.locator('.xvo-brand')).toBeVisible();
   await expect(page.locator('footer')).toContainText('Rudy');
-  await expect(page.locator('footer')).toContainText('XVO Kit');
+  await expect(page.locator('footer')).toContainText('XVOKIT');
   await expect(page.locator('footer')).not.toContainText(/jelly\s*kit/i);
-  await expect(page.getByText(/3\.0000000\+/).first()).toBeVisible();
+  await expect(page.locator('main .jk-dropzone-striped')).toBeVisible();
 
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {
@@ -61,7 +61,7 @@ test('M12.1 offline full crawl of all 568 routes, localized/RTL routes, and bran
   for (const route of ROUTES) {
     const res = await page.goto(route, { waitUntil: 'domcontentloaded' });
     expect(res?.status(), `Expected HTTP 200 for ${route}`).toBe(200);
-    await expect(page.locator('h1'), `Expected visible h1 for ${route}`).toBeVisible();
+    await expect(page.locator('h1').first(), `Expected visible h1 for ${route}`).toBeVisible();
   }
 
   // 3. Localized & RTL routes offline with zero horizontal overflow

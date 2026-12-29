@@ -1,3 +1,4 @@
+import { prepareTool } from './tools/tool-loader';
 import { remember } from './flow/RecentFiles';
 import { ToolStatus } from './components/shell/ToolStatus';
 import { SpacePage, spaces } from './flow/Workspace';
@@ -64,6 +65,17 @@ export default function App() {
     });
   }, []);
 
+  useEffect(() => {
+    const warm = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      const slug = event.target.closest<HTMLElement>('[data-tool]')?.dataset.tool;
+      if (slug) prepareTool(getToolBySlug(slug));
+    };
+    const events = ['focusin', 'pointerover', 'pointerdown'];
+    events.forEach(name => document.addEventListener(name, warm, true));
+    return () => events.forEach(name => document.removeEventListener(name, warm, true));
+  }, []);
+
   // Navigation listener
   useEffect(() => {
     const onPopOrHash = () => {
@@ -77,6 +89,8 @@ export default function App() {
 
   const navigate = useCallback(
     (canonicalPath: string, overrideLocale?: LocaleCode) => {
+      const slug = canonicalPath.match(/^\/tools\/([^/]+)/)?.[1];
+      if (slug) prepareTool(getToolBySlug(slug), false);
       const targetLocale = overrideLocale ?? route.locale;
       const targetPath = buildRoutePath(canonicalPath, targetLocale);
 
@@ -299,17 +313,17 @@ export default function App() {
   }, [route, t, toolMeta]);
 
   useEffect(() => {
-    if (route.kind === 'space' || route.kind === 'directory') document.title = viewLabel + ' — XVO Kit';
+    if (route.kind === 'space' || route.kind === 'directory') document.title = viewLabel + ' — XVOKIT';
     else if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
-      document.title = `${toolMeta(route.slug).name} — XVO Kit`;
+      document.title = `${toolMeta(route.slug).name} — XVOKIT`;
     } else if (route.kind === 'category') {
-      document.title = `${t(`categories.${route.category}.name`)} — XVO Kit`;
+      document.title = `${t(`categories.${route.category}.name`)} — XVOKIT`;
     } else if (route.kind !== 'not-found') {
-      document.title = `${t(`nav.${route.kind}`)} — XVO Kit`;
+      document.title = `${t(`nav.${route.kind}`)} — XVOKIT`;
     } else {
-      document.title = `404 — XVO Kit`;
+      document.title = `404 — XVOKIT`;
     }
   }, [route, t, toolMeta]);
 
@@ -424,7 +438,7 @@ export default function App() {
         file={routedFile}
         source={routedSource}
         notice={fileNotice}
-        onClose={() => setFileDialogOpen(false)}
+        onClose={() => { setFileDialogOpen(false); setRoutedFile(null); }}
         onSelectFile={openFileInRouter}
         onNavigate={navigate}
       />

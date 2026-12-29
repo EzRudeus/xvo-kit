@@ -17,7 +17,7 @@ import {
   Terminal
 } from 'lucide-react';
 import { useToolShell } from '../../components/shell/ToolShell';
-import { resolveAssetUrl } from '../../utils/assets';
+import { isExtensionRuntime, resolveAssetUrl } from '../../utils/assets';
 import {
   PLAYGROUND_SAMPLES,
   buildCssPlaygroundDoc,
@@ -52,6 +52,21 @@ export function PlaygroundWorkspace({
   const [returnVal, setReturnVal] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // An opaque sandbox does not share the parent service worker. Let the
+  // controlled page read its own cached runner, then isolate it in srcdoc.
+  const [runner, setRunner] = useState<string>();
+  useEffect(() => {
+    if (isExtensionRuntime()) return;
+    const controller = new AbortController();
+    fetch(resolveAssetUrl('playground.html'), {signal: controller.signal})
+      .then(response => {
+        if (!response.ok) throw new Error('Preview unavailable');
+        return response.text();
+      })
+      .then(html => { if (!controller.signal.aborted) setRunner(html); })
+      .catch(() => { if (!controller.signal.aborted) setRunner(''); });
+    return () => controller.abort();
+  }, []);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastRenderedSigRef = useRef<string>('');
@@ -364,7 +379,8 @@ export function PlaygroundWorkspace({
               title={`${kind} sandboxed preview`}
               data-testid="m45-playground-iframe"
               sandbox="allow-scripts"
-              src={resolveAssetUrl('playground.html')}
+              srcDoc={runner || undefined}
+              src={isExtensionRuntime() || runner === '' ? resolveAssetUrl('playground.html') : undefined}
               className="w-full min-h-[300px] flex-1 bg-white border-0"
             />
           </div>

@@ -87,6 +87,7 @@ export function RelatedTools({
         type="button"
         className="xvo-related-toggle"
         ref={trigger}
+        onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setOpen(true);requestAnimationFrame(()=>panel.current?.querySelector('button')?.focus())}}}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
@@ -99,6 +100,13 @@ export function RelatedTools({
           id={id}
           ref={panel}
           className="xvo-related-list"
+          onKeyDown={(e)=>{
+            const items=Array.from(e.currentTarget.querySelectorAll('button'))
+            const i=items.indexOf(e.target as HTMLButtonElement)
+            if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key)||i<0)return
+            e.preventDefault()
+            items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowUp'?-1:1)+items.length)%items.length].focus()
+          }}
           role="group"
           aria-label={t('toolShell.relatedHeading')}
         >
@@ -107,7 +115,7 @@ export function RelatedTools({
             const meta = toolMeta(item.slug),
               Icon = icons[item.slug];
             return (
-              <button type="button" key={item.slug} onClick={() => go('/tools/' + item.slug + '/')}>
+              <button type="button" key={item.slug} data-tool={item.slug} onClick={() => go('/tools/' + item.slug + '/')}>
                 <i style={{ background: getCategoryMeta(item.category).accentVar }}>
                   {Icon ? <Icon size={17} aria-hidden /> : <CategoryIcon category={item.category} />}
                 </i>

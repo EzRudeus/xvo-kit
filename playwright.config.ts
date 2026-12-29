@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+process.env.NO_PROXY = [process.env.NO_PROXY, '127.0.0.1', 'localhost'].filter(Boolean).join(',');
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -14,7 +15,7 @@ export default defineConfig({
     }
   },
   webServer: {
-    command: 'BUILD_TARGET=web npx vite preview --host 127.0.0.1 --port 4179 --strictPort',
+    command: 'npx vite preview --host 127.0.0.1 --port 4179 --strictPort',
     url: 'http://127.0.0.1:4179',
     reuseExistingServer: false
   }

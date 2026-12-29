@@ -1,0 +1,14 @@
+/* Keep native controls within the workspace on narrow devices. */
+.tool-workspace input[type=file],
+.tool-workspace label:has(>select),
+.tool-workspace label>select { min-width:0; max-width:100% }
+.tool-workspace[data-slug=css-blob-generator] svg:not(.lucide) { max-width:100%;height:auto }
+@media(max-width:560px) {
+  .tool-workspace .flex:has(>#m51-from-unit),
+  .tool-workspace .flex:has(>#m51-to-unit),
+  .tool-workspace label.inline-flex:has(>select) { flex-direction:column;align-items:stretch }
+  .tool-workspace[data-slug=weighted-average] .grid:has(>input[aria-label="Weight"]) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  }
+  .tool-workspace[data-slug=weighted-average] input[aria-label="Item label"] { grid-column:1/-1 }
+}

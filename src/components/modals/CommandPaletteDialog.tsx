@@ -2,8 +2,11 @@ import { spaces } from '../../flow/Workspace';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useT } from '../../i18n';
-import { CATEGORY_METAS, getCategoryMeta, searchTools } from '../../tools/registry';
+import { CATEGORY_METAS, getCategoryMeta, getToolBySlug, searchTools } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
+
+import { prepareTool } from "../../tools/tool-loader";
+
 
 export interface CommandPaletteDialogProps {
   open: boolean;
@@ -151,6 +154,13 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
     setActiveIndex((idx) => (items.length === 0 ? 0 : Math.min(idx, items.length - 1)));
   }, [items.length]);
 
+  const highlighted = items[activeIndex]?.path;
+  useEffect(() => {
+    if (!open || !highlighted?.startsWith('/tools/')) return;
+    const timer = window.setTimeout(() => prepareTool(getToolBySlug(highlighted.split('/')[2])), 120);
+    return () => window.clearTimeout(timer);
+  }, [open, highlighted]);
+
   const handleSelect = (item: PaletteItem) => {
     onClose();
     onNavigate(item.path);
@@ -222,7 +232,7 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
               const selected = idx === activeIndex;
               return (
                 <button
-                  key={item.id}
+                  key={item.id} data-tool={item.path.startsWith('/tools/') ? item.path.split('/')[2] : undefined}
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect(item)}

@@ -1,3 +1,4 @@
+import { toolPreloads } from './tool-preloads.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +7,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/spreadsheet-pdf.json'), 'utf8'));
 const distDir = path.join(rootDir, 'dist-web');
+const preloads = await toolPreloads(rootDir, JSON.parse(fs.readFileSync(path.join(distDir, '.vite/manifest.json'), 'utf8')));
+console.log('[prerender] Preloading UI for', preloads.size, 'tools');
 const SITE_ORIGIN = 'https://xvokit.vercel.app';
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
@@ -72,10 +75,10 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle || 'XVO Kit — 549 Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle?.replaceAll('XVO Kit','XVOKIT') || 'XVOKIT — 549 Free Offline Browser Tools',
       description:
         dict?.meta?.homeDescription ||
-        'Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking.'
+        'Edit images, work with PDFs and convert files in your browser. Network tools and paired transfers connect when you use them.'
     };
   }
   if (route.startsWith('/tools/')) {
@@ -83,10 +86,10 @@ function getMetaForRoute(route, locale) {
     const toolEntry = slug === 'xlsx-to-pdf' ? spreadsheetPdf[locale] : dict?.tools?.[slug] || dicts.en?.tools?.[slug];
     const name = toolEntry?.name || titleCaseSlug(slug);
     return {
-      title: `${name} — XVO Kit`,
+      title: `${name} — XVOKIT`,
       description:
         toolEntry?.shortDesc ||
-        `Free offline ${name} running directly in your browser with XVO Kit. Nothing leaves your device.`
+        `Free offline ${name} running directly in your browser with XVOKIT. Nothing leaves your device.`
     };
   }
   const pageKey = route.replace(/^\/|\/$/g, '');
@@ -97,8 +100,8 @@ function getMetaForRoute(route, locale) {
     dicts.en?.nav?.[pageKey] ||
     titleCaseSlug(pageKey);
   return {
-    title: `${label} — XVO Kit`,
-    description: `${label} on XVO Kit — 549 private, 100% offline browser tools.`
+    title: `${label} — XVOKIT`,
+    description: `${label} on XVOKIT — 549 private, 100% offline browser tools.`
   };
 }
 
@@ -119,14 +122,15 @@ function renderShellHtml(route, locale) {
   const hreflangs = buildHreflangs(route);
 
   let html = template;
-  html = html.replace(/<html[^>]*>/i, `<html lang="${locale}" dir="${dir}">`);
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('ToolBox','XVO Kit').replace('548+', '549'))}</title>`);
+  if (preloads.has(route)) html = html.replace('</head>', preloads.get(route) + '\n  </head>');
+  html = html.replace(/<html[^>]*>/i, `<html data-theme="dark" lang="${locale}" dir="${dir}">`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('ToolBox','XVOKIT').replace('548+', '549'))}</title>`);
 
   const seoBlock = [
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${escapeHtml(title.replaceAll('ToolBox','XVO Kit').replace('548+', '549'))}" />`,
+    `<meta property="og:title" content="${escapeHtml(title.replaceAll('ToolBox','XVOKIT').replace('548+', '549'))}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`,
@@ -157,7 +161,7 @@ fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, '404.html')
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 // Collect built asset URLs for precache manifest
-const precacheUrls = ['/', '/index.html', '/404.html', '/xvo.svg', '/favicon.ico', '/playground.html'];
+const precacheUrls = ['/', '/index.html', '/404.html', '/xvo.svg', '/favicon.ico', '/playground.html', '/initial-theme.js', '/manifest.webmanifest'];
 const assetsDir = path.join(distDir, 'assets');
 if (fs.existsSync(assetsDir)) {
   for (const f of fs.readdirSync(assetsDir)) {
@@ -165,7 +169,7 @@ if (fs.existsSync(assetsDir)) {
   }
 }
 
-const startup = precacheUrls.filter(url => !url.startsWith('/assets/') || template.includes(url));
+const startup = precacheUrls;
 fs.writeFileSync(path.join(distDir,'offline-assets.json'), JSON.stringify(precacheUrls))
 const swSource = `const CACHE_NAME = 'xvo-kit-${Date.now()}';
 const PRECACHE_URLS = ${JSON.stringify(startup, null, 2)};
@@ -209,6 +213,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/pdfjs/') ||
     url.pathname.startsWith('/tex/') ||
     url.pathname.startsWith('/icons/') ||
+    url.pathname === '/initial-theme.js' ||
+    url.pathname === '/manifest.webmanifest' ||
     url.pathname === '/playground.html' ||
     url.pathname === '/xvo.svg' ||
     url.pathname === '/favicon.ico' ||
@@ -231,6 +237,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (req.mode !== 'navigate') return;
   event.respondWith(
     fetch(req)
       .then((res) => {

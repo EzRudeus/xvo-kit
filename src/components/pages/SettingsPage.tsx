@@ -37,9 +37,9 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
         <p className="text-sm sm:text-base text-[var(--ink-muted)]">{t('pages.settings.subtitle')}</p>
       </header>
       <Offline />
-      <label className="flow-row">
+      <label className="density-control">
         <input
-          type="checkbox"
+          type="checkbox" role="switch"
           key={revision}
           defaultChecked={
             typeof document !== 'undefined' && document.documentElement.dataset.density === 'compact'
@@ -62,7 +62,7 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
         <h2 className="text-base font-extrabold uppercase tracking-tight">
           {t('pages.settings.appearanceTitle')}
         </h2>
-        <div className="grid grid-cols-3 gap-3 max-w-md">
+        <div className="theme-options grid grid-cols-3 gap-3 max-w-md">
           {themes.map(({ mode, label, icon: Icon }) => {
             const active = theme === mode;
             return (

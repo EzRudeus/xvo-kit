@@ -1,6 +1,6 @@
+import '../../styles/navigation.css';
 import { useRef, useEffect, useState, type ReactNode } from 'react';
 import {
-  ArrowRight,
   Globe,
   Search,
   Clock,
@@ -13,11 +13,11 @@ import {
   Sun,
 } from 'lucide-react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
-import { CATEGORY_METAS, getAllTools, getToolsByCategory } from '../../tools/registry';
-import { ControlLabel } from '../../i18n/ControlLabel';
-import { CategoryIcon } from './Icons';
+import { CategoryPicker } from './NavigationPanel';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
 import { toggleLightDarkTheme, usePreferences } from '../../state/preferences';
+
+
 
 export interface TopBarProps {
   route: ParsedRoute;
@@ -60,63 +60,11 @@ export function TopBar({
 
   return (
     <>
-      <dialog
-        className="jk-dialog xvo-categories"
-        ref={picker}
-        aria-labelledby="category-dialog-heading"
-        onClick={(e) => {
-          if (e.target === picker.current) picker.current.close();
-        }}
-      >
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 id="category-dialog-heading" className="flex items-center gap-3">
-              <img alt="XVO Kit" src="/xvo.svg" width="32" height="32" />
-              {t('nav.toolsHeading')}
-            </h2>
-            <button className="px-3 cursor-pointer" onClick={() => picker.current?.close()}>
-              <span className="sr-only">
-                <ControlLabel name="Close" />
-              </span>
-              ×
-            </button>
-          </div>
-          <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
-            <button
-              className="xvo-browse-all"
-              onClick={() => {
-                picker.current?.close();
-                onNavigate('/all-tools/');
-              }}
-            >
-              <LayoutGrid size={18} aria-hidden />
-              All tools
-              <span className="ms-auto">{getAllTools().length}</span>
-              <ArrowRight size={17} aria-hidden />
-            </button>
-            {CATEGORY_METAS.map(({ id, accent }) => (
-              <button
-                key={id}
-                className="xvo-category-row"
-                onClick={() => {
-                  picker.current?.close();
-                  onNavigate('/' + id + '/');
-                }}
-              >
-                <span className="xvo-category-symbol" style={{ backgroundColor: accent }}>
-                  <CategoryIcon category={id} className="w-[18px] h-[18px]" />
-                </span>
-                {t('categories.' + id + '.name')}
-                <span className="ms-auto text-xs">{getToolsByCategory(id).length}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </dialog>
+      <CategoryPicker picker={picker} route={route} onNavigate={onNavigate} />
       <header className="xvo-nav" style={focus && isToolRoute ? { display: 'none' } : undefined}>
         <button className="xvo-brand" onClick={() => onNavigate('/')} aria-label={t('nav.home')}>
           <img alt="" src="/xvo.svg" width="32" height="32" />
-          XVO Kit
+          XVOKIT
         </button>
         <button
           onClick={() => picker.current?.showModal()}
@@ -126,11 +74,11 @@ export function TopBar({
           <LayoutGrid />
           <span>{t('nav.toolsHeading')}</span>
         </button>
-        <button onClick={() => onNavigate('/favorites/')} aria-label={t('nav.favorites')}>
+        <button data-shortcut="favorites" aria-current={route.kind==='favorites'?'page':undefined} onClick={()=>onNavigate('/favorites/')} aria-label={t('nav.favorites')}>
           <Star />
           <span>{t('nav.favorites')}</span>
         </button>
-        <button onClick={() => onNavigate('/recent/')} aria-label={t('nav.recent')}>
+        <button data-shortcut="recent" aria-current={route.kind==='recent'?'page':undefined} onClick={()=>onNavigate('/recent/')} aria-label={t('nav.recent')}>
           <Clock />
           <span>{t('nav.recent')}</span>
         </button>

@@ -14,7 +14,7 @@ export function Footer({ onNavigate }: FooterProps) {
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>XVO Kit · Rudy</span>
+          <span>XVOKIT · Rudy</span>
         </div>
         <div className="flex gap-4 flex-wrap">
           <button

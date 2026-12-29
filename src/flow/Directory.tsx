@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import { ArrowRight, Star, Clock, ShieldCheck } from 'lucide-react';
+import { PrivacyFeature } from './PrivacyFeature';
+import { ArrowRight, Star, Clock } from 'lucide-react';
 import {
   CATEGORY_METAS,
   getToolsByCategory,
@@ -47,7 +48,7 @@ export function Directory({ navigate, full = false }: Props) {
         key={tool.slug}
         className={'kit-' + style}
         style={tone(cat.accentVar)}
-        onClick={() => open(tool)}
+        data-tool={tool.slug} onClick={() => open(tool)}
       >
         {style === 'rank' && <b>{String(index + 1).padStart(2, '0')}</b>}
         {style === 'card' && (
@@ -126,7 +127,7 @@ export function Directory({ navigate, full = false }: Props) {
                     <p>{t('categories.' + cat.id + '.description')}</p>
                     <div>
                       {cat.tools.slice(0, 3).map((tool) => (
-                        <button key={tool.slug} onClick={() => open(tool)}>
+                        <button key={tool.slug} data-tool={tool.slug} onClick={() => open(tool)}>
                           {toolMeta(tool.slug).name}
                         </button>
                       ))}
@@ -223,6 +224,7 @@ export function Directory({ navigate, full = false }: Props) {
           </div>
         );
         if (!list.length) return null;
+        if (!full && id === 'security') return <PrivacyFeature key={id} order={cat.order} tools={tools} navigate={navigate} />;
         return (
           <section
             key={id}
@@ -244,7 +246,7 @@ export function Directory({ navigate, full = false }: Props) {
                             ? 'File types: ' + x.accepts.extensions.join(', ')
                             : x.keywords.join(' · ')}
                         </p>
-                        <button onClick={() => open(x)}>Open {toolMeta(x.slug).name} →</button>
+                        <button data-tool={x.slug} onClick={() => open(x)}>Open {toolMeta(x.slug).name} →</button>
                       </details>
                     </article>
                   ))}
@@ -252,16 +254,7 @@ export function Directory({ navigate, full = false }: Props) {
               </>
             ) : (
               <>
-                {id === 'security' ? (
-                  <div className="kit-safe">
-                    <ShieldCheck />
-                    <h2>Work locally.</h2>
-                    <p>Use your browser to inspect metadata and redact text. No account required.</p>
-                    <button onClick={() => navigate('/privacy/')}>How privacy works →</button>
-                  </div>
-                ) : (
-                  head
-                )}
+                {head}
                 <div className={'kit-grid kit-lead-' + lead}>
                   {list.slice(0, lead).map((x, i) => tile(x, 'card', i))}
                   <div className="kit-more">
@@ -284,7 +277,7 @@ export function Directory({ navigate, full = false }: Props) {
             .includes(query.trim().toLowerCase()),
         ) && <p>No tools match that search.</p>}
       <section className="kit-faq">
-        <h2>About XVO Kit</h2>
+        <h2>About XVOKIT</h2>
         <details>
           <summary>Where do my files go?</summary>
           <p>

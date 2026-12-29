@@ -1322,6 +1322,13 @@ async function canvasToBlobBytes(
   return new Uint8Array(0);
 }
 
+async function recordedDemo(): Promise<File> {
+  // A real capture of the built-in demo for browsers that emit no video frames.
+  const {default: data} = await import('./demo.webm?inline');
+  const bytes = Uint8Array.from(atob(data.split(',')[1]), c => c.charCodeAt(0));
+  return new File([bytes], 'sample-video.webm', {type: 'video/webm'});
+}
+
 export async function createSamplePlayableVideoFile(
   durationSec = 1.2,
   width = 320,
@@ -1332,8 +1339,7 @@ export async function createSamplePlayableVideoFile(
     typeof document === 'undefined' ||
     typeof MediaRecorder === 'undefined'
   ) {
-    const bytes = createMinimalWebmSample(width, height, durationSec);
-    return new File([new Uint8Array(bytes)], 'sample-video.webm', { type: 'video/webm' });
+    return recordedDemo();
   }
 
   const canvas = document.createElement('canvas');
@@ -1342,8 +1348,7 @@ export async function createSamplePlayableVideoFile(
   const ctx = canvas.getContext('2d');
   const captureFn = (canvas as unknown as { captureStream?: (r?: number) => MediaStream }).captureStream;
   if (!ctx || typeof captureFn !== 'function') {
-    const bytes = createMinimalWebmSample(width, height, durationSec);
-    return new File([new Uint8Array(bytes)], 'sample-video.webm', { type: 'video/webm' });
+    return recordedDemo();
   }
 
   const stream = captureFn.call(canvas, fps);
@@ -1409,6 +1414,7 @@ export async function createSamplePlayableVideoFile(
   stream.getTracks().forEach((t) => t.stop());
 
   const blob = await stopped;
+  if (!blob.size) return recordedDemo();
   return new File([blob], 'sample-video.webm', { type: blob.type || 'video/webm' });
 }
 

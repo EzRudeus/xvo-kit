@@ -8,16 +8,16 @@
     "dev": "vite",
     "stage:pdfjs": "node scripts/stage-pdfjs-assets.mjs",
     "stage:tex": "node scripts/stage-tex-assets.mjs",
-    "build:web": "node scripts/stage-pdfjs-assets.mjs && node scripts/stage-tex-assets.mjs && BUILD_TARGET=web vite build && node scripts/prerender-shells.mjs",
-    "build:ext": "node scripts/stage-pdfjs-assets.mjs && node scripts/stage-tex-assets.mjs && BUILD_TARGET=ext vite build",
+    "build:web": "node scripts/stage-pdfjs-assets.mjs && node scripts/stage-tex-assets.mjs && vite build && node scripts/prerender-shells.mjs",
+    "build:ext": "node scripts/stage-pdfjs-assets.mjs && node scripts/stage-tex-assets.mjs && vite build --mode extension",
     "package:ext": "npm run build:ext && node scripts/build-ext-zip.mjs",
     "check:progress": "node scripts/check-progress.mjs",
     "check:i18n": "node scripts/generate-i18n-check.mjs",
     "verify:milestone": "node scripts/verify-milestone.mjs",
     "test:unit": "vitest run",
-    "test:e2e": "HTTP_PROXY= HTTPS_PROXY= http_proxy= https_proxy= NO_PROXY=127.0.0.1,localhost playwright test",
+    "test:e2e": "playwright test",
     "build": "npm run build:web",
-    "test": "vitest run --maxWorkers=2 --minWorkers=1 --testTimeout=30000"
+    "test": "vitest run --maxWorkers=2 --testTimeout=30000"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "latest",
@@ -63,10 +63,17 @@
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "^4.7.0",
     "diff": "latest",
-    "jsdom": "^26.1.0",
+    "jsdom": "31.3.0",
     "tailwindcss": "latest",
     "typescript": "latest",
     "vite": "^6.4.6",
-    "vitest": "^3.2.7"
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1",
+      "unzipper": "0.12.5"
+    },
+    "tinypool": "2.2.0"
   }
 }

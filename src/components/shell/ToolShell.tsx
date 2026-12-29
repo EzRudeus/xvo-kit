@@ -1,3 +1,5 @@
+import './tool-layout.css';
+import { cachedTool, loadTool } from '../../tools/tool-loader';
 import {ToolStatus} from './ToolStatus'
 import {
   Component,
@@ -152,7 +154,7 @@ export function ToolShell({
     tool: ToolDefinition;
     initialFile?: File | null;
     onClearInitialFile?: () => void;
-  }> | null>(null);
+  }> | null>(() => cachedTool(tool));
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -163,10 +165,9 @@ export function ToolShell({
 
   useEffect(() => {
     let mounted = true;
-    setToolComponent(null);
+    if (ToolComponent) return;
     setLoadError(null);
-    tool
-      .load()
+    loadTool(tool)
       .then((mod) => {
         if (mounted) {
           setToolComponent(() => mod.default);
@@ -180,7 +181,7 @@ export function ToolShell({
     return () => {
       mounted = false;
     };
-  }, [tool]);
+  }, [tool, ToolComponent]);
 
   const contextValue = useMemo<ToolShellContextValue>(
     () => ({
@@ -197,7 +198,7 @@ export function ToolShell({
     <ToolShellContext.Provider value={contextValue}>
       <div className="flex flex-col min-h-[calc(100dvh-116px)]">
         {/* Interactive Workspace */}
-        <section aria-label={meta.name} className="flex-1 p-3 sm:p-5">
+        <section data-slug={tool.slug} aria-label={meta.name} className="tool-workspace flex-1 p-3 sm:p-5">
           <ToolErrorBoundary slug={tool.slug}>
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">

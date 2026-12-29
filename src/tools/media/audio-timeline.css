@@ -1,0 +1,12 @@
+.audio-monitor{padding:16px;border:var(--border);border-radius:14px;background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.audio-monitor header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;overflow-wrap:anywhere}
+.audio-monitor small{display:block;color:var(--muted)}
+.audio-monitor button,.audio-monitor b{font-size:13px;border:var(--border);border-radius:7px;padding:8px 12px}
+.audio-monitor button:hover{background:var(--mint)}
+.audio-chart{position:relative;background:#191817;border-radius:6px;cursor:crosshair;overflow:hidden}
+.audio-chart canvas,.audio-monitor audio{width:100%;display:block;min-width:0}
+.audio-chart canvas{min-height:100px}
+.audio-chart span{position:absolute;inset-block:0;width:2px;background:#efd475;pointer-events:none}
+[data-testid=audio-inspector-panel]>.grid{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+[data-testid=audio-inspector-panel]>.grid>div{background:var(--paper);padding:14px;overflow-wrap:anywhere}
+[data-testid=audio-inspector-panel]>.grid>div>div:last-child{font-size:15px}

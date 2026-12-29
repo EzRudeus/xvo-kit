@@ -7,10 +7,17 @@ import './styles/xvo.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import './styles/controls.css';
 import { bootPreferences } from './state/preferences';
 import { isExtensionRuntime, resolveAssetUrl } from './utils/assets';
 
+import { getToolBySlug } from './tools/registry';
+import { prepareTool } from './tools/tool-loader';
+
 bootPreferences();
+
+const requestedTool = (isExtensionRuntime() ? location.hash : location.pathname).match(/\/tools\/([^/?#]+)/)?.[1];
+if (requestedTool) prepareTool(getToolBySlug(requestedTool), false);
 
 if (
   import.meta.env.PROD &&

@@ -1,3 +1,4 @@
+import { AudioTimeline } from './AudioTimeline';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   analyzeAudioMetrics,
@@ -163,6 +164,8 @@ export function AudioInspectorTool({ initialFile, onClearInitialFile }: Props) {
   return (
     <div className="max-w-5xl mx-auto space-y-4">
       <AudioInputPanel state={loader} />
+      {loader.file && loader.buffer && <AudioTimeline file={loader.file} buffer={loader.buffer}
+        exportPng={downloadCanvasPng} />}
       {info && loader.metrics && (
         <div className="jk-surface p-4 space-y-4" data-testid="audio-inspector-panel">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -175,6 +178,9 @@ export function AudioInspectorTool({ initialFile, onClearInitialFile }: Props) {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono-jk">
             {[
+              ['File size', formatBytes(loader.file?.size ?? 0)],
+              ['Format', info.format],
+              ['Avg. bitrate', loader.file && loader.metrics.durationSec ? Math.round(loader.file.size*8/loader.metrics.durationSec/1000)+' kbps' : '—'],
               ['Sample Rate', `${loader.metrics.sampleRate} Hz`],
               ['Channels', `${loader.metrics.channelCount}`],
               ['Duration', formatDuration(loader.metrics.durationSec)],
@@ -334,6 +340,8 @@ export function AudioSpectrogramTool({ initialFile, onClearInitialFile }: Props)
   return (
     <div className="max-w-5xl mx-auto space-y-4">
       <AudioInputPanel state={loader} />
+      {loader.file && loader.buffer && <AudioTimeline file={loader.file} buffer={loader.buffer}
+        exportPng={downloadCanvasPng} spectrum={spec ?? undefined} palette={colorMap} floor={floorDb}/>}
       {spec && (
         <div className="jk-surface p-4 space-y-4" data-testid="spectrogram-panel">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

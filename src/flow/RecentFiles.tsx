@@ -113,16 +113,16 @@ export function HistorySettings() {
         Remember up to five files opened through the universal file picker in this browser. Copies are
         optional and limited to 25 MB per file. Turning history off clears the list.
       </p>
-      <select
-        className="jk-select max-w-sm"
-        aria-label="Recent files"
-        value={value}
-        onChange={(e) => change(e.target.value as Mode)}
-      >
-        <option value="off">Off</option>
-        <option value="names">Names and sizes only</option>
-        <option value="copies">Keep local copies</option>
-      </select>
+      <label className="density-control">
+        <input type="checkbox" role="switch" checked={value !== 'off'}
+          onChange={e => change(e.target.checked ? 'names' : 'off')} />
+        Remember names and sizes
+      </label>
+      <label className="density-control">
+        <input type="checkbox" role="switch" checked={value === 'copies'} disabled={value === 'off'}
+          onChange={e => change(e.target.checked ? 'copies' : 'names')} />
+        Keep copies on this device
+      </label>
       <div className="flow-row">
         <button className="kit-return" onClick={() => change(value, true)}>
           Clear recent files

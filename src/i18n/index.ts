@@ -138,7 +138,7 @@ export function translate(
   const raw = getNested(activeDict, key) ?? getNested(enDict, key) ?? key;
 
   if (typeof raw !== 'string') return key;
-  const branded = raw.replaceAll('ToolBox', 'XVO Kit').replaceAll('548+', '549');
+  const branded = raw.replaceAll('XVO Kit','XVOKIT').replaceAll('ToolBox', 'XVOKIT').replaceAll('548+', '549');
   if (!vars) return branded;
 
   return branded.replace(/\{(\w+)\}/g, (_, k: string) =>

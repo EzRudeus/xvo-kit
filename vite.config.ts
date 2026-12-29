@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const buildTarget = process.env.BUILD_TARGET === 'ext' ? 'ext' : 'web';
+const buildTarget = process.env.BUILD_TARGET === 'ext' || process.argv.includes('extension') ? 'ext' : 'web';
 
 function cleanOutDirPlugin(): Plugin {
   return {
@@ -92,6 +92,7 @@ export default defineConfig({
   worker: {format: 'es'},
   build: {
     outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',
+    manifest: buildTarget === 'web',
     emptyOutDir: false,
     target: 'es2022'
   }

@@ -88,7 +88,7 @@ test('M6.1 serves all 25 data tool routes HTTP 200 and processes real input-to-o
 
   await page.goto('/tools/json-schema/');
   await page.getByRole('button', { name: 'Load Sample' }).click();
-  await expect(page.getByRole('status')).toContainText('Valid against JSON Schema');
+  await expect(page.locator('main section[aria-label]').getByRole('status')).toContainText('Valid against JSON Schema');
 
   // 6. Verify Statistics & Standard Deviation
   await page.goto('/tools/standard-deviation/');

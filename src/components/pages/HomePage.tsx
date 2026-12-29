@@ -206,7 +206,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
                     </div>
                     <button
                       type="button"
-                      onClick={() => onNavigate(`/tools/${tool.slug}/`)}
+                      data-tool={tool.slug} onClick={() => onNavigate(`/tools/${tool.slug}/`)}
                       className="block text-start font-extrabold text-sm hover:underline cursor-pointer"
                     >
                       {meta.name}

@@ -82,7 +82,7 @@ test('M4.2 serves all 22 developer tool routes HTTP 200 and processes real input
 
   await page.goto('/tools/xml-validator/');
   await page.locator('#m42-input').fill('<root id="1"><item>ok</item></root>');
-  await expect(page.getByRole('status')).toContainText('Valid XML');
+  await expect(page.locator('main section[aria-label]').getByRole('status')).toContainText('Valid XML');
 
   await page.goto('/tools/css-minifier/');
   await page.locator('#m42-input').fill('/* note */ .btn { width: calc(100% - 8px); color: #111; }');

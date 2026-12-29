@@ -13,7 +13,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
     : [
         'jk_theme, jk_locale, jk_sidebar_collapsed, and jk_support_dismissed in localStorage for UI preferences.',
         'jk_favorites and jk_recents (up to 50 recent slugs) in localStorage for quick navigation.',
-        'XVO Kit in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles.'
+        'XVOKIT in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles.'
       ];
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, FileUp, Sparkles, X } from 'lucide-react';
+import { ArrowRight, FileUp, Sparkles, X, Scissors, FileAudio, AudioLines, RefreshCw } from 'lucide-react';
 import type { FileDetectionResult } from '../../types/tool';
 import { useT } from '../../i18n';
 import {
@@ -7,7 +7,10 @@ import {
   matchToolsForFile,
   setPendingHandoff
 } from '../../state/file-handoff';
-import { getAllTools, getCategoryMeta } from '../../tools/registry';
+import { CategoryIcon } from '../layout/Icons';
+import { prepareTool } from '../../tools/tool-loader';
+import './file-router.css';
+import { getAllTools, getCategoryMeta, getToolBySlug } from '../../tools/registry';
 
 export interface UniversalFileDialogProps {
   open: boolean;
@@ -37,7 +40,9 @@ export function UniversalFileDialog({
   const { t, toolMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [detected, setDetected] = useState<FileDetectionResult | null>(null);
+  const [result, setResult] = useState<{file: File; detected: FileDetectionResult | null} | null>(null);
+  const detected = result?.file === file ? result?.detected : null;
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -51,22 +56,32 @@ export function UniversalFileDialog({
 
   useEffect(() => {
     let active = true;
-    if (!file) {
-      setDetected(null);
+    setIndex(0);
+    if (!open || !file) {
+      setResult(null);
       return;
     }
-    detectFileType(file).then((res) => {
-      if (active) setDetected(res);
+    detectFileType(file).then((detected) => {
+      if (active) setResult({file, detected});
+    }).catch(() => {
+      if (active) setResult({file, detected: null});
     });
     return () => {
       active = false;
     };
-  }, [file]);
+  }, [open, file]);
 
   const suggestions = useMemo(() => {
     if (!detected) return [];
-    return matchToolsForFile(detected, getAllTools());
+    return matchToolsForFile(detected, getAllTools()).filter(item => getToolBySlug(item.slug));
   }, [detected]);
+
+  useEffect(() => {
+    if (open && suggestions.length) {
+      prepareTool(getToolBySlug(suggestions[0].slug));
+      dialogRef.current?.querySelector<HTMLButtonElement>('[data-tool]')?.focus();
+    }
+  }, [open, suggestions]);
 
   const handleOpenInTool = (slug: string) => {
     if (file && detected) {
@@ -85,7 +100,7 @@ export function UniversalFileDialog({
     <dialog
       ref={dialogRef}
       aria-label={t('dialogs.universalFile.title')}
-      className="jk-dialog"
+      className="jk-dialog file-router"
       {...({ closedby: 'any' } as Record<string, string>)}
       onCancel={(e) => {
         e.preventDefault();
@@ -95,37 +110,8 @@ export function UniversalFileDialog({
         if (e.target === dialogRef.current) onClose();
       }}
     >
-      <div className="flex flex-col max-h-[82vh]">
-        <div
-          className="flex items-center justify-between gap-3 px-5 py-3.5"
-          style={{
-            backgroundColor: 'var(--accent-yellow)',
-            color: '#111111',
-            borderBlockEnd: '2px solid #111111'
-          }}
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <div className="min-w-0">
-              <h2 className="text-base font-extrabold uppercase tracking-tight truncate">
-                {t('dialogs.universalFile.title')}
-              </h2>
-              <p className="text-xs font-medium opacity-85 truncate">
-                {t('dialogs.universalFile.subtitle')}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close file router"
-            className="p-1.5 bg-white text-[#111111] border-2 border-[#111111] rounded cursor-pointer"
-          >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="p-5 space-y-4 overflow-y-auto jk-scroll-area">
+      <div className="router-body">
+          <button className="router-close" type="button" onClick={onClose} aria-label="Close file router"><X size={16}/></button>
           {notice && (
             <div
               className="px-3 py-2 text-xs font-semibold bg-[var(--bg-subtle)]"
@@ -138,7 +124,7 @@ export function UniversalFileDialog({
           <input
             ref={inputRef}
             type="file"
-            className="sr-only"
+            hidden
             onChange={(e) => {
               const picked = e.target.files?.[0];
               if (picked) onSelectFile(picked, 'pick');
@@ -156,6 +142,8 @@ export function UniversalFileDialog({
               }}
               className="p-6 text-center space-y-3 jk-dropzone-striped"
             >
+              <h2><Sparkles size={18} /> {t('dialogs.universalFile.title')}</h2>
+              <p role="status">{file && result?.file === file ? 'Could not read this file. Choose another file.' : t('dialogs.universalFile.subtitle')}</p>
               <FileUp className="w-8 h-8 mx-auto" aria-hidden="true" />
               <p className="text-sm font-bold">{t('dialogs.universalFile.dropPrompt')}</p>
               <button
@@ -167,70 +155,40 @@ export function UniversalFileDialog({
               </button>
             </div>
           ) : (
-            <>
-              <div
-                className="p-3.5 bg-[var(--bg-subtle)] flex flex-wrap items-center justify-between gap-3"
-                style={{ border: 'var(--border)', borderRadius: 'var(--radius-md)' }}
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="font-bold text-sm truncate">{file.name}</div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono-jk text-xs text-[var(--ink-muted)]">
-                    <span className="jk-pill jk-pill-yellow">
-                      {detected.kind.toUpperCase()} · {detected.confidence}
+            <div className="router-split">
+              <aside>
+                <strong>{detected.label}</strong>
+                <h2 dir="auto">{file.name}</h2>
+                <small>{detected.kind.toUpperCase()} · {formatBytes(file.size)}</small>
+                <small>{detected.mime} · {detected.confidence}</small>
+                <button type="button" onClick={() => inputRef.current?.click()}>{t('dialogs.universalFile.chooseAnother')}</button>
+                <footer>● Processed in this tab</footer>
+              </aside>
+              <section onKeyDown={e => {
+                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                e.preventDefault();
+                const next = (index + (e.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length;
+                e.currentTarget.querySelectorAll('button')[next]?.focus();
+              }}>
+                <h3>{t('dialogs.universalFile.suggestedTools')}</h3>
+                {suggestions.map((item, i) => {
+                  const category = getCategoryMeta(item.category as Parameters<typeof getCategoryMeta>[0]);
+                  const meta = toolMeta(item.slug);
+                  const generic = item.reason.startsWith('Supports ');
+                  const Icon = item.slug.includes('trim') ? Scissors : item.slug === 'audio-inspector' ? FileAudio :
+                    item.slug === 'audio-converter' ? RefreshCw : item.slug.startsWith('audio-') ? AudioLines : null;
+                  return <button key={item.slug} type="button" data-tool={item.slug}
+                    onFocus={() => setIndex(i)} onClick={() => handleOpenInTool(item.slug)}>
+                    <span style={{background:category.id === 'media' ? '#cb9dd5' : category.accent}}>
+                      {Icon ? <Icon size={17}/> : <CategoryIcon category={category.id}/>}
                     </span>
-                    <span>{formatBytes(file.size)}</span>
-                    <span>{detected.mime}</span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => inputRef.current?.click()}
-                  className="px-3 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  {t('dialogs.universalFile.chooseAnother')}
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                <div className="font-mono-jk text-xs font-bold uppercase text-[var(--ink-muted)]">
-                  {t('dialogs.universalFile.suggestedTools')}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {suggestions.map((item) => {
-                    const catMeta = getCategoryMeta(item.category as never);
-                    const meta = toolMeta(item.slug);
-                    return (
-                      <button
-                        key={item.slug}
-                        type="button"
-                        onClick={() => handleOpenInTool(item.slug)}
-                        className="flex items-center justify-between gap-2 p-3 text-start bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                        style={{ borderRadius: 'var(--radius-sm)' }}
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: catMeta.accent }}
-                            />
-                            <span className="text-sm font-extrabold truncate">
-                              {meta.name}
-                            </span>
-                          </div>
-                          <div className="text-xs text-[var(--ink-muted)] truncate mt-0.5">
-                            {item.reason}
-                          </div>
-                        </div>
-                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
+                    <div><b>{generic ? meta.name : item.reason}</b><small>{generic ? meta.shortDesc : meta.name}</small></div>
+                    {index === i ? <kbd>Enter</kbd> : <ArrowRight size={16}/>}
+                  </button>
+                })}
+              </section>
+            </div>
           )}
-        </div>
       </div>
     </dialog>
   );

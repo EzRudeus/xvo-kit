@@ -68,7 +68,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
                     </span>
                     <button
                       type="button"
-                      onClick={() => onNavigate(`/tools/${slug}/`)}
+                      data-tool={slug} onClick={() => onNavigate(`/tools/${slug}/`)}
                       className="font-extrabold text-sm text-start truncate hover:underline cursor-pointer"
                     >
                       {meta.name}
@@ -87,7 +87,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
 
                 <button
                   type="button"
-                  onClick={() => onNavigate(`/tools/${slug}/`)}
+                  data-tool={slug} onClick={() => onNavigate(`/tools/${slug}/`)}
                   className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline cursor-pointer self-end"
                 >
                   <span>Open</span>

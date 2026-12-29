@@ -70,7 +70,7 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
         </span>
       </header>
 
-      <div className="relative max-w-md">
+      <div className="relative max-w-md category-filter">
         <Search
           className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-[var(--ink-muted)]"
           aria-hidden="true"
@@ -112,7 +112,7 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
-                      onClick={() => onNavigate(`/tools/${tool.slug}/`)}
+                      data-tool={tool.slug} onClick={() => onNavigate(`/tools/${tool.slug}/`)}
                       className="text-start font-extrabold text-base hover:underline cursor-pointer"
                     >
                       {meta.name}
@@ -143,7 +143,7 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
                   </span>
                   <button
                     type="button"
-                    onClick={() => onNavigate(`/tools/${tool.slug}/`)}
+                    data-tool={tool.slug} onClick={() => onNavigate(`/tools/${tool.slug}/`)}
                     className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline cursor-pointer"
                   >
                     <span>Open</span>
