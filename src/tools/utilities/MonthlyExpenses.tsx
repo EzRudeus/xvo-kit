@@ -1,4 +1,4 @@
-import {notify} from '../../state/notify';
+import { notify } from '../../state/notify';
 import LedgerExtras, { shiftMonth, type Bill } from './LedgerExtras';
 import './monthly.css';
 import { useM52HeaderActions } from './batch-m5-2-ui';
@@ -56,7 +56,38 @@ function load() {
 }
 
 export default function MonthlyExpenses() {
-  const [store, setStore] = useState(load);
+  const [sample, showSample] = useState(false);
+  return <MonthlyWorkspace key={String(sample)} sample={sample} toggle={() => showSample(!sample)} />;
+}
+
+function exampleBook(): Book {
+  const period = today.slice(0, 7);
+  const entries: Entry[] = [
+    ['03', 'Weekly groceries', 'Groceries', 185000],
+    ['06', 'Electricity', 'Bills', 126000],
+    ['10', 'Dental checkup', 'Medical', 85000],
+    ['15', 'Train pass', 'Miscellaneous', 62000],
+    ['17', 'Pay internet bill', 'Bills', 0],
+    ['20', 'Review savings', 'Miscellaneous', 0],
+  ].map(([day, title, category, amount], i) => ({
+    id: 'example-' + i,
+    date: period + '-' + day,
+    title: String(title),
+    category: String(category),
+    amount: Number(amount),
+    task: amount === 0,
+    done: i === 4,
+  }));
+  return {
+    ...defaults,
+    months: { [period]: { currency: 'INR', income: 3500000, budget: 1200000, entries } },
+  };
+}
+
+function MonthlyWorkspace({ sample, toggle }: { sample: boolean; toggle: () => void }) {
+  const [store, setStore] = useState(() =>
+    sample ? { book: exampleBook(), raw: null, blocked: true } : load(),
+  );
   const [month, setMonth] = useState(today.slice(0, 7));
   const [category, choose] = useState('Medical');
   const [task, setTask] = useState(false);
@@ -132,7 +163,7 @@ export default function MonthlyExpenses() {
 
   const [past, back] = useState<Book[]>([]),
     [future, forward] = useState<Book[]>([]);
-  const [reportTitle, titleReport] = useState('Expense report');
+  const [reportTitle, titleReport] = useState('Monthly expenses');
   const [showTasks, includeTasks] = useState(true);
   function switchMonth(next: string) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(next) || next.startsWith('0000')) return;
@@ -161,8 +192,14 @@ export default function MonthlyExpenses() {
         forward([]);
       }
       setStore({ book: updated, raw, blocked: store.blocked });
-      if(!store.blocked)notify('Expenses saved in this browser.');
-      say(store.blocked ? 'Session only. Storage is unavailable.' : 'Saved in this browser.');
+      if (!store.blocked) notify('Expenses saved in this browser.');
+      say(
+        sample
+          ? 'Sample changes stay in this preview.'
+          : store.blocked
+            ? 'Session only. Storage is unavailable.'
+            : 'Saved in this browser.',
+      );
       return true;
     } catch {
       say('Could not save. Check available storage and the amounts.');
@@ -289,12 +326,13 @@ export default function MonthlyExpenses() {
         spent: summary.spent,
         rows: showTasks ? preview : previewExpenses,
         draft: unsaved,
-        heading: reportTitle.trim() || 'Expense report',
+        heading: reportTitle.trim() || 'Monthly expenses',
+        sample,
       });
       const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'expenses-' + month + (unsaved ? '-draft' : '') + '.pdf';
+      link.download = (sample ? 'sample-' : '') + 'expenses-' + month + (unsaved ? '-draft' : '') + '.pdf';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch {
@@ -363,24 +401,50 @@ export default function MonthlyExpenses() {
             Redo
           </button>
         </div>
+        <button
+          className="month-button"
+          disabled={downloading || (!sample && store.blocked)}
+          onClick={() => {
+            if (
+              (sample || unsaved) &&
+              !confirm(
+                sample
+                  ? 'Leave the example and discard sample edits?'
+                  : 'Discard your unsaved draft and view the sample?',
+              )
+            )
+              return;
+            toggle();
+          }}
+        >
+          {sample ? 'Back to my expenses' : 'Try sample'}
+        </button>
         <button type="button" className="ledger-download" disabled={downloading} onClick={downloadReport}>
           <Download size={17} aria-hidden="true" />
           {downloading ? 'Creating PDF…' : 'Download A4 PDF'}
         </button>
       </div>
       {pdfError && <div role="alert">{pdfError}</div>}
-      <LedgerExtras
-        key={month + current.currency}
-        book={book}
-        current={current}
-        save={save}
-        month={month}
-        category={category}
-        money={money}
-        preview={preview}
-        today={today}
-        unsaved={unsaved}
-      />
+      {sample && (
+        <p className="sample-note">
+          Sample month · Edit these entries or download a sample PDF. Your own records stay separate.
+        </p>
+      )}
+      <details className="monthly-tools">
+        <summary>Income, category limits, recurring bills &amp; spreadsheets</summary>
+        <LedgerExtras
+          key={month + current.currency}
+          book={book}
+          current={current}
+          save={save}
+          month={month}
+          category={category}
+          money={money}
+          preview={preview}
+          today={today}
+          unsaved={unsaved}
+        />
+      </details>
       <div className="ledger-desk" onChange={() => setPdfError('')} onClick={() => setPdfError('')}>
         <div className="ledger-editor">
           <section className="ledger-box" id="monthly-form">
@@ -481,8 +545,12 @@ export default function MonthlyExpenses() {
             Live preview <small>{unsaved ? 'Unsaved draft' : 'A4 · PDF'}</small>
           </h3>
           <article className="ledger-sheet">
+            <div className="statement-kicker">
+              XVOKIT &nbsp; / &nbsp; {sample ? 'SAMPLE' : 'MONTHLY FINANCE'}{' '}
+              <span>{unsaved ? 'DRAFT' : month}</span>
+            </div>
             <div className="ledger-heading">
-              <h2>{reportTitle.trim() || 'Expense report'}</h2>
+              <h2>{reportTitle.trim() || 'Monthly expenses'}</h2>
               <span>
                 {period}
                 <br />
@@ -541,7 +609,7 @@ export default function MonthlyExpenses() {
               </tbody>
               <tfoot>
                 <tr>
-                  <th colSpan={2}>Total</th>
+                  <th colSpan={2}>Total spent</th>
                   <td>{money(summary.spent)}</td>
                 </tr>
               </tfoot>
@@ -562,8 +630,10 @@ export default function MonthlyExpenses() {
               </>
             )}
           </article>
-          <details className="report-options">
-            <summary>Customize PDF</summary>
+        </section>
+        <section className="ledger-settings">
+          <h3>Document</h3>
+          <div className="report-options">
             <label>
               Report title
               <input maxLength={45} value={reportTitle} onChange={(e) => titleReport(e.target.value)} />
@@ -572,9 +642,7 @@ export default function MonthlyExpenses() {
               <input type="checkbox" checked={showTasks} onChange={(e) => includeTasks(e.target.checked)} />{' '}
               Include tasks
             </label>
-          </details>
-        </section>
-        <section className="ledger-settings">
+          </div>
           <h3>Monthly budget</h3>
           <label>
             Month
@@ -682,7 +750,12 @@ export default function MonthlyExpenses() {
         </span>
         <div role="status">
           {unsaved ? 'Preview includes unsaved changes. ' : ''}
-          {status || (store.blocked ? 'Session only' : 'Stored in this browser')}
+          {status ||
+            (sample
+              ? 'Sample · Changes are temporary'
+              : store.blocked
+                ? 'Session only'
+                : 'Stored in this browser')}
           {deleted && (
             <button
               onClick={() => {

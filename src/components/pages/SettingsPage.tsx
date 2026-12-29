@@ -1,6 +1,5 @@
 import {notify} from '../../state/notify';
 import { HistorySettings } from '../../flow/RecentFiles';
-import Offline from '../../flow/Offline';
 import { useState } from 'react';
 import { Monitor, Moon, Sun, Trash2 } from 'lucide-react';
 import type { LocaleCode, ThemeMode } from '../../types/tool';
@@ -37,7 +36,6 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
         </h1>
         <p className="text-sm sm:text-base text-[var(--ink-muted)]">{t('pages.settings.subtitle')}</p>
       </header>
-      <Offline />
       <label className="density-control">
         <input
           type="checkbox" role="switch"
