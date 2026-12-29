@@ -1,0 +1,23 @@
+name: Tool checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/check-progress.mjs --strict
+      - run: npx tsc --noEmit
+      - run: npx vitest run tests/unit/{studio,m1_1,tool-loader,bmi-age,monthly-pdf,monthly-sql}.test.ts --maxWorkers=2
+      - run: npm run build:web
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/alignment.spec.ts tests/e2e/library.spec.ts --workers=1
