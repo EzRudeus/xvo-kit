@@ -20,4 +20,4 @@ jobs:
       - run: npm run build:web
       - run: npx vitest run tests/unit/{studio,m1_1,tool-loader,bmi-age,monthly-pdf,monthly-sql}.test.ts --maxWorkers=2
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/alignment.spec.ts tests/e2e/library.spec.ts --workers=1
+      - run: npx playwright test tests/e2e/alignment.spec.ts tests/e2e/library.spec.ts tests/e2e/spreadsheet-preview.spec.ts --workers=1
