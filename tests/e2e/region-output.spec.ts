@@ -72,8 +72,12 @@ test('compressor comparison spans the panel and accepts drags away from the hand
   await page.goto('/tools/image-compress/');
   await page.getByRole('button', { name: 'Load Sample Image' }).click();
   const slider = page.getByRole('slider', { name: 'Split position' });
-  const box = (await slider.boundingBox())!;
-  const settings = (await page.locator('.compression .output-settings').boundingBox())!;
+  const compressor = page.getByTestId('compress-result');
+  await expect(compressor.getByText('Savings', { exact: true })).toBeVisible();
+  const [box, settings] = await compressor.locator('.compare-range, .output-settings').evaluateAll(
+    elements => elements.map(el => el.getBoundingClientRect().toJSON())
+  );
+  expect(box.top).toBeCloseTo(settings.top, 0);
   expect(box.height).toBeCloseTo(settings.height, 0);
   const selected = page.locator('.compression button[aria-pressed=true]').first();
   await expect(selected).toHaveCSS('text-decoration-line','none');
@@ -85,3 +89,31 @@ test('compressor comparison spans the panel and accepts drags away from the hand
   await slider.press('ArrowLeft');
   await expect(slider).toHaveValue('79');
 });
+
+test('comparison handle stays fully visible at either end of the image', async ({page}) => {
+  await page.goto('/tools/image-compress/');
+  await page.getByRole('button', {name: 'Load Sample Image'}).click();
+  const slider = page.getByRole('slider', {name: 'Split position'});
+  for (const key of ['Home', 'End']) {
+    await slider.press(key);
+    await expect(slider).toHaveValue(key === 'Home' ? '0' : '100');
+    const stage = (await slider.boundingBox())!;
+    const knob = (await page.locator('.image-wipe > i svg').boundingBox())!;
+    expect(knob.x).toBeGreaterThanOrEqual(stage.x);
+    expect(knob.x + knob.width).toBeLessThanOrEqual(stage.x + stage.width);
+  }
+});
+
+for (const slug of ['image-effects', 'image-palette', 'color-extractor']) {
+  test(slug + ' sample fills the desktop preview panel', async ({ page }) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await page.goto('/tools/' + slug + '/');
+    await page.getByTestId('load-sample-btn').click();
+    const preview = page.locator('.filter-wipe');
+    await expect(preview).toBeVisible();
+    const gap = await preview.evaluate(el =>
+      el.parentElement!.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom
+    );
+    expect(gap).toBeLessThan(21);
+  });
+}

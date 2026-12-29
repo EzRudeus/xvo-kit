@@ -38,6 +38,11 @@
 }
 .image-wipe > i {
   position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.image-wipe > i > span {
+  position: absolute;
   inset-block: 0;
   width: 1px;
   background: #fff;
@@ -66,10 +71,6 @@
 }
 .image-wipe > span {
   pointer-events: none;
-}
-.image-wipe > i {
-  pointer-events: none;
-  cursor: ew-resize;
 }
 .image-wipe:has(> input:focus-visible) > i svg {
   outline: 3px solid #ffda67;
@@ -155,8 +156,14 @@
 .filter-wipe canvas {
   display: block;
 }
-.filter-wipe > i::before {
-  content: '';
-  position: absolute;
-  inset: 0 -12px;
+@media (min-width: 1024px) {
+  .tool-workspace:is([data-slug='image-effects'], [data-slug='color-extractor'], [data-slug='image-palette'])
+    .jk-surface:has(> .filter-wipe) {
+    display: flex;
+    flex-direction: column;
+  }
+  .tool-workspace:is([data-slug='image-effects'], [data-slug='color-extractor'], [data-slug='image-palette'])
+    .filter-wipe {
+    flex: 1;
+  }
 }

@@ -50,8 +50,9 @@ export function SplitControl({
     <>
       <span>Original</span>
       <span>{label}</span>
-      <i style={{ left: value + '%' }} aria-hidden>
-        <ArrowLeftRight size={32} />
+      <i aria-hidden>
+        <span style={{ left: value + '%' }} />
+        <ArrowLeftRight size={32} style={{ left: 'clamp(22px, ' + value + '%, 100% - 22px)' }} />
       </i>
       <input
         ref={slider}
