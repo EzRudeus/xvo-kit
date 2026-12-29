@@ -201,8 +201,8 @@ h2 {
 }
 .jk-topbar h1,
 .jk-browser-highlight,
-button[aria-current='page'],
-button[aria-pressed='true']:not(:has(svg)) {
+button[aria-current='page']:not(.tool-workspace *),
+button[aria-pressed='true']:not(:has(svg),.tool-workspace *) {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.18em;

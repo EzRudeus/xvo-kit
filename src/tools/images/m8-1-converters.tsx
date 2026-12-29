@@ -1,3 +1,5 @@
+import { Choices } from '../Choices';
+import { Comparison } from './Comparison';
 import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, RefreshCw } from 'lucide-react';
@@ -62,6 +64,8 @@ export function ImageConvertTool({
   const [targetFormat, setTargetFormat] = useState<'png' | 'jpg' | 'webp' | 'avif'>(() =>
     defaultTargetFormat(preset)
   );
+  const [view, setView] = useState<'Slider' | 'Side by side'>('Slider');
+  const [split, setSplit] = useState(50);
   const [quality, setQuality] = useState(0.9);
   const [bgColor, setBgColor] = useState('#ffffff');
   const [result, setResult] = useState<{
@@ -202,6 +206,19 @@ export function ImageConvertTool({
         </div>
       )}
 
+      {image && result && (
+        <Choices label="Compare" options={['Slider', 'Side by side'] as const} value={view} change={setView} />
+      )}
+      {image && result && view === 'Slider' ? (
+        <div data-testid="convert-result" className="space-y-2">
+          <Comparison before={image.previewUrl} after={result.previewUrl} value={split} onChange={setSplit}
+            label={result.filename.split('.').pop()?.toUpperCase()} />
+          <div className="flex flex-wrap justify-between gap-2 text-xs">
+            <span>{image.header.format} · {formatBytes(image.bytes.length)}</span>
+            <span className="break-all">{result.filename} · {formatSavingsLabel(image.bytes.length, result.bytes.length)}</span>
+          </div>
+        </div>
+      ) : (
       <div data-testid="convert-result" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="jk-surface p-4 space-y-2">
           <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
@@ -251,6 +268,7 @@ export function ImageConvertTool({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

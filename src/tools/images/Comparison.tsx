@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 import './comparison.css';
 
@@ -16,9 +17,9 @@ export function Comparison({
 }) {
   return (
     <div data-testid="compare-stage" className="image-wipe" dir="ltr">
-      <img src={after} alt="Processed image" />
+      <img draggable={false} src={after} alt="Processed image" />
       <div style={{ clipPath: 'inset(0 ' + (100 - value) + '% 0 0)' }}>
-        <img src={before} alt="Original image" />
+        <img draggable={false} src={before} alt="Original image" />
       </div>
       <SplitControl value={value} onChange={onChange} label={label} />
     </div>
@@ -29,35 +30,53 @@ export function SplitControl({
   value,
   onChange,
   label = 'Result',
-  pick = false,
+  pick,
 }: {
   value: number;
   onChange: (value: number) => void;
   label?: string;
-  pick?: boolean;
+  pick?: (point: { clientX: number; clientY: number }) => void;
 }) {
+  const slider = useRef<HTMLInputElement>(null);
+  const start = useRef<number | null>(null);
+
+  function move(clientX: number) {
+    const rect = slider.current?.getBoundingClientRect();
+    if (!rect?.width) return;
+    onChange(Math.min(100, Math.max(0, Math.round(100 * (clientX - rect.left) / rect.width))));
+  }
+
   return (
     <>
       <span>Original</span>
       <span>{label}</span>
-      <i
-        style={{ left: value + '%' }}
-        onPointerDown={(e) => {
-          if (pick) {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            e.preventDefault();
-          }
-        }}
-        onPointerMove={(e) => {
-          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          const rect = e.currentTarget.parentElement!.getBoundingClientRect();
-          onChange(Math.min(100, Math.max(0, Math.round((100 * (e.clientX - rect.left)) / rect.width))));
-        }}
-      >
-        <ArrowLeftRight size={34} aria-hidden />
+      <i style={{ left: value + '%' }} aria-hidden>
+        <ArrowLeftRight size={32} />
       </i>
       <input
-        style={pick ? { pointerEvents: 'none' } : undefined}
+        ref={slider}
+        className="compare-range"
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          event.currentTarget.setPointerCapture(event.pointerId);
+          start.current = event.clientX;
+          if (!pick) move(event.clientX);
+        }}
+        onPointerMove={(event) => {
+          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          if (pick && start.current !== null && Math.abs(event.clientX - start.current) < 4) return;
+          start.current = null;
+          move(event.clientX);
+        }}
+        onPointerUp={(event) => {
+          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          if (pick && start.current !== null) pick(event);
+          else move(event.clientX);
+          start.current = null;
+        }}
+        onPointerCancel={() => { start.current = null; }}
         type="range"
         aria-label="Split position"
         aria-valuetext={value + '% original'}

@@ -190,8 +190,7 @@
 }
 .sheet-list button[aria-pressed='true'] {
   background: var(--bg-subtle);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  box-shadow: inset 3px 0 var(--accent-coral);
 }
 .sheet-paper {
   padding: 10px;

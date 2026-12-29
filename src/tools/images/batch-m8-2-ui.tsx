@@ -142,7 +142,7 @@ export default function BatchM82Ui({
     setParams((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleCanvasClick = (e: { clientX: number; clientY: number }) => {
     if (!previewSrc) return;
     if (toolId !== 'green-screen-remover' && toolId !== 'remove-background') return;
     const canvas = canvasRef.current;
@@ -416,7 +416,7 @@ export default function BatchM82Ui({
                     <SplitControl
                       value={splitPct}
                       onChange={setSplitPct}
-                      pick={toolId === 'green-screen-remover' || toolId === 'remove-background'}
+                      pick={toolId === 'green-screen-remover' || toolId === 'remove-background' ? handleCanvasClick : undefined}
                     />
                   </>
                 )}

@@ -66,3 +66,22 @@ for(const slug of ['image-compress','image-optimizer','image-compare']){
     expect(file.subarray(0,2).toString('hex')).toBe(pair?'8950':'ffd8');
   });
 }
+
+test('compressor comparison spans the panel and accepts drags away from the handle', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.goto('/tools/image-compress/');
+  await page.getByRole('button', { name: 'Load Sample Image' }).click();
+  const slider = page.getByRole('slider', { name: 'Split position' });
+  const box = (await slider.boundingBox())!;
+  const settings = (await page.locator('.compression .output-settings').boundingBox())!;
+  expect(box.height).toBeCloseTo(settings.height, 0);
+  const selected = page.locator('.compression button[aria-pressed=true]').first();
+  await expect(selected).toHaveCSS('text-decoration-line','none');
+  await page.mouse.move(box.x + box.width * .2, box.y + box.height * .85);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .8, box.y + box.height * .85, {steps: 8});
+  await page.mouse.up();
+  await expect(slider).toHaveValue('80');
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveValue('79');
+});
