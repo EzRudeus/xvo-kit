@@ -66,7 +66,7 @@ test('M13.1 MV3 Chrome extension loads unpacked, runs sandboxed playground, cold
     await page.goto(`${extOrigin}/index.html`);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('.xvo-brand')).toBeVisible();
-    await expect(page.locator('.xvo-brand')).toHaveText('XVOKIT');
+    await expect(page.locator('.xvo-brand')).toHaveText('Dashboard');
 
     // 2. JavaScript Playground runs inside sandboxed playground.html with no chrome.runtime access
     await page.goto(`${extOrigin}/index.html#/tools/javascript-playground/`);

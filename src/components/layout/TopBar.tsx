@@ -62,30 +62,30 @@ export function TopBar({
     <>
       <CategoryPicker picker={picker} route={route} onNavigate={onNavigate} />
       <header className="xvo-nav" style={focus && isToolRoute ? { display: 'none' } : undefined}>
-        <button className="xvo-brand" onClick={() => onNavigate('/')} aria-label={t('nav.home')}>
-          <img alt="" src="/xvo.svg" width="32" height="32" />
-          XVOKIT
+        <button className="xvo-brand" onClick={() => onNavigate('/')} aria-current={route.kind === 'home' ? 'page' : undefined}>
+          <img alt="" src="/xvo.svg" width="28" height="28" />
+          Dashboard
         </button>
         <button
           onClick={() => picker.current?.showModal()}
           aria-haspopup="dialog"
-          aria-label={t('nav.toolsHeading')}
+          aria-label={t('nav.toolsHeading')} title={t('nav.toolsHeading')}
         >
           <LayoutGrid />
-          <span>{t('nav.toolsHeading')}</span>
+          <span>{locale === 'en' ? 'Tools' : t('nav.toolsHeading')}</span>
         </button>
-        <button data-shortcut="favorites" aria-current={route.kind==='favorites'?'page':undefined} onClick={()=>onNavigate('/favorites/')} aria-label={t('nav.favorites')}>
+        <button data-shortcut="favorites" aria-current={route.kind==='favorites'?'page':undefined} onClick={()=>onNavigate('/favorites/')} aria-label={t('nav.favorites')} title={t('nav.favorites')}>
           <Star />
           <span>{t('nav.favorites')}</span>
         </button>
-        <button data-shortcut="recent" aria-current={route.kind==='recent'?'page':undefined} onClick={()=>onNavigate('/recent/')} aria-label={t('nav.recent')}>
+        <button data-shortcut="recent" aria-current={route.kind==='recent'?'page':undefined} onClick={()=>onNavigate('/recent/')} aria-label={t('nav.recent')} title={t('nav.recent')}>
           <Clock />
           <span>{t('nav.recent')}</span>
         </button>
         <button
           className="xvo-find"
           onClick={onOpenCommandPalette}
-          aria-label={t('nav.searchPlaceholder')}
+          aria-label={t('nav.searchPlaceholder')} title={t('nav.searchPlaceholder')}
         >
           <Search />
           <span>{t('nav.searchPlaceholder')}</span>
@@ -109,11 +109,11 @@ export function TopBar({
         <button
           onClick={toggleLightDarkTheme}
           data-testid="theme-toggle"
-          aria-label={t('topBar.toggleTheme')}
+          aria-label={t('topBar.toggleTheme')} title={t('topBar.toggleTheme')}
         >
           {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
         </button>
-        <button onClick={() => onNavigate('/settings/')} aria-label={t('nav.settings')}>
+        <button aria-current={route.kind === 'settings' ? 'page' : undefined} onClick={() => onNavigate('/settings/')} aria-label={t('nav.settings')} title={t('nav.settings')}>
           <Settings />
         </button>
       </header>

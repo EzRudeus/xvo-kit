@@ -57,7 +57,7 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, density settings, them
   await expect(page.locator('main .jk-dropzone-striped')).toBeVisible();
   await expect(page.getByRole('heading', { name: /EVERYTHING YOU NEED/i })).toBeVisible();
   await expect(page.getByText('DROP ANYTHING', { exact: true })).toBeVisible();
-  await expect(page.locator('.xvo-brand')).toHaveText('XVOKIT');
+  await expect(page.locator('.xvo-brand')).toHaveText('Dashboard');
   await expect(page.getByText('XVOKIT · Rudy')).toBeVisible();
 
   // 3. Verify Command Palette (Ctrl+K / Cmd+K) opens, filters, and navigates

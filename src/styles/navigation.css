@@ -1,6 +1,5 @@
 :root[data-theme]{--mono:var(--font-mono)}
 :root[data-theme='dark']{--paper:#171819;--line:#323436;--ink:#f5f5f2;--muted:#b3b6ba;--mint:#20372d;--shadow-md:0 6px 20px #0003;--shadow-lg:0 16px 44px #0006}
-.xvo-nav .xvo-brand{font:700 18px/1.2 var(--font-sans);letter-spacing:-.055em}
 .xvo-nav .xvo-brand img,.xvo-categories h2 img{aspect-ratio:1;object-fit:contain;height:auto;flex:none}
 .xvo-categories .xvo-category-row,.xvo-categories .xvo-browse-all{min-height:48px;line-height:1.35}
 .xvo-related-list .xvo-related-all{border-top:var(--border);border-radius:0;padding-top:12px}
@@ -8,13 +7,11 @@
 .xvo-related-list button:hover,.xvo-related-list button:focus-visible{background:var(--mint)}
 .xvo-related-list button:focus-visible small{white-space:normal}
 @media(max-width:540px){
-.xvo-nav{gap:3px;flex-wrap:wrap;padding:7px 8px;justify-content:space-between}
+.xvo-nav{gap:2px;justify-content:space-between}
 .xvo-nav>button,.xvo-nav>.xvo-language{min-height:40px;min-width:36px}
-.xvo-nav>button.xvo-brand{margin:0;font-size:15px;gap:5px}
 .xvo-nav>.xvo-find{margin-inline-start:auto}
 .xvo-nav>button[aria-label][data-shortcut]{display:none}
 }
-@media(max-width:374px){.xvo-nav>button.xvo-brand{font-size:0;gap:0}}
 
 /* Allow long titles to wrap independently of each tool's actions. */
 .jk-topbar h1 {

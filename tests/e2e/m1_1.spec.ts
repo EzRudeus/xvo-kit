@@ -23,7 +23,7 @@ test('M1.1 boots XVOKIT offline with zero external requests and sandboxed playgr
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
   await expect(page.locator('.xvo-brand')).toBeVisible();
-  await expect(page.locator('.xvo-brand')).toHaveText('XVOKIT');
+  await expect(page.locator('.xvo-brand')).toHaveText('Dashboard');
   await expect(page.getByText('XVOKIT · Rudy')).toBeVisible();
 
   await page.evaluate(async () => {
