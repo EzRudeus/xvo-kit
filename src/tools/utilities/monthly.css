@@ -96,3 +96,45 @@
   .ledger-preview { grid-row:2 }
   .ledger-settings { grid-row:3 }
 }
+
+.ledger-toolbar {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:16px; margin-bottom:20px;
+}
+.ledger-toolbar h2 {font-size:clamp(22px,2.2cqi,30px); font-weight:800; letter-spacing:-.04em}
+.ledger-toolbar p {margin-top:4px}
+.ledger-toolbar .ledger-download {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; padding:10px 18px; background:var(--accent-mint); color:#102a20;
+  border-radius:8px; font-size:14px;
+}
+.ledger-download:hover {filter:brightness(1.07)}
+.ledger-download:disabled {opacity:.75;cursor:progress}
+.monthly-ledger [role=alert] {padding:12px 0;color:var(--ink);font-weight:700}
+.ledger-desk {grid-template-columns:minmax(260px,1fr) minmax(350px,1.55fr) minmax(250px,.95fr)}
+.ledger-preview h3 {padding:14px 18px}
+.ledger-sheet .ledger-heading {align-items:center;border:0;padding:4px 0;gap:12px;color:#14382e}
+.ledger-sheet .ledger-heading h2 {font-size:clamp(22px,2cqi,32px);text-transform:none;color:#14382e}
+.ledger-heading span {font-size:12px}
+.ledger-sheet .ledger-summary {margin:18px 0 12px;padding:16px;background:#eaf5ef;color:#31574c;border-radius:8px}
+.ledger-sheet .ledger-summary b {margin-top:4px;color:#12382e;font-size:clamp(14px,1.2cqi,18px)}
+.ledger-meter {font-size:12px;color:#425951;margin:12px 0 20px}
+.ledger-meter div {height:6px;border-radius:3px;overflow:hidden;background:#e6ebe9;margin-bottom:6px}
+.ledger-meter span {display:block;height:100%}
+.ledger-sheet thead th {background:#12382e}
+.ledger-sheet tfoot :is(th,td) {background:#eaf5ef;border:0;color:#12382e;font-weight:bold}
+.ledger-sheet table {margin-top:18px}
+.ledger-sheet tbody td:only-child {text-align:center;color:#49625a;padding:32px 6px}
+.ledger-check {border-top:1px solid #d4dfdb;padding-top:16px;font-weight:700}
+.ledger-grid button:nth-child(4n+1) svg {color:var(--accent-coral)}
+.ledger-grid button:nth-child(4n+2) svg {color:var(--accent-blue)}
+.ledger-grid button:nth-child(4n+3) svg {color:var(--accent-mint)}
+.ledger-grid button[aria-pressed=true] {text-decoration:none}
+@container ledger (max-width:940px) {
+  .ledger-desk {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+}
+@container ledger (max-width:660px) {
+  .ledger-desk {grid-template-columns:minmax(0,1fr)}
+  .ledger-toolbar .ledger-download {width:100%}
+  .ledger-toolbar {gap:10px;margin-bottom:12px}
+}

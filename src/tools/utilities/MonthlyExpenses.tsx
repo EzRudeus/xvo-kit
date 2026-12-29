@@ -1,7 +1,7 @@
 import './monthly.css';
 import { useM52HeaderActions } from './batch-m5-2-ui';
 import { useMemo, useState, type FormEvent } from 'react';
-import { Banknote, HeartPulse, ShoppingBasket, ReceiptText, Shapes, Plus, Pencil, Trash2 } from 'lucide-react';
+import { Download, Banknote, HeartPulse, ShoppingBasket, ReceiptText, Shapes, Plus, Pencil, Trash2 } from 'lucide-react';
 import { cents, totals } from './monthly-ledger.mjs';
 
 type Entry = {
@@ -129,12 +129,45 @@ export default function MonthlyExpenses() {
     </section>;
   }
 
-  const period = new Date(month+'-01T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const period = new Date(month+'-01T12:00:00').toLocaleDateString("en-US",{month:'long',year:'numeric'});
   const completed = previewTasks.filter(t=>t.done).length;
+  const [downloading, setDownloading] = useState(false);
+  const [pdfError, setPdfError] = useState('');
+  async function downloadReport() {
+    setPdfError('');
+    if (budgetText !== undefined && previewAmount(budgetText,-1)<0) {
+      setPdfError('Check the monthly budget before downloading.'); return;
+    }
+    if (pending && (!draft?.title.trim() || !pending.date.startsWith(month) || (!task && pending.amount<=0))) {
+      setPdfError('Complete the entry or cancel it before downloading.'); return;
+    }
+    setDownloading(true);
+    try {
+      const { monthlyPdf } = await import('./monthly-pdf');
+      const bytes = await monthlyPdf({period,currency:current.currency,budget,spent:summary.spent,rows:preview,draft:unsaved});
+      const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'expenses-'+month+(unsaved?'-draft':'')+'.pdf';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+    } catch {
+      setPdfError('Could not create the PDF. Please try again.');
+    } finally { setDownloading(false); }
+  }
+  const used = budget ? Math.round(summary.spent/budget*100) : 0;
   return <div className="monthly-ledger">
-    <div className="ledger-desk">
+    <div className="ledger-toolbar">
+      <div><h2>{period}</h2><p>{previewExpenses.length} {previewExpenses.length===1?'expense':'expenses'} · {completed} of {previewTasks.length} tasks done</p></div>
+      <button type="button" className="ledger-download" disabled={downloading} onClick={downloadReport}>
+        <Download size={17} aria-hidden="true"/>{downloading?'Creating PDF…':'Download A4 PDF'}
+      </button>
+    </div>
+    {pdfError && <div role="alert">{pdfError}</div>}
+    <div className="ledger-desk" onChange={()=>setPdfError('')} onClick={()=>setPdfError('')}>
       <div className="ledger-editor">
       <section className="ledger-box" id="monthly-form">
+        <h3>Entry details</h3>
         <div className="ledger-switch" role="group" aria-label="Entry type">{['Expense','To-do'].map((label,i)=>
           <button key={label} className="jk-tactile-sm" disabled={!!editing} aria-pressed={task===Boolean(i)} onClick={()=>{if(task!==Boolean(i)){setDraft(undefined);setTask(Boolean(i));}}}>{label}</button>)}</div>
         <form key={month+(editing?.id ?? String(task))} onSubmit={submit} onChange={e=>{
@@ -156,14 +189,18 @@ export default function MonthlyExpenses() {
         {renderList(tasks,'Tasks')}
       </div>
       <section className="ledger-preview">
-        <h3>Live preview {unsaved && <small>Unsaved</small>}</h3>
+        <h3>Live preview <small>{unsaved ? "Unsaved draft" : "A4 · PDF"}</small></h3>
         <article className="ledger-sheet">
-          <div className="ledger-heading"><h2>Expense<br/>report</h2><span>{period}<br/>{current.currency}</span></div>
+          <div className="ledger-heading"><h2>Expense report</h2><span>{period}<br/>{current.currency}</span></div>
           <div className="ledger-summary">
             <div>Budget<b>{money(budget)}</b></div>
             <div>Spent<b>{money(summary.spent)}</b></div>
             <div>{summary.remaining < 0 ? 'Over budget' : 'Remaining'}<b>{money(Math.abs(summary.remaining))}</b></div>
           </div>
+          {budget>0 && <div className="ledger-meter">
+            <div><span style={{width:Math.min(100,used)+'%',background:summary.remaining<0?'#b34329':'#157558'}}/></div>
+            {used}% of budget used
+          </div>}
           <table aria-label="Monthly expenses">
             <thead><tr><th>Day</th><th>Description</th><th>Amount</th></tr></thead>
             <tbody>
@@ -179,7 +216,7 @@ export default function MonthlyExpenses() {
         </article>
       </section>
       <section className="ledger-settings">
-        <h3>Report settings</h3>
+        <h3>Monthly budget</h3>
         <label>Month
       <input className="jk-input" aria-label="Month" type="month" value={month} onChange={e => {
         const next = e.target.value;
@@ -194,7 +231,7 @@ export default function MonthlyExpenses() {
       try { if(save({...current, budget: cents(String(new FormData(e.currentTarget).get('budget'))) })) setBudgetText(undefined); }
       catch(error) { say(String(error)); }
     }}>
-      <label>Monthly budget<input className="jk-input" name="budget" inputMode="decimal" required value={budgetText ?? current.budget/100} onChange={e=>setBudgetText(e.target.value)}/></label>
+      <label>Budget amount<input className="jk-input" name="budget" inputMode="decimal" required value={budgetText ?? current.budget/100} onChange={e=>setBudgetText(e.target.value)}/></label>
       <label>Currency<select className="jk-select" value={current.currency} disabled={expenses.length>0} onChange={e=>save({...current,currency:e.target.value})}>
         {['INR','USD','EUR','GBP','CAD','AUD','AED','SGD'].map(code=><option key={code}>{code}</option>)}
       </select></label>
