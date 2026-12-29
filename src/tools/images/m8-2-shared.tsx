@@ -1,3 +1,4 @@
+import { ColorInput } from '../ColorInput';
 import {
   applyBoxBlur,
   applyColorize,
@@ -25,7 +26,6 @@ import {
   createPixelBuffer,
   extractPalette,
   extractSignature,
-  parseHexColor,
   removeBackgroundAuto,
   removeGreenScreen,
   removeWhiteBackground,
@@ -457,25 +457,6 @@ export function SliderField(props: {
   );
 }
 
-export function ColorField(props: {
-  label: string;
-  value: string;
-  onChange: (hex: string) => void;
-}) {
-  const [r, g, b] = parseHexColor(props.value);
-  const normalized = `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
-  return (
-    <label className="flex items-center justify-between gap-2 text-xs font-bold">
-      <span>{props.label}</span>
-      <span className="flex items-center gap-2">
-        <span className="font-mono-jk text-[11px] uppercase">{props.value}</span>
-        <input
-          type="color"
-          value={normalized}
-          onChange={(e) => props.onChange(e.target.value.toUpperCase())}
-          className="w-8 h-7 p-0 border-2 border-[var(--ink)] rounded cursor-pointer bg-transparent"
-        />
-      </span>
-    </label>
-  );
+export function ColorField({label,value,onChange}: {label:string;value:string;onChange:(hex:string)=>void}) {
+  return <div className="grid gap-1 text-xs font-bold"><span>{label}</span><ColorInput label={label} value={value} onChange={onChange}/></div>;
 }

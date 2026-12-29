@@ -1,7 +1,7 @@
 .xvo-notices {
   position: fixed;
   right: 16px;
-  bottom: calc(48px + env(safe-area-inset-bottom));
+  top: calc(68px + env(safe-area-inset-top));
   z-index: 1000;
   display: grid;
   justify-items: end;
@@ -16,12 +16,12 @@
   gap: 10px;
   padding: 6px 5px 6px 14px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
   box-shadow:
     0 5px 24px #0003,
-    3px 3px var(--accent-yellow);
+    inset 3px 0 var(--accent-mint);
   font: 600 13px/1.45 system-ui;
   overflow-wrap: anywhere;
 }
@@ -49,7 +49,7 @@
 }
 @media (max-width: 850px) {
   .xvo-notices {
-    bottom: calc(82px + env(safe-area-inset-bottom));
+    right: 12px; max-width: calc(100vw - 24px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -63,3 +63,4 @@
     }
   }
 }
+.xvo-notice[data-error=true] {box-shadow:0 5px 24px #0003,inset 3px 0 var(--accent-coral)}

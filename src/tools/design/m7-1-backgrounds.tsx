@@ -2,14 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   generateCssNoise,
   generateCssPattern,
-  generateGradientCss,
   generateLayeredBackgroundCss,
   generateMeshGradient,
   generateNoiseBitmap,
   generateSvgPattern,
   sanitizeSvg,
   type CssPatternKind,
-  type GradientStop,
   type MeshNode,
   type SvgPatternKind
 } from '../../engines/color-css-svg';
@@ -24,103 +22,7 @@ import {
   rasterizeSvgToPngBlob
 } from './m7-1-shared';
 
-function exportCanvasToPng(drawFn: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, filename: string, w = 800, h = 600): void {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  drawFn(ctx, w, h);
-  canvas.toBlob((blob) => {
-    if (blob) downloadBlob(filename, blob);
-  }, 'image/png');
-}
-
-function GradientPanel() {
-  const { setStatusText } = useToolShell();
-  const [type, setType] = useState<'linear' | 'radial' | 'conic'>('linear');
-  const [angle, setAngle] = useState(135);
-  const [repeating, setRepeating] = useState(false);
-  const [stops, setStops] = useState<GradientStop[]>([
-    { id: '1', color: '#5b7cfa', position: 0 },
-    { id: '2', color: '#ff5c8a', position: 52 },
-    { id: '3', color: '#ffd84d', position: 100 }
-  ]);
-
-  const out = useMemo(
-    () => generateGradientCss({ type, angle, repeating, radialShape: 'circle', posX: 50, posY: 50, stops }),
-    [type, angle, repeating, stops]
-  );
-
-  useEffect(() => {
-    setStatusText(`${type} gradient · ${stops.length} stops`);
-  }, [type, stops.length, setStatusText]);
-
-  const handlePng = () => {
-    exportCanvasToPng((ctx, w, h) => {
-      const grad =
-        type === 'radial'
-          ? ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) / 2)
-          : ctx.createLinearGradient(0, 0, w * Math.cos((angle * Math.PI) / 180), h * Math.sin((angle * Math.PI) / 180));
-      const sorted = [...stops].sort((a, b) => a.position - b.position);
-      for (const s of sorted) grad.addColorStop(s.position / 100, s.color);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-    }, 'gradient.png');
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="jk-surface p-4 space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <select aria-label="Gradient type" value={type} onChange={(e) => setType(e.target.value as typeof type)} className="jk-select text-xs">
-              <option value="linear">Linear</option>
-              <option value="radial">Radial</option>
-              <option value="conic">Conic</option>
-            </select>
-            <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
-              <input type="checkbox" checked={repeating} onChange={(e) => setRepeating(e.target.checked)} />
-              Repeating
-            </label>
-            <button
-              type="button"
-              onClick={() => setStops((p) => [...p, { id: String(Date.now()), color: '#6ee7b7', position: 75 }])}
-              className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
-              style={{ borderRadius: 'var(--radius-sm)' }}
-            >
-              + Add Stop
-            </button>
-          </div>
-          {type !== 'radial' && <SliderField label="Angle" value={angle} min={0} max={360} unit="°" onChange={setAngle} />}
-          <div className="space-y-2">
-            {stops.map((s, idx) => (
-              <div key={s.id} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
-                <ColorPickerField label={`Stop ${idx + 1}`} value={s.color} onChange={(c) => setStops((p) => p.map((x) => (x.id === s.id ? { ...x, color: c } : x)))} />
-                <SliderField label="Position" value={s.position} min={0} max={100} unit="%" onChange={(pos) => setStops((p) => p.map((x) => (x.id === s.id ? { ...x, position: pos } : x)))} />
-                {stops.length > 2 && (
-                  <button type="button" onClick={() => setStops((p) => p.filter((x) => x.id !== s.id))} className="px-2 py-2 text-xs font-bold text-[var(--accent-coral)] cursor-pointer">
-                    ×
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="jk-surface p-3 min-h-[260px]">
-          <div className="w-full h-full min-h-[236px]" style={{ backgroundImage: out.value, border: 'var(--border)', borderRadius: 'var(--radius-sm)' }} />
-        </div>
-      </div>
-
-      <CodeOutputPanel
-        title="Gradient CSS"
-        code={out.css}
-        extraActions={<ActionButton label="Export PNG" accent="var(--accent-mint)" onClick={handlePng} />}
-      />
-    </div>
-  );
-}
+import { GradientPanel } from './GradientPanel';
 
 function MeshGradientPanel() {
   const { setStatusText } = useToolShell();

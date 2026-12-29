@@ -116,3 +116,18 @@ test('M7.1 serves all 33 design tool routes HTTP 200 and processes color, CSS, t
   expect(pageErrors).toEqual([]);
   expect(externalRequests).toEqual([]);
 });
+
+test('gradient stops support keyboard edits and maintain a two-stop minimum', async ({page}) => {
+  await page.goto('/tools/gradient-generator/');
+  const editor = page.locator('.gradient-editor');
+  await editor.getByRole('button',{name:'Ocean'}).click();
+  await editor.getByRole('slider',{name:'Stop 1',exact:true}).press('ArrowRight');
+  await expect(editor.getByLabel('Position 1')).toHaveValue('1');
+  await editor.getByLabel('Remove stop 3').click();
+  await expect(editor.getByLabel('Remove stop 2')).toBeDisabled();
+  await editor.getByText('conic',{exact:true}).click();
+  await editor.getByLabel('Repeating').check();
+  await expect(editor.locator('code')).toContainText('repeating-conic-gradient');
+  await editor.getByLabel('Width').fill('0');
+  await expect(editor.getByText('PNG',{exact:true})).toBeDisabled();
+});

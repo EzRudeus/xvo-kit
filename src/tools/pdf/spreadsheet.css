@@ -226,3 +226,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (min-width:851px) {
+  .sheet-studio .sheet-layout {align-items:stretch}
+  .sheet-studio .sheet-views {grid-template-rows:auto auto 1fr}
+  .sheet-studio .output-settings {
+    max-height:none;
+    align-content:start;
+    position:static;
+  }
+}
+@media (min-width:1151px) {
+  .sheet-studio .sheet-columns {align-items:stretch}
+  .sheet-columns > section {align-content:start;min-width:0}
+  .sheet-columns .sheet-paper {display:grid;justify-items:safe center}
+}

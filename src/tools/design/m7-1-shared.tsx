@@ -1,3 +1,4 @@
+import { ColorInput } from '../ColorInput';
 import { useCallback, useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 
@@ -179,36 +180,6 @@ export function SliderField({
   );
 }
 
-export function ColorPickerField({
-  label,
-  value,
-  onChange
-}: {
-  label: string;
-  value: string;
-  onChange: (hex: string) => void;
-}) {
-  const safeHex = /^#[0-9a-f]{6}$/i.test(value.trim()) ? value.trim() : '#5b7cfa';
-  return (
-    <label className="block space-y-1">
-      <span className="block text-xs font-bold">{label}</span>
-      <div className="flex items-center gap-2">
-        <input
-          type="color"
-          aria-label={`${label} picker`}
-          value={safeHex}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-10 h-9 p-0.5 bg-[var(--surface)] cursor-pointer shrink-0"
-          style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
-        />
-        <input
-          type="text"
-          aria-label={label}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="jk-input font-mono-jk text-xs"
-        />
-      </div>
-    </label>
-  );
+export function ColorPickerField({label,value,onChange}: {label:string;value:string;onChange:(hex:string)=>void}) {
+  return <div className="grid gap-1 text-xs font-bold"><span>{label}</span><ColorInput label={label} value={value} onChange={onChange}/></div>;
 }
