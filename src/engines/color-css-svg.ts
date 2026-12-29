@@ -1861,7 +1861,7 @@ export interface FontPairingItem {
 
 export const LOCAL_FONT_PAIRINGS: readonly FontPairingItem[] = [
   {
-    id: 'jellykit-brutal',
+    id: 'xvokit-brutal',
     name: 'Space Grotesk + Noto Sans',
     mood: 'neo-brutalist',
     headingFont: "'Space Grotesk Variable', system-ui, sans-serif",

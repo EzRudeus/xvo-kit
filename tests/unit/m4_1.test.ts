@@ -178,13 +178,13 @@ describe('M4.1 HTML Entities, URL, Morse, ROT13 & Unicode Engines', () => {
   });
 
   it('translates ITU Morse code and ROT13/ROT47 ciphers', () => {
-    const morse = encodeMorse('SOS JELLYKIT 2026');
-    expect(morse).toBe('... --- ... / .--- . .-.. .-.. -.-- -.- .. - / ..--- ----- ..--- -....');
-    expect(decodeMorse(morse)).toBe('SOS JELLYKIT 2026');
+    const morse = encodeMorse('SOS XVOKIT 2026');
+    expect(morse).toBe('... --- ... / -..- ...- --- -.- .. - / ..--- ----- ..--- -....');
+    expect(decodeMorse(morse)).toBe('SOS XVOKIT 2026');
 
     expect(transformRot13('Hello World!')).toBe('Uryyb Jbeyq!');
     expect(transformRot13('Uryyb Jbeyq!')).toBe('Hello World!');
-    expect(transformRot47(transformRot47('Jellykit! 123 ~'))).toBe('Jellykit! 123 ~');
+    expect(transformRot47(transformRot47('XVO Kit! 123 ~'))).toBe('XVO Kit! 123 ~');
   });
 
   it('converts Unicode escapes, code points, and inspects characters accurately', () => {

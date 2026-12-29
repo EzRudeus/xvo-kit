@@ -180,7 +180,7 @@ describe('M5.4 QR & Barcode engine', () => {
   });
 
   it('decodes QR pixel buffers round-trip via jsQR', () => {
-    const payload = 'https://jellykitsite.github.io/tools/qr-scanner/';
+    const payload = 'https://xvokit.vercel.app/tools/qr-scanner/';
     const matrix = QRCode.create(payload, { errorCorrectionLevel: 'M' }).modules;
     const scale = 4;
     const margin = 4;
@@ -219,7 +219,7 @@ describe('M5.4 QR & Barcode engine', () => {
     expect(normalizeBarcodeInput('590123412345', 'EAN13').normalizedValue).toBe('5901234123457');
     expect(() => normalizeBarcodeInput('5901234123459', 'EAN13')).toThrow(/check digit/i);
 
-    const code128 = renderBarcodeSvg('JELLYKIT-2026', 'CODE128', { displayValue: false });
+    const code128 = renderBarcodeSvg('XVOKIT-2026', 'CODE128', { displayValue: false });
     expect(code128.svg).toContain('<svg');
     expect(code128.svg).toContain('<rect');
 

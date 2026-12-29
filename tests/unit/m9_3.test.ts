@@ -119,10 +119,10 @@ describe('pdf-inspect-crypto engine', () => {
     expect(fastUnlock.wasEncrypted).toBe(false);
     expect(fastUnlock.pageCount).toBe(2);
 
-    // Change password from encrypted sample ('jellykit') -> 'rotated-pw'
-    const sampleEnc = await createSampleEncryptedPdf('jellykit', 'jellykit-owner');
+    // Change password from encrypted sample ('xvokit') -> 'rotated-pw'
+    const sampleEnc = await createSampleEncryptedPdf('xvokit', 'xvokit-owner');
     const changed = await changePdfPassword(sampleEnc, {
-      oldPassword: 'jellykit',
+      oldPassword: 'xvokit',
       newUserPassword: 'rotated-pw',
       rasterizer: mockRasterizer
     });

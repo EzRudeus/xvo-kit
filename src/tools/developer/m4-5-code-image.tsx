@@ -27,7 +27,7 @@ export function CodeToImageWorkspace({
 
   const [code, setCode] = useState(CODE_IMAGE_SAMPLE);
   const [language, setLanguage] = useState<CodeImageLanguage>('auto');
-  const [themeId, setThemeId] = useState<CodeImageThemeId>('jellykit-dark');
+  const [themeId, setThemeId] = useState<CodeImageThemeId>('xvokit-dark');
   const [backgroundId, setBackgroundId] = useState<CodeImageBackgroundId>('sunset');
   const [title, setTitle] = useState('tool-result.ts');
   const [windowStyle, setWindowStyle] = useState<CodeWindowStyle>('macos');

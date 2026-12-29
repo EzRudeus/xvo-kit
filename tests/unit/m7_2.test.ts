@@ -234,8 +234,8 @@ describe('M7.2 social canvas engine, OG tags & fflate ZIP', () => {
     const tags = generateOgMetaTags({
       title: 'Hello "World" & <Friends>',
       description: 'Fast offline tools',
-      url: 'https://jellykitsite.github.io/',
-      imageUrl: 'https://jellykitsite.github.io/og.png',
+      url: 'https://xvokit.vercel.app/',
+      imageUrl: 'https://xvokit.vercel.app/og.png',
       twitterHandle: 'arorabuilds',
       width: 1200,
       height: 630
@@ -314,7 +314,7 @@ describe('M7.2 social copy formatters & counters', () => {
     expect(lb.formatted).toBe('Line 1\n\u2063\n\u2063\nLine 2');
 
     const counts = analyzeSocialCharacterCounts(
-      'Check https://jellykitsite.github.io/tools/og-image-maker/ #webdev @arorabuilds'
+      'Check https://xvokit.vercel.app/tools/og-image-maker/ #webdev @arorabuilds'
     );
     expect(counts.urls).toBe(1);
     expect(counts.hashtags).toBe(1);
