@@ -27,7 +27,7 @@ test('first visit installs the library and a previously unopened tool runs offli
   await context.setOffline(true);
   await page.goto('/tools/sql-sandbox/');
   await page.getByRole('button', { name: 'Run SQL' }).click();
-  await expect(page.locator('.studio [role=status]')).toContainText('Finished', { timeout: 15000 });
+  await expect(page.getByRole('status', {name: 'Query execution'})).toContainText('Finished', { timeout: 15000 });
   await expect(page.locator('.studio td').first()).toBeVisible({ timeout: 15000 });
 });
 

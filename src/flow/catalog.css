@@ -625,3 +625,16 @@
   .kit-directory .kit-cards { gap: 12px; }
   .directory-entry > div:last-child button { min-height: 44px; }
 }
+
+/* Keep below-the-fold groups searchable and skip their layout until they approach the viewport. */
+.kit-directory .kit-group {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 640px;
+}
+.kit-directory .kit-full { contain-intrinsic-block-size: auto 2300px; }
+@media (max-width: 640px) {
+  .kit-directory .kit-group:not(.kit-full) { contain-intrinsic-block-size: auto 1050px; }
+}
+@media print {
+  .kit-directory .kit-group { content-visibility: visible; }
+}

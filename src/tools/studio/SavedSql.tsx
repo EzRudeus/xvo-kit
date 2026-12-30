@@ -63,7 +63,7 @@ export function SavedSql({ value, open }: { value: string; open: (sql: string) =
       <button disabled={!name.trim() || !value.trim()} onClick={() => sync('save')}>
         Save query
       </button>
-      <p role="status">{message}</p>
+      <p role="status" aria-label="Saved scripts">{message}</p>
       {items.map((item) => (
         <div className="studio-actions" key={item.name}>
           <button style={{ overflowWrap: 'anywhere' }} onClick={() => open(item.sql)}>
