@@ -13,6 +13,14 @@ export interface SettingsPageProps {
 export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
   const { t } = useT();
   const { theme, locale } = usePreferences();
+  const [usage, setUsage] = useState('');
+  async function checkStorage() {
+    try {
+      const { usage, quota } = await navigator.storage.estimate();
+      if (usage === undefined || !quota) throw Error();
+      setUsage(`Approximately ${(usage / 1048576).toFixed(1)} MiB used of ${Math.round(quota / 1048576)} MiB available to this site.`);
+    } catch { setUsage('Storage estimates are unavailable in this browser.'); }
+  }
   const [cleared, setCleared] = useState(false);
 
   const themes: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
@@ -107,6 +115,12 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
         </select>
       </section>
 
+      <section className="p-5 sm:p-6 jk-surface space-y-3">
+        <h2>Device storage</h2>
+        <p>Includes offline tools and local project data.</p>
+        <button className="jk-button" onClick={checkStorage}>Check storage</button>
+        <p role="status">{usage}</p>
+      </section>
       <HistorySettings key={revision} />
       {/* Data Wipe */}
       <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">

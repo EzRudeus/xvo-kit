@@ -22,18 +22,14 @@ h2{font-size:clamp(22px,4vw,34px);letter-spacing:-.045em;line-height:1.2}
 .current{flex-wrap:wrap;padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .badge,small,time,.change a{font:bold 13px ui-monospace,monospace}
 .badge{padding:9px 14px;border-radius:7px;color:#122820;background:#95d2b3}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 36px}
-.card{border-radius:14px;padding:24px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
-.card p,.change p,footer,time{color:var(--soft)}
-.card small{border-left:12px solid var(--tone);padding-left:8px}
-.card a{margin-top:auto;font-weight:700;font-size:14px;align-self:start}
-.change{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.change p{margin-top:5px}
-.history{margin-bottom:32px}
-details{border-block-start:1px solid var(--line);padding:18px 0}
-summary{cursor:pointer;font-weight:700}details p{padding-top:10px;color:var(--soft)}
+.history{display:grid;gap:16px}
+.change{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow-wrap:anywhere}
+.change:first-child{border-top:3px solid #95d2b3}
+.change div{grid-column:1/-1;grid-row:2}
+.change h2{font-size:clamp(19px,3vw,26px);margin:8px 0;letter-spacing:-.025em}
+.change p,time,footer{color:var(--soft)}
+.change p{max-width:78ch;white-space:pre-line}
 footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:14px}
-@media(max-width:650px){.cards{grid-template-columns:1fr}.card{padding:18px}.change{grid-template-columns:1fr auto}.change time{grid-column:1/-1}.current{gap:16px}}
 </style>
 </head>
 <body>
@@ -41,22 +37,6 @@ footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:14px}
 <main>
 <div class="current"><h1>Changelog</h1><span class="badge">Latest · v<!--current-->1.0.0</span></div>
 <div class="history"><!--history--></div>
-<h2>Version 1.0.9</h2>
-<div class="cards">
-<article class="card" style="--tone:#e5a7c3"><small>DESIGN</small><h2>Gradient Generator</h2><p>Drag color stops, try six presets or randomize the colors. Copy the CSS or export a PNG at your chosen size. Exports now follow the gradient angle, center, shape and repeat settings.</p></article>
-<article class="card" style="--tone:#94d1b4"><small>WORKSPACE</small><h2>Controls and previews</h2><p>Adjust colors with a swatch and hex value. Compare aligned Excel and PDF panels on desktop. Notifications appear at the top right and pause while you hover or focus them.</p></article>
-</div>
-<h2>Version 1.0.0</h2>
-<div class="cards">
-<article class="card" style="--tone:#94a7ec"><small>NEW · IMAGES</small><h2>Passport Photo Maker</h2><p>Frame a portrait using size presets and face guides. Remove a plain background, choose a color or save a transparent PNG. Arrange up to 12 copies on A4.</p><a href="/tools/passport-photo-maker/">Make a passport photo →</a></article>
-<article class="card" style="--tone:#e3bf9a"><small>UPDATED · FINANCE</small><h2>Monthly expenses</h2><p>Enter expenses alongside a live report. Try a sample month without changing your records, then customize the title and download an A4 statement.</p><a href="/tools/monthly-expenses/">Open monthly expenses →</a></article>
-<article class="card" style="--tone:#94a7ec"><small>UPDATED · IMAGES</small><h2>Compare directly on the image</h2><p>Drag the divider to inspect the original and edited image. Use the arrow keys for small adjustments while checking background edges or compression.</p><a href="/tools/remove-background/">Try background removal →</a></article>
-<article class="card" style="--tone:#91c9ae"><small>UPDATED · OFFLINE</small><h2>Background downloads</h2><p>The tool library downloads after the page loads. Interrupted files retry automatically when you reconnect. Online requests and device transfers still need a connection.</p><a href="/all-tools/">Browse tools →</a></article>
-</div>
-<h2>Earlier updates</h2>
-<details><summary>Spreadsheets and PDFs</summary><p>Open an XLSX or CSV, adjust cell values and check page breaks in <a href="/tools/xlsx-to-pdf/">Excel to PDF</a>. The original file stays unchanged.</p></details>
-<details><summary>Planning, design and developer tools</summary><p>Explore the <a href="/tools/daily-planner/">Daily Planner</a>, <a href="/tools/resume-builder/">Resume Builder</a>, <a href="/tools/brand-kit/">Brand Kit</a> and <a href="/tools/sql-sandbox/">SQL Sandbox</a>. Reorder favorites and access recent tools from mobile navigation.</p></details>
-<details><summary>Monthly budgets and spreadsheets</summary><p>Track income, savings, recurring bills and yearly totals. Import and export CSV and Excel files from the monthly report.</p></details>
 </main>
 <footer><a href="/">← Dashboard</a><a href="/privacy/">Privacy</a></footer>
 </body></html>

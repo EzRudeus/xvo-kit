@@ -2438,6 +2438,14 @@
     "brand-kit": {"name":"ブランドキット","shortDesc":"Preview a wordmark, typeface and brand palette together."},
     "social-templates": {"name":"SNS テンプレート","shortDesc":"Design a square post, story or landscape announcement."},
     "sql-sandbox": {"name":"SQL サンドボックス","shortDesc":"Run SQLite queries against a temporary database in this browser."},
-    "schema-designer": {"name":"スキーマ設計","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
+    "schema-designer": {"name":"スキーマ設計","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."},
+    "kanban-board": {"name":"カンバンボード","shortDesc":"Move tasks between a backlog, active work and completed items."},
+    "flashcards": {"name":"暗記カード","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+    "study-planner": {"name":"学習計画","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+    "gpa-calculator": {"name":"GPA計算","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+    "inventory-manager": {"name":"在庫管理","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+    "form-builder": {"name":"フォーム作成","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+    "log-viewer": {"name":"ログビューア","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."},
+    "passport-photo-maker": {"name":"パスポート写真","shortDesc":"Crop ID photos, remove or change a plain background and print a sheet at actual size."}
   }
 }

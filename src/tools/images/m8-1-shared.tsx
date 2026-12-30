@@ -47,7 +47,8 @@ export interface LoadedImageState {
 
 export function useSingleImageState(
   initialFile?: File | null,
-  onClearInitialFile?: () => void
+  onClearInitialFile?: () => void,
+  bytesOnly = false
 ) {
   const [image, setImage] = useState<LoadedImageState | null>(null);
   const [loading, setLoading] = useState(false);
@@ -64,7 +65,11 @@ export function useSingleImageState(
       let width = header.width;
       let height = header.height;
       let nextUrl: string;
-      try {
+      if (bytesOnly && width > 0 && height > 0) {
+        // Base64 uses the original bytes. Avoid allocating a full-resolution bitmap.
+        canvas = document.createElement('canvas');
+        nextUrl = '';
+      } else try {
         const decoded = await decodeImageFileToCanvas(file);
         canvas = decoded.canvas;
         width = decoded.width;
@@ -106,7 +111,7 @@ export function useSingleImageState(
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [bytesOnly]);
 
   useEffect(() => {
     if (!initialFile) return;

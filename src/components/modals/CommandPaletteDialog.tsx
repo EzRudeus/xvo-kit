@@ -1,3 +1,4 @@
+import { useRecents } from '../../state/favorites-recents';
 import { spaces } from '../../flow/Workspace';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
@@ -27,6 +28,7 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
   const { t, toolMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recents = useRecents();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -50,14 +52,16 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
   const items = useMemo<PaletteItem[]>(() => {
     if (!open) return [];
     const q = query.trim().toLowerCase();
-    const matchedTools = searchTools(query, 18).map((tool) => {
+    const recent = q ? [] : recents.slice(0,5).flatMap(r=>getToolBySlug(r.slug) ?? []);
+    const matches = searchTools(query,18).filter(tool=>!recent.includes(tool));
+    const matchedTools = [...recent,...matches].map((tool) => {
       const catMeta = getCategoryMeta(tool.category);
       const meta = toolMeta(tool.slug);
       return {
         id: `tool:${tool.slug}`,
         kind: 'tool' as const,
         title: meta.name,
-        subtitle: `${t(`categories.${tool.category}.name`)} · /tools/${tool.slug}/`,
+        subtitle: (recent.includes(tool)?'Recent · ':'') + `${t(`categories.${tool.category}.name`)} · /tools/${tool.slug}/`,
         path: `/tools/${tool.slug}/`,
         accent: catMeta.accentVar,
       };
@@ -148,8 +152,8 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
           ...matchedTools,
           ...filteredPages.filter((p) => p.title.toLowerCase() !== q),
         ].slice(0, 24)
-      : [...filteredPages, ...matchedTools].slice(0, 24);
-  }, [open, query, t, toolMeta]);
+      : [...matchedTools.slice(0,recent.length), ...filteredPages, ...matchedTools.slice(recent.length)].slice(0,24);
+  }, [open, query, t, toolMeta, recents]);
 
   useEffect(() => {
     setActiveIndex((idx) => (items.length === 0 ? 0 : Math.min(idx, items.length - 1)));

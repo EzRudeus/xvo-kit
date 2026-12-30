@@ -4,6 +4,51 @@ const example =
   "CREATE TABLE items (name TEXT, price REAL);\nINSERT INTO items VALUES ('Tea', 12), ('Coffee', 18);\nSELECT name, price FROM items ORDER BY price DESC;";
 type Result = { columns: string[]; values: unknown[][] };
 export default function Sql() {
+  const [tabs, update] = useState([1]);
+  const [active, select] = useState(1);
+  const next = useRef(2);
+  return (
+    <>
+      <div className="studio-actions sql-tabs">
+        {tabs.map((id) => (
+          <button key={id} aria-pressed={active === id} onClick={() => select(id)}>
+            Query {id}
+          </button>
+        ))}
+        <button
+          disabled={tabs.length >= 6}
+          onClick={() => {
+            const id = next.current++;
+            update([...tabs, id]);
+            select(id);
+          }}
+        >
+          + New query
+        </button>
+        <button
+          disabled={tabs.length === 1}
+          onClick={() => {
+            if (!confirm('Close this query and discard its session history?')) return;
+            const rest = tabs.filter((id) => id !== active);
+            update(rest);
+            select(rest[0]);
+          }}
+        >
+          Close query
+        </button>
+      </div>
+      {tabs.map((id) => (
+        <div key={id} hidden={id !== active}>
+          <Query />
+        </div>
+      ))}
+    </>
+  );
+}
+
+function Query() {
+  const [history, remember] = useState<string[]>([]);
+  const [schema, setSchema] = useState<string[]>([]);
   const { value, actions, change } = useHistory(example);
   const [rows, result] = useState<Result[]>([]),
     [msg, status] = useState('Each run uses a new in-memory SQLite database.'),
@@ -15,7 +60,9 @@ export default function Sql() {
     set(false);
   }
   useEffect(() => () => running.current?.terminate(), []);
-  function run() {
+  function run(explain = false) {
+    remember([value, ...history.filter((v) => v !== value)].slice(0, 10));
+    setSchema([]);
     stop();
     set(true);
     result([]);
@@ -32,6 +79,7 @@ export default function Sql() {
       clearTimeout(timer);
       stop();
       result(data.tables ?? []);
+      setSchema(data.schema ?? []);
       status(data.message);
     };
     worker.onerror = () => {
@@ -39,7 +87,7 @@ export default function Sql() {
       stop();
       status('SQLite could not start. Reload the tool and try again.');
     };
-    worker.postMessage(value);
+    worker.postMessage({ value, explain });
   }
   return (
     <Studio
@@ -48,8 +96,31 @@ export default function Sql() {
       preview={
         <>
           <p role="status">{msg}</p>
+          {schema.length > 0 && (
+            <details>
+              <summary>Database schema ({schema.length})</summary>
+              {schema.map((sql, i) => (
+                <details key={i}>
+                  <summary>{sql.split('(')[0]}</summary>
+                  <pre style={{ whiteSpace: 'pre-wrap' }}>{sql}</pre>
+                </details>
+              ))}
+            </details>
+          )}
           {rows.map((r, i) => (
             <div key={i} className="studio-scroll">
+              <button
+                onClick={async () => {
+                  const { default: Papa } = await import('papaparse');
+                  download(
+                    Papa.unparse([r.columns, ...r.values], { escapeFormulae: true }),
+                    'result-' + (i + 1) + '.csv',
+                    'text/csv',
+                  );
+                }}
+              >
+                Export CSV
+              </button>
               <table>
                 <thead>
                   <tr>
@@ -81,12 +152,53 @@ export default function Sql() {
       }
     >
       <label>
+        Import CSV or JSON (500 rows max)
+        <input
+          type="file"
+          accept=".csv,.json"
+          disabled={busy}
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+              if (file.size > 1048576) throw Error('Choose a file up to 1 MiB.');
+              const { importTable } = await import('./sql-import');
+              const script = await importTable(await file.text(), file.name.toLowerCase().endsWith('.json'));
+              if (!confirm('Replace the current script with the imported table? You can undo this.')) return;
+              change(script);
+              result([]);
+              setSchema([]);
+              status('Review the imported script, then run SQL.');
+            } catch (err) {
+              status(err instanceof Error ? err.message : 'Unable to import the table.');
+            }
+          }}
+        />
+      </label>
+      <label>
         SQLite script
         <textarea rows={12} value={value} spellCheck={false} onChange={(e) => change(e.target.value)} />
       </label>
       <div className="studio-actions">
-        <button className="primary" disabled={!value.trim() || busy} onClick={run}>
+        <button className="primary" disabled={!value.trim() || busy} onClick={() => run()}>
           Run SQL
+        </button>
+        <button disabled={busy || !value.trim()} onClick={() => run(true)}>
+          Explain plan
+        </button>
+        <button
+          disabled={busy}
+          onClick={async () => {
+            try {
+              const { format } = await import('sql-formatter');
+              change(format(value, { language: 'sqlite' }));
+            } catch {
+              status('Could not format this SQLite script. Check the syntax.');
+            }
+          }}
+        >
+          Format SQL
         </button>
         {busy && (
           <button
@@ -101,7 +213,20 @@ export default function Sql() {
         <button onClick={() => change(example)}>Load sample</button>
         <button onClick={() => download(value, 'script.sql')}>Download SQL</button>
       </div>
-      <small>Local SQLite · Up to 500 rows per result, 10 results. Changes disappear after each run.</small>
+      {history.length > 0 && (
+        <details>
+          <summary>Session history ({history.length})</summary>
+          {history.map((sql, i) => (
+            <button key={i} title={sql} onClick={() => change(sql)}>
+              {sql.slice(0, 80)}
+            </button>
+          ))}
+        </details>
+      )}
+      <small>
+        Explain plan runs the setup statements and explains the final SELECT. Local SQLite · Up to 500 rows
+        per result, 10 results. Changes disappear after each run.
+      </small>
     </Studio>
   );
 }

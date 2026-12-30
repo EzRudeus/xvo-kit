@@ -2438,6 +2438,14 @@
     "brand-kit": {"name":"حزمة الهوية","shortDesc":"Preview a wordmark, typeface and brand palette together."},
     "social-templates": {"name":"قوالب التواصل الاجتماعي","shortDesc":"Design a square post, story or landscape announcement."},
     "sql-sandbox": {"name":"بيئة SQL التجريبية","shortDesc":"Run SQLite queries against a temporary database in this browser."},
-    "schema-designer": {"name":"تصميم المخططات","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
+    "schema-designer": {"name":"تصميم المخططات","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."},
+    "kanban-board": {"name":"لوحة كانبان","shortDesc":"Move tasks between a backlog, active work and completed items."},
+    "flashcards": {"name":"بطاقات تعليمية","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+    "study-planner": {"name":"مخطط الدراسة","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+    "gpa-calculator": {"name":"حاسبة المعدل","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+    "inventory-manager": {"name":"إدارة المخزون","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+    "form-builder": {"name":"منشئ النماذج","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+    "log-viewer": {"name":"عارض السجلات","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."},
+    "passport-photo-maker": {"name":"صور جواز السفر","shortDesc":"Crop ID photos, remove or change a plain background and print a sheet at actual size."}
   }
 }

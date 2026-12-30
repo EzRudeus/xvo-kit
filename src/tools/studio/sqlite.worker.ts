@@ -7,7 +7,14 @@ self.onmessage = async ({ data }) => {
     const db = new SQL.Database();
     const tables = [];
     try {
-      for (const statement of db.iterateStatements(data)) {
+      const statements = db.iterateStatements(data.value);
+      for (const statement of statements) {
+        if (data.explain && !statements.getRemainingSQL().trim()) {
+          const sql = statement.getSQL();
+          if (!/^\s*(SELECT|WITH)\b/i.test(sql)) throw Error('End with a SELECT to see its plan.');
+          tables.push(...db.exec('EXPLAIN QUERY PLAN ' + sql));
+          break;
+        }
         const columns = statement.getColumnNames();
         const values = [];
         if (!columns.length) {
@@ -18,7 +25,13 @@ self.onmessage = async ({ data }) => {
         while (values.length < 500 && statement.step()) values.push(statement.get());
         tables.push({ columns, values });
       }
-      self.postMessage({ tables, message: 'Finished · ' + tables.length + ' result sets' });
+      const schema =
+        db
+          .exec(
+            "SELECT sql FROM sqlite_schema WHERE type IN ('table','view') AND sql IS NOT NULL ORDER BY name LIMIT 100",
+          )[0]
+          ?.values.flat() ?? [];
+      self.postMessage({ schema, tables, message: 'Finished · ' + tables.length + ' result sets' });
     } finally {
       db.close();
     }

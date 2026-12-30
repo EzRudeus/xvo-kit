@@ -24,14 +24,33 @@ export function releaseHistory(root, env = process.env) {
   const count = Number(git('rev-list', '--count', first + '..HEAD'));
   const pr = env.VERCEL_GIT_PULL_REQUEST_ID || env.PR_NUMBER;
   const suffix = /^[1-9]\d*$/.test(pr || '') ? '-pr.' + pr : '';
-  const changes = git('log', '--topo-order', '--max-count=40', '--format=%H%x09%cs%x09%s', first + '..HEAD')
+  const changes = git('log', '--topo-order', '--max-count=5', '--format=%H%x09%cs%x09%s', first + '..HEAD')
     .split('\n')
     .filter(Boolean)
     .map((line, i) => {
       const [hash, date, ...title] = line.split('\t');
       const subject = title.join(' ');
       const pull = subject.match(/(?:Merge (?:pull request )?#|\(#)(\d+)/i)?.[1];
-      return { version: '1.0.' + (count - i) + (i === 0 ? suffix : ''), hash, date, subject, pull };
+      const descriptions = {
+        '72fb737':
+          'Drag the divider all the way to either edge. The handle stays reachable, and the preview uses the available space.',
+        '2e7c201':
+          'Start a comparison drag anywhere on the image. The compressor panels line up and selected controls have a simpler appearance.',
+        bc77f30:
+          'The spreadsheet editor, workbook preview and PDF preview now share aligned edges so you can compare page breaks before printing.',
+        '7e88d9d':
+          'Move gradient stops, try six presets and export a PNG. Notifications now pause while you hover or focus them.',
+        8933874:
+          'Tool guides and related links adapt to smaller screens. The updated XV mark identifies the dashboard.',
+      };
+      const details =
+        descriptions[hash.slice(0, 7)] ||
+        git('show', '-s', '--format=%b', hash)
+          .split('\n')
+          .filter((line) => line.trim() && !/^[\w-]+-by:/i.test(line))
+          .join('\n') ||
+        git('diff-tree', '--shortstat', '-r', hash + '^1', hash);
+      return { details, version: '1.0.' + (count - i) + (i === 0 ? suffix : ''), hash, date, subject, pull };
     });
   return { version: '1.0.' + count + suffix, sha, changes };
 }
@@ -41,7 +60,7 @@ export function writeRelease(root, dist) {
   const rows = release.changes
     .map(
       (item) =>
-        `<article class="change"><time>${item.date}</time><div><strong>v${item.version}</strong><p>${escape(item.subject)}</p></div><a href="${repo}/${item.pull ? 'pull/' + item.pull : 'commit/' + item.hash}">${item.pull ? 'PR #' + item.pull : item.hash.slice(0, 7)} ↗</a></article>`,
+        `<article class="change"><time>${item.date}</time><div><strong>v${item.version}</strong><h2>${escape(item.subject)}</h2><p>${escape(item.details)}</p></div><a href="${repo}/${item.pull ? 'pull/' + item.pull : 'commit/' + item.hash}">${item.pull ? 'PR #' + item.pull : item.hash.slice(0, 7)} ↗</a></article>`,
     )
     .join('');
   const file = join(dist, 'changelog.html');

@@ -2438,6 +2438,14 @@
     "brand-kit": {"name":"Kit de marca","shortDesc":"Preview a wordmark, typeface and brand palette together."},
     "social-templates": {"name":"Modelos sociais","shortDesc":"Design a square post, story or landscape announcement."},
     "sql-sandbox": {"name":"Ambiente SQL","shortDesc":"Run SQLite queries against a temporary database in this browser."},
-    "schema-designer": {"name":"Editor de esquemas","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
+    "schema-designer": {"name":"Editor de esquemas","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."},
+    "kanban-board": {"name":"Quadro Kanban","shortDesc":"Move tasks between a backlog, active work and completed items."},
+    "flashcards": {"name":"Cartões de estudo","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+    "study-planner": {"name":"Plano de estudos","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+    "gpa-calculator": {"name":"Calculadora de média","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+    "inventory-manager": {"name":"Controle de estoque","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+    "form-builder": {"name":"Criador de formulários","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+    "log-viewer": {"name":"Visualizador de logs","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."},
+    "passport-photo-maker": {"name":"Fotos de passaporte","shortDesc":"Crop ID photos, remove or change a plain background and print a sheet at actual size."}
   }
 }

@@ -1,8 +1,9 @@
 .studio {
   display: grid;
-  grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(280px, var(--editor-width)) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+  align-content:start;
   max-width: 1250px;
   overflow-wrap: anywhere;
 }
@@ -133,3 +134,11 @@
     min-height: 44px;
   }
 }
+
+.studio > section {align-content:start;min-width:0}
+.studio .studio-actions input.studio-size {width:90px;padding:0;cursor:ew-resize}
+.studio .preview-full {position:fixed;inset:0;z-index:1000;overflow:auto;background:var(--surface)}
+.sql-tabs {margin-bottom:12px}
+.sql-tabs button {border:var(--border);border-radius:6px;padding:8px 12px;background:var(--surface);color:var(--ink)}
+.sql-tabs button[aria-pressed=true] {background:var(--accent-yellow);color:#111}
+@media(max-width:760px){.studio-size{display:none}}

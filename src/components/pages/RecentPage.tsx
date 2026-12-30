@@ -13,6 +13,13 @@ export interface RecentPageProps {
 export function RecentPage({ onNavigate, open }: RecentPageProps) {
   const { t, toolMeta } = useT();
   const recents = useRecents();
+  const saved = Object.keys(getProjects());
+  function getProjects() {
+    try {
+      return Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('jk_tracker_')||k==='jk_monthly_expenses_v1')
+        .map(k=>[k==='jk_monthly_expenses_v1'?'monthly-expenses':k.slice('jk_tracker_'.length),true]).filter(([slug])=>getToolBySlug(String(slug))));
+    }catch{return {}}
+  }
 
   return (
     <div className="kit-settings px-4 sm:px-8 py-6 sm:py-8 max-w-5xl mx-auto space-y-6">
@@ -36,6 +43,12 @@ export function RecentPage({ onNavigate, open }: RecentPageProps) {
           </button>
         )}
       </header>
+      {saved.length>0 && <section className="jk-surface p-4 space-y-3">
+        <h2 className="font-bold">Saved on this device</h2>
+        <div className="flex flex-wrap gap-2">
+          {saved.map(slug=><button key={slug} className="jk-tactile-sm px-3 py-2" onClick={()=>onNavigate('/tools/'+slug+'/')}>{toolMeta(slug).name} →</button>)}
+        </div>
+      </section>}
       {open && <RecentFiles open={open} />}
 
       {recents.length === 0 ? (

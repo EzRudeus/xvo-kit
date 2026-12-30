@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "product": "XVO Kit",
-  "totalRoutes": 584,
+  "totalRoutes": 591,
   "totalNonToolRoutes": 19,
-  "totalTools": 565,
+  "totalTools": 572,
   "milestones": {
     "M1.1": {
       "title": "Clean-Room Workspace, Build Targets & Progress Harness",
@@ -839,6 +839,20 @@
         "sql-sandbox",
         "schema-designer",
         "passport-photo-maker"
+      ],
+      "status": "done"
+    },
+    "M15": {
+      "title": "Planning, learning and local workspaces",
+      "category": null,
+      "slugs": [
+        "kanban-board",
+        "flashcards",
+        "study-planner",
+        "gpa-calculator",
+        "inventory-manager",
+        "form-builder",
+        "log-viewer"
       ],
       "status": "done"
     }
@@ -3667,6 +3681,41 @@
     "passport-photo-maker": {
       "category": "images",
       "milestone": "M14",
+      "status": "done"
+    },
+    "kanban-board": {
+      "category": "utilities",
+      "milestone": "M15",
+      "status": "done"
+    },
+    "flashcards": {
+      "category": "utilities",
+      "milestone": "M15",
+      "status": "done"
+    },
+    "study-planner": {
+      "category": "utilities",
+      "milestone": "M15",
+      "status": "done"
+    },
+    "gpa-calculator": {
+      "category": "utilities",
+      "milestone": "M15",
+      "status": "done"
+    },
+    "inventory-manager": {
+      "category": "business",
+      "milestone": "M15",
+      "status": "done"
+    },
+    "form-builder": {
+      "category": "business",
+      "milestone": "M15",
+      "status": "done"
+    },
+    "log-viewer": {
+      "category": "developer",
+      "milestone": "M15",
       "status": "done"
     }
   }

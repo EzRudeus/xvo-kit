@@ -11,10 +11,17 @@ const sizes = {
   '2 × 2 in': [50.8, 50.8],
   '30 × 40 mm': [30, 40],
   '25 × 35 mm': [25, 35],
+  'US · 2 × 2 in': [50.8, 50.8],
+  'UK · 35 × 45 mm': [35, 45],
+  'Canada · 50 × 70 mm': [50, 70],
+  Custom: [35, 45],
   '40 × 50 mm': [40, 50],
 };
 const initial = {
   size: '35 × 45 mm' as keyof typeof sizes,
+  customWidth: 35,
+  customHeight: 45,
+  dpi: 300,
   zoom: 100,
   x: 0,
   y: 0,
@@ -66,7 +73,7 @@ function frame(w: number, h: number) {
   canvas.height = h;
   return canvas;
 }
-export default function PassportPhoto({ initialFile, onClearInitialFile }: ToolComponentProps) {
+export default function PassportPhoto({ onOpenResult, initialFile, onClearInitialFile }: ToolComponentProps) {
   const [source, setSource] = useState<HTMLCanvasElement>(sample);
   const [name, setName] = useState('Sample portrait');
   const [session, reset] = useState(0);
@@ -132,11 +139,17 @@ export default function PassportPhoto({ initialFile, onClearInitialFile }: ToolC
         <small>{name}</small>
       </div>
       {error && <p role="alert">{error}</p>}
-      <PhotoEditor key={session} source={source} />
+      <PhotoEditor onOpenResult={onOpenResult} key={session} source={source} />
     </div>
   );
 }
-function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
+function PhotoEditor({
+  source,
+  onOpenResult,
+}: {
+  source: HTMLCanvasElement;
+  onOpenResult?: ToolComponentProps['onOpenResult'];
+}) {
   const { value: v, change, actions } = useHistory(initial);
   const patch = (p: Partial<typeof initial>) => change({ ...v, ...p });
   const [compare, toggle] = useState(false),
@@ -145,9 +158,22 @@ function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
   const [copies, count] = useState(6),
     [format, formatAs] = useState('png'),
     [error, fail] = useState('');
-  const [mmW, mmH] = sizes[v.size];
-  const w = Math.round((mmW * 300) / 25.4),
-    h = Math.round((mmH * 300) / 25.4);
+  const [unit, setUnit] = useState('mm');
+  const [mmW, mmH] = v.size === 'Custom' ? [v.customWidth, v.customHeight] : sizes[v.size];
+  const factor = unit === 'in' ? 25.4 : unit === 'px' ? 25.4 / v.dpi : 1;
+  const cols = Math.min(copies, Math.floor(194 / (mmW + 4)));
+  const capacity = cols * Math.floor(277 / (mmH + 4));
+  const sheets = Math.ceil(copies / capacity);
+  const [sheet, showSheet] = useState(false);
+  const [pageIndex, selectPage] = useState(0);
+  const activePage = Math.min(pageIndex, sheets - 1);
+  const positions = Array.from({ length: copies }, (_, i) => ({
+    left: (210 - cols * (mmW + 4) + 4) / 2 + (i % cols) * (mmW + 4),
+    top: 12 + Math.floor((i % capacity) / cols) * (mmH + 4),
+    page: Math.floor(i / capacity),
+  }));
+  const w = Math.round((mmW * v.dpi) / 25.4),
+    h = Math.round((mmH * v.dpi) / 25.4);
   const rotated = v.angle % 180 !== 0;
   const scale =
     (Math.max(w / (rotated ? source.height : source.width), h / (rotated ? source.width : source.height)) *
@@ -183,22 +209,21 @@ function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
   const before = useMemo(() => crop.toDataURL(), [crop]),
     after = useMemo(() => out.toDataURL(), [out]);
   const ext = transparent ? 'png' : format;
-  async function save(pdf: boolean) {
+  async function save(pdf: boolean, open = false) {
     fail('');
     try {
       if (pdf) {
         const { PDFDocument, PageSizes, rgb } = await import('pdf-lib');
-        const doc = await PDFDocument.create(),
-          page = doc.addPage(PageSizes.A4),
-          img = await doc.embedPng(after);
+        const doc = await PDFDocument.create();
+        const pages = Array.from({ length: sheets }, () => doc.addPage(PageSizes.A4));
+        const img = await doc.embedPng(after);
         const pt = 72 / 25.4,
           width = mmW * pt,
-          height = mmH * pt,
-          gap = 4 * pt;
-        const cols = Math.min(copies, Math.floor((page.getWidth() - 20 * pt + gap) / (width + gap)));
-        for (let i = 0; i < copies; i++) {
-          const x = (page.getWidth() - cols * (width + gap) + gap) / 2 + (i % cols) * (width + gap);
-          const y = page.getHeight() - 12 * pt - height - Math.floor(i / cols) * (height + gap);
+          height = mmH * pt;
+        for (const position of positions) {
+          const page = pages[position.page];
+          const x = position.left * pt,
+            y = page.getHeight() - position.top * pt - height;
           page.drawImage(img, { x, y, width, height });
           page.drawRectangle({ x, y, width, height, borderColor: rgb(0.7, 0.7, 0.7), borderWidth: 0.35 });
         }
@@ -215,6 +240,8 @@ function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
           c.toBlob(resolve, ext === 'jpg' ? 'image/jpeg' : 'image/png', 0.96),
         );
         if (!blob) throw Error();
+        if (open && onOpenResult)
+          return onOpenResult(new File([blob], 'passport-photo.' + ext, { type: blob.type }));
         download(blob, 'passport-photo.' + ext, blob.type);
       }
     } catch {
@@ -258,6 +285,51 @@ function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
             ))}
           </select>
         </label>
+        {v.size === 'Custom' && (
+          <>
+            <label>
+              Units
+              <select value={unit} onChange={(e) => setUnit(e.target.value)}>
+                <option>mm</option>
+                <option>in</option>
+                <option>px</option>
+              </select>
+            </label>
+            <div className="photo-row">
+              {(['customWidth', 'customHeight'] as const).map((key) => (
+                <label key={key}>
+                  {key === 'customWidth' ? 'Width' : 'Height'} ({unit})
+                  <input
+                    type="number"
+                    step="any"
+                    key={unit + v[key] + v.dpi}
+                    defaultValue={Number((v[key] / factor).toFixed(unit === 'px' ? 0 : 4))}
+                    onBlur={(e) => {
+                      const mm = e.target.valueAsNumber * factor;
+                      if (!Number.isFinite(mm) || mm < 10 || mm > 100) {
+                        fail('Choose a dimension between 10 and 100 mm.');
+                        e.target.value = String(Number((v[key] / factor).toFixed(unit === 'px' ? 0 : 4)));
+                      } else {
+                        fail('');
+                        patch({ [key]: mm });
+                      }
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+        <label>
+          Print resolution
+          <select value={v.dpi} onChange={(e) => patch({ dpi: Number(e.target.value) })}>
+            {[150, 300, 600].map((n) => (
+              <option key={n} value={n}>
+                {n} DPI
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="photo-row">
           <button onClick={() => patch({ angle: (v.angle + 90) % 360 })}>
             <RotateCw size={15} />
@@ -298,7 +370,7 @@ function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
           </div>
         </div>
         <small>
-          {w} × {h} px · 300 pixels per inch at print size. Guides won’t print.
+          {w} × {h} px · {v.dpi} pixels per inch at print size. Guides won’t print.
         </small>
         {scale > 1 && <small>Low resolution. Use a larger source or reduce zoom.</small>}
       </section>
@@ -351,10 +423,49 @@ function PhotoEditor({ source }: { source: HTMLCanvasElement }) {
             </select>
           </label>
         </div>
+        <button aria-expanded={sheet} onClick={() => showSheet(!sheet)}>
+          A4 preview · {sheets} {sheets === 1 ? 'page' : 'pages'}
+        </button>
+        {sheet && (
+          <>
+            {sheets > 1 && (
+              <label>
+                Page
+                <select value={activePage} onChange={(e) => selectPage(Number(e.target.value))}>
+                  {Array.from({ length: sheets }, (_, n) => (
+                    <option key={n} value={n}>
+                      {n + 1}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <div className="passport-sheet" role="img" aria-label="A4 print layout">
+              {positions
+                .filter((pos) => pos.page === activePage)
+                .map((pos, i) => (
+                  <img
+                    key={i}
+                    alt=""
+                    src={after}
+                    style={{
+                      position: 'absolute',
+                      left: pos.left / 2.1 + '%',
+                      top: pos.top / 2.97 + '%',
+                      width: mmW / 2.1 + '%',
+                      height: mmH / 2.97 + '%',
+                      outline: '1px solid #bbb',
+                    }}
+                  />
+                ))}
+            </div>
+          </>
+        )}
         <button className="photo-save" onClick={() => save(false)}>
           <Download size={16} />
           Download {ext.toUpperCase()}
         </button>
+        {onOpenResult && <button onClick={() => save(false, true)}>Open photo in another tool</button>}
         <button onClick={() => save(true)}>
           <Printer size={16} />
           Download A4 PDF

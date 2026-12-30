@@ -119,6 +119,9 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
     [/api playground|rest client/, 'http-client'],
     [/compare pdf/, 'pdf-compare'],
     [/mockup generator/, 'browser-mockup'],
+    [/passport|id photo/, 'passport-photo-maker'],
+    [/expense tracker|spending|monthly budget/, 'monthly-expenses'],
+    [/body mass/, 'bmi-calculator'],
     [/run sql|execute sql/, 'sql-sandbox'],
     [/make.*qr|create.*qr/, 'qr-generator'],
   ] as const;
@@ -150,6 +153,12 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
 
     if (extsLower.some((e) => e === extQuery || e.includes(extQuery))) score += 50;
 
+    if (!score && q.length >= 3) {
+      const words = nameLower + ' ' + slugLower;
+      let cursor = 0;
+      for (const character of words) if (character === q[cursor]) cursor++;
+      if (cursor === q.length) score = 1;
+    }
     if (score > 0) {
       scored.push({ tool, score });
     }

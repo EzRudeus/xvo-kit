@@ -83,14 +83,37 @@ export function Studio({
   actions: ReactNode;
   heading?: string;
 }) {
+  const [width, resize] = useState(40);
+  const [expanded, expand] = useState(false);
   return (
-    <div className="studio">
+    <div className="studio" style={{ '--editor-width': width + '%' } as React.CSSProperties}>
       <section className="jk-surface">
         {actions}
         {children}
       </section>
-      <section className="jk-surface">
-        <h2>{heading}</h2>
+      <section
+        className={'jk-surface' + (expanded ? ' preview-full' : '')}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') expand(false);
+        }}
+      >
+        <div className="studio-actions">
+          <h2>{heading}</h2>
+          {!expanded && (
+            <input
+              className="studio-size"
+              aria-label="Editor width"
+              type="range"
+              min={32}
+              max={65}
+              value={width}
+              onChange={(e) => resize(+e.target.value)}
+            />
+          )}
+          <button aria-pressed={expanded} onClick={() => expand(!expanded)}>
+            {expanded ? 'Exit preview' : 'Expand preview'}
+          </button>
+        </div>
         {preview}
       </section>
     </div>

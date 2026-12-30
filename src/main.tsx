@@ -28,8 +28,9 @@ if (
 ) {
   window.addEventListener('load', () => {
     const retry = () => navigator.serviceWorker.controller?.postMessage('retry-library');
+    navigator.serviceWorker.addEventListener('controllerchange', retry);
     window.addEventListener('online', retry);
-    navigator.serviceWorker.register(resolveAssetUrl('sw.js')).then(retry).catch(() => {
+    navigator.serviceWorker.register(resolveAssetUrl('sw.js')).then(() => navigator.serviceWorker.ready).then(reg => reg.active?.postMessage('retry-library')).catch(() => {
       // Service worker registration is best-effort
     });
   });
