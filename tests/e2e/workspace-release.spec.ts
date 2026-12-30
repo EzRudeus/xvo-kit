@@ -113,3 +113,22 @@ test('log filters and form fields stay local', async ({ page }) => {
   await page.getByText('Add field', { exact: true }).click();
   await expect(page.getByLabel('Contact name')).toBeVisible();
 });
+
+test('keyboard search keeps the active result visible and opens pasted tool links locally', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.goto('/');
+  await expect(page.locator('.xvo-brand')).toBeAttached();
+  await page.keyboard.press('Control+k');
+  const dialog = page.locator('dialog[open]');
+  const input = dialog.locator('input');
+  const results = dialog.locator('.jk-scroll-area button');
+  await input.fill('pdf');
+  await input.press('ArrowUp');
+  await expect(results.last()).toHaveAttribute('aria-current', 'true');
+  await expect(results.last()).toBeInViewport({ ratio: 0.99 });
+  await input.press('ArrowDown');
+  await expect(results.first()).toBeInViewport({ ratio: 0.99 });
+  await input.fill('https://xvokit.vercel.app/tools/word-counter/?source=share#preview');
+  await input.press('Enter');
+  await expect(page).toHaveURL('/tools/word-counter/');
+});

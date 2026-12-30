@@ -28,6 +28,7 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
   const { t, toolMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
   const recents = useRecents();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -159,6 +160,10 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
     setActiveIndex((idx) => (items.length === 0 ? 0 : Math.min(idx, items.length - 1)));
   }, [items.length]);
 
+  useEffect(() => {
+    if (open) selectedRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex, query]);
+
   const highlighted = items[activeIndex]?.path;
   useEffect(() => {
     if (!open || !highlighted?.startsWith('/tools/')) return;
@@ -202,6 +207,7 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
               setActiveIndex(0);
             }}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setActiveIndex((i) => (items.length ? (i + 1) % items.length : 0));
@@ -215,7 +221,7 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
             }}
             placeholder={t('dialogs.commandPalette.placeholder')}
             aria-label={t('dialogs.commandPalette.title')}
-            className="flex-1 bg-transparent text-sm font-semibold focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-sm font-semibold focus:outline-none"
           />
           <button
             type="button"
@@ -239,7 +245,9 @@ export function CommandPaletteDialog({ open, onClose, onNavigate }: CommandPalet
                 <button
                   key={item.id} data-tool={item.path.startsWith('/tools/') ? item.path.split('/')[2] : undefined}
                   type="button"
-                  onMouseEnter={() => setActiveIndex(idx)}
+                  ref={selected ? selectedRef : undefined}
+                  aria-current={selected ? 'true' : undefined}
+                  onMouseMove={() => setActiveIndex(idx)}
                   onClick={() => handleSelect(item)}
                   className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-start cursor-pointer transition-colors"
                   style={{
