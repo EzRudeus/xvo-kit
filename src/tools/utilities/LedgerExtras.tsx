@@ -43,6 +43,8 @@ export default function LedgerExtras({
     income: m.income ?? 0,
     cost: totals(m.entries, 0).spent,
   }));
+  const prior = book.months[shiftMonth(month, -1)];
+  const peak = Math.max(1, ...yearly.flatMap((r) => [r.income, r.cost]));
   const sum = yearly.reduce((t, r) => ({ income: t.income + r.income, cost: t.cost + r.cost }), {
     income: 0,
     cost: 0,
@@ -97,7 +99,7 @@ export default function LedgerExtras({
       <div className="studio-actions">
         <form
           className="studio-actions"
-          key={category + income + current.limits?.[category]}
+          key={JSON.stringify([category, income, current.limits?.[category], current.goal])}
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
@@ -105,6 +107,7 @@ export default function LedgerExtras({
               persist({
                 ...current,
                 income: cents(String(f.get('income'))),
+                goal: cents(String(f.get('goal'))),
                 limits: { ...current.limits, [category]: cents(String(f.get('limit'))) },
               });
             } catch (e) {
@@ -125,11 +128,67 @@ export default function LedgerExtras({
               defaultValue={(current.limits?.[category] ?? 0) / 100}
             />
           </label>
+          <label>
+            Savings goal
+            <input name="goal" required inputMode="decimal" defaultValue={(current.goal ?? 0) / 100} />
+          </label>
           <button>Save plan</button>
         </form>
       </div>
+      {!!current.goal && (
+        <label>
+          Savings · {money(income - spent.spent)} of {money(current.goal)}
+          <progress className="w-full" max={current.goal} value={Math.max(0, income - spent.spent)} />
+        </label>
+      )}
+      {prior?.currency === current.currency && (
+        <p>Change in spending since last month · {money(spent.spent - totals(prior.entries, 0).spent)}</p>
+      )}
+      <details>
+        <summary>Daily spending</summary>
+        {Array.from(new Set(preview.filter((r) => !r.task).map((r) => r.date)))
+          .sort()
+          .map((date) => (
+            <p key={date}>
+              {date} ·{' '}
+              {money(
+                totals(
+                  preview.filter((r) => r.date === date),
+                  0,
+                ).spent,
+              )}
+            </p>
+          ))}
+        {!spent.spent && <p>No spending this month.</p>}
+      </details>
       {overdue.length > 0 && (
         <p role="status">
+          {!!current.goal && (
+            <label>
+              Savings · {money(income - spent.spent)} of {money(current.goal)}
+              <progress className="w-full" max={current.goal} value={Math.max(0, income - spent.spent)} />
+            </label>
+          )}
+          {prior?.currency === current.currency && (
+            <p>Change in spending since last month · {money(spent.spent - totals(prior.entries, 0).spent)}</p>
+          )}
+          <details>
+            <summary>Daily spending</summary>
+            {Array.from(new Set(preview.filter((r) => !r.task).map((r) => r.date)))
+              .sort()
+              .map((date) => (
+                <p key={date}>
+                  {date} ·{' '}
+                  {money(
+                    totals(
+                      preview.filter((r) => r.date === date),
+                      0,
+                    ).spent,
+                  )}
+                </p>
+              ))}
+            {!spent.spent && <p>No spending this month.</p>}
+          </details>
           {overdue.length} due or overdue · {overdue.map((b) => b.title).join(', ')}
         </p>
       )}
@@ -237,6 +296,19 @@ export default function LedgerExtras({
           {month.slice(0, 4)} annual summary · {current.currency}
         </summary>
         <small>Saved months in this currency only</small>
+        {yearly.map((r) => (
+          <div key={r.month}>
+            <strong>{r.month}</strong>
+            <label>
+              Income · {money(r.income)}
+              <progress style={{ accentColor: '#4da88a', width: '100%' }} max={peak} value={r.income} />
+            </label>
+            <label>
+              Expenses · {money(r.cost)}
+              <progress style={{ accentColor: '#e3ad58', width: '100%' }} max={peak} value={r.cost} />
+            </label>
+          </div>
+        ))}
         <div className="studio-scroll">
           <table>
             <thead>

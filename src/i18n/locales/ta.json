@@ -2438,6 +2438,14 @@
     "brand-kit": {"name":"பிராண்ட் தொகுப்பு","shortDesc":"Preview a wordmark, typeface and brand palette together."},
     "social-templates": {"name":"சமூக ஊடக வார்ப்புருக்கள்","shortDesc":"Design a square post, story or landscape announcement."},
     "sql-sandbox": {"name":"SQL பயிற்சி","shortDesc":"Run SQLite queries against a temporary database in this browser."},
-    "schema-designer": {"name":"தரவமைப்பு வடிவமைப்பு","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
+    "schema-designer": {"name":"தரவமைப்பு வடிவமைப்பு","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."},
+    "kanban-board": {"name":"கான்பன் பலகை","shortDesc":"Move tasks between a backlog, active work and completed items."},
+    "flashcards": {"name":"நினைவட்டைகள்","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+    "study-planner": {"name":"படிப்புத் திட்டம்","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+    "gpa-calculator": {"name":"ஜிபிஏ கணிப்பான்","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+    "inventory-manager": {"name":"சரக்கு மேலாண்மை","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+    "form-builder": {"name":"படிவ உருவாக்கம்","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+    "log-viewer": {"name":"பதிவு பார்வையாளர்","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."},
+    "passport-photo-maker": {"name":"கடவுச்சீட்டு புகைப்படம்","shortDesc":"Crop ID photos, remove or change a plain background and print a sheet at actual size."}
   }
 }

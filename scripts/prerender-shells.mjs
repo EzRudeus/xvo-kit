@@ -79,7 +79,7 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle?.replaceAll('XVO Kit','XVOKIT') || 'XVOKIT — 564 Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle?.replaceAll('XVO Kit','XVOKIT') || 'XVOKIT — 572 Free Offline Browser Tools',
       description:
         dict?.meta?.homeDescription ||
         'Edit images, work with PDFs and convert files in your browser. Network tools and paired transfers connect when you use them.'
@@ -105,7 +105,7 @@ function getMetaForRoute(route, locale) {
     titleCaseSlug(pageKey);
   return {
     title: `${label} — XVOKIT`,
-    description: `${label} on XVOKIT — 564 free browser tools.`
+    description: `${label} on XVOKIT — 572 free browser tools.`
   };
 }
 
@@ -128,7 +128,7 @@ function renderShellHtml(route, locale) {
   let html = template;
   if (preloads.has(route)) html = html.replace('</head>', preloads.get(route) + '\n  </head>');
   html = html.replace(/<html[^>]*>/i, `<html data-theme="dark" lang="${locale}" dir="${dir}">`);
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('549','564').replaceAll('ToolBox','XVOKIT').replace('548+', '564'))}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title.replaceAll('549','572').replaceAll('ToolBox','XVOKIT').replace('548+', '572'))}</title>`);
 
   const schema = JSON.stringify({
     '@context':'https://schema.org', '@type':route.startsWith('/tools/')?'WebApplication':'WebPage',
@@ -143,10 +143,13 @@ function renderShellHtml(route, locale) {
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${escapeHtml(title.replaceAll('549','564').replaceAll('ToolBox','XVOKIT').replace('548+', '564'))}" />`,
+    `<meta property="og:title" content="${escapeHtml(title.replaceAll('549','572').replaceAll('ToolBox','XVOKIT').replace('548+', '572'))}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`,
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+    `<meta name="twitter:image" content="${SITE_ORIGIN}/og.png" />`,
     hreflangs
   ].join('\n    ');
 
@@ -205,9 +208,11 @@ for (const dir of ['tex','pdfjs','icons']) {
 // Cache common UI before specialist PDF and typesetting data.
 const startup = [...precacheUrls].sort((a,b)=>Number(a.startsWith('/tex/'))-Number(b.startsWith('/tex/')));
 fs.writeFileSync(path.join(distDir,'offline-assets.json'), JSON.stringify(precacheUrls))
+const shell = ['/index.html','/initial-theme.js',...new Set([...template.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(m=>m[1]))];
 const swSource = `const CACHE_NAME = 'xvo-kit-${Date.now()}';
 const PRECACHE_URLS = ${JSON.stringify(startup)};
 const versions = ${JSON.stringify(fingerprints)};
+const SHELL = ${JSON.stringify(shell)};
 let saving;
 function fillLibrary(retry=false) {
   if (saving) return saving;
@@ -240,23 +245,32 @@ function fillLibrary(retry=false) {
     if(failed.length) await cache.put('/__pending',new Response(JSON.stringify(failed)));
     else if(retry) await cache.delete('/__pending');
     await cache.put('/__asset_versions',new Response(JSON.stringify(versions)));
-    if(!await cache.match('/index.html')) throw Error('Missing offline shell');
+    if(!failed.length) {
+      const keys=await caches.keys();
+      await Promise.all(keys.slice(0,keys.indexOf(CACHE_NAME)).filter(k=>k.startsWith('xvo-kit-')).map(k=>caches.delete(k)));
+    }
 
   })().finally(()=>{saving=undefined});
   return saving;
 }
 self.addEventListener('install', event=>{
-  event.waitUntil(fillLibrary().then(()=>self.skipWaiting()));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE_NAME);
+    try {
+      await cache.addAll(SHELL);
+      await cache.put('/__pending',new Response(JSON.stringify(PRECACHE_URLS)));
+      await self.skipWaiting();
+    } catch(error) {
+      await caches.delete(CACHE_NAME);
+      throw error;
+    }
+  })());
 });
 self.addEventListener('message',event=>{
   if(event.data==='retry-library') event.waitUntil(fillLibrary(true));
 });
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k.startsWith('xvo-kit-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -290,7 +304,7 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
           return res;
-        });
+        }).catch(async()=> (await caches.match(req)) || Response.error());
       })
     );
     return;
@@ -307,9 +321,10 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(async () => {
-        const cached = await caches.match(req, { ignoreSearch: true });
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(req, { ignoreSearch: true });
         if (cached) return cached;
-        const shell = await caches.match('/index.html');
+        const shell = await cache.match('/index.html');
         return shell || Response.error();
       })
   );

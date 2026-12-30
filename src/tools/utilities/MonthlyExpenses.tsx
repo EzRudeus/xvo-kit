@@ -1,3 +1,5 @@
+import { readBook } from './ledger-backup';
+import { download } from '../studio/common';
 import { notify } from '../../state/notify';
 import LedgerExtras, { shiftMonth, type Bill } from './LedgerExtras';
 import './monthly.css';
@@ -30,6 +32,7 @@ export type Entry = {
 };
 export type Month = {
   income?: number;
+  goal?: number;
   notes?: string;
   bills?: Bill[];
   stopped?: string[];
@@ -173,6 +176,8 @@ function MonthlyWorkspace({
     month,
     currency: current.currency,
     budget: budget / 100,
+    income: (current.income ?? 0) / 100,
+    netSavings: ((current.income ?? 0) - summary.spent) / 100,
     spent: summary.spent / 100,
     remaining: summary.remaining / 100,
     unsaved,
@@ -182,6 +187,8 @@ function MonthlyWorkspace({
   const report = useMemo(() => JSON.parse(reportJson), [reportJson]);
   const copy = [
     month,
+    'Income ' + money(current.income ?? 0),
+    'Net savings ' + money((current.income ?? 0) - summary.spent),
     'Budget ' + money(budget),
     'Spent ' + money(summary.spent),
     'Remaining ' + money(summary.remaining),
@@ -560,7 +567,14 @@ function MonthlyWorkspace({
             value={current.currency}
             onChange={(e) => {
               if (
-                (expenses.length || current.bills?.length || current.income) &&
+                (expenses.length ||
+                  current.bills?.length ||
+                  current.income ||
+                  current.budget ||
+                  current.goal ||
+                  budget ||
+                  pending?.amount ||
+                  Object.values(current.limits ?? {}).some(Boolean)) &&
                 !confirm('Change currency labels for this month? Amounts will not be converted.')
               )
                 return;
@@ -799,6 +813,55 @@ function MonthlyWorkspace({
               unsaved={unsaved}
             />
           </details>
+          {!sample && (
+            <details className="monthly-tools">
+              <summary>Back up and restore all months</summary>
+              <p>Backups contain personal records in plain text. Store them privately.</p>
+              <button
+                disabled={unsaved}
+                onClick={() =>
+                  download(
+                    JSON.stringify({ format: 'xvokit-expenses-1', book }),
+                    'monthly-backup.json',
+                    'application/json',
+                  )
+                }
+              >
+                Download backup
+              </button>
+              <label>
+                Restore backup
+                <input
+                  type="file"
+                  accept=".json"
+                  disabled={unsaved || store.blocked}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    try {
+                      if (file.size > 10 * 1024 * 1024) throw Error();
+                      const next = readBook(await file.text());
+                      if (
+                        !confirm(
+                          'Replace all saved months with ' +
+                            Object.keys(next.months).length +
+                            ' months from this backup? Download your current backup first.',
+                        )
+                      )
+                        return;
+                      if (localStorage.getItem(key) !== store.raw)
+                        return say('Records changed. Reload before restoring.');
+                      localStorage.setItem(key, JSON.stringify(next));
+                      reset();
+                    } catch {
+                      say('Could not restore. Check the backup format and browser storage.');
+                    }
+                  }}
+                />
+              </label>
+            </details>
+          )}
           <div role="status">
             {unsaved ? 'Preview includes unsaved changes. ' : ''}
             {status ||

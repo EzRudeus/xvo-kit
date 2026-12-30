@@ -2438,6 +2438,14 @@
     "brand-kit": {"name":"Bộ thương hiệu","shortDesc":"Preview a wordmark, typeface and brand palette together."},
     "social-templates": {"name":"Mẫu mạng xã hội","shortDesc":"Design a square post, story or landscape announcement."},
     "sql-sandbox": {"name":"Thử nghiệm SQL","shortDesc":"Run SQLite queries against a temporary database in this browser."},
-    "schema-designer": {"name":"Thiết kế lược đồ","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
+    "schema-designer": {"name":"Thiết kế lược đồ","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."},
+    "kanban-board": {"name":"Bảng Kanban","shortDesc":"Move tasks between a backlog, active work and completed items."},
+    "flashcards": {"name":"Thẻ ghi nhớ","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+    "study-planner": {"name":"Kế hoạch học tập","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+    "gpa-calculator": {"name":"Tính điểm trung bình","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+    "inventory-manager": {"name":"Quản lý kho","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+    "form-builder": {"name":"Tạo biểu mẫu","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+    "log-viewer": {"name":"Xem nhật ký","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."},
+    "passport-photo-maker": {"name":"Ảnh hộ chiếu","shortDesc":"Crop ID photos, remove or change a plain background and print a sheet at actual size."}
   }
 }

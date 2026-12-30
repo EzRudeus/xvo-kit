@@ -330,6 +330,15 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
               </>}
             </div>
           )}
+          {bmiState?.data && <div className="jk-surface p-4 space-y-2">
+            {!youth && <>
+              <label>Adult BMI · {formatCleanNumber(bmiState.data.bmi,1)}
+                <meter className="block w-full" min={0} max={Math.max(40,bmiState.data.bmi)} low={18.5} high={25} optimum={22} value={bmiState.data.bmi}/>
+              </label>
+              <p>Adult categories use the same cutoffs for all sexes from age 20. BMI is a screening measure and cannot distinguish muscle from fat.</p>
+            </>}
+            <a className="underline" href={youth?'https://www.cdc.gov/bmi/child-teen-calculator/bmi-categories.html':'https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html'} target="_blank" rel="noreferrer">CDC guidance on {youth?'child and teen':'adult'} BMI ↗</a>
+          </div>}
           {calState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Maintenance (TDEE)</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{Math.round(calState.data.tdee)} kcal/day</div><div className="font-mono-jk text-xs mt-1">BMR: {Math.round(calState.data.bmr)} kcal</div></div>

@@ -154,3 +154,6 @@
     height: clamp(265px, 85cqi, 360px);
   }
 }
+
+.passport-sheet {position:relative; width:min(100%,210px); aspect-ratio:210/297; margin:auto; background:white}
+.passport input[type=number] {width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}

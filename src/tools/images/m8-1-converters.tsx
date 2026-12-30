@@ -283,7 +283,8 @@ export function ImageToBase64Tool({
   const { setStatusText } = useToolShell();
   const { image, error, loadFile, loadSample, clear } = useSingleImageState(
     initialFile,
-    onClearInitialFile
+    onClearInitialFile,
+    true
   );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 

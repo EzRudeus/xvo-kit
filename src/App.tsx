@@ -387,6 +387,7 @@ export default function App() {
             <ToolShell
               key={activeTool.slug}
               tool={activeTool}
+              onOpenResult={(file) => openFileInRouter(file, 'pick')}
               initialFile={handoffFile}
               onClearInitialFile={() => setHandoffFile(null)}
               onNavigate={navigate}

@@ -89,6 +89,7 @@ export interface FileAcceptSpec {
 export interface ToolComponentProps {
   tool: ToolDefinition;
   initialFile?: File | null;
+  onOpenResult?: (file: File) => void;
   onClearInitialFile?: () => void;
 }
 

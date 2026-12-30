@@ -1,0 +1,9 @@
+{
+  "kanban-board": {"name":"Kanban Board","shortDesc":"Move tasks between a backlog, active work and completed items."},
+  "flashcards": {"name":"Flashcards","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+  "study-planner": {"name":"Study Planner","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+  "gpa-calculator": {"name":"GPA Calculator","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+  "inventory-manager": {"name":"Inventory Manager","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+  "form-builder": {"name":"Form Builder","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+  "log-viewer": {"name":"Log Viewer","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."}
+}

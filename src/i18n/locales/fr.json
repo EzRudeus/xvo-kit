@@ -2438,6 +2438,14 @@
     "brand-kit": {"name":"Kit de marque","shortDesc":"Preview a wordmark, typeface and brand palette together."},
     "social-templates": {"name":"Modèles pour réseaux sociaux","shortDesc":"Design a square post, story or landscape announcement."},
     "sql-sandbox": {"name":"Bac à sable SQL","shortDesc":"Run SQLite queries against a temporary database in this browser."},
-    "schema-designer": {"name":"Conception de schémas","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
+    "schema-designer": {"name":"Conception de schémas","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."},
+    "kanban-board": {"name":"Tableau Kanban","shortDesc":"Move tasks between a backlog, active work and completed items."},
+    "flashcards": {"name":"Cartes de révision","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+    "study-planner": {"name":"Planning de révision","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+    "gpa-calculator": {"name":"Calcul de moyenne","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+    "inventory-manager": {"name":"Gestion des stocks","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+    "form-builder": {"name":"Création de formulaires","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+    "log-viewer": {"name":"Lecteur de journaux","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."},
+    "passport-photo-maker": {"name":"Photos d’identité","shortDesc":"Crop ID photos, remove or change a plain background and print a sheet at actual size."}
   }
 }

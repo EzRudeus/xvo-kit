@@ -139,6 +139,7 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
 export interface ToolShellProps {
   tool: ToolDefinition;
   initialFile?: File | null;
+  onOpenResult?: (file: File) => void;
   onClearInitialFile?: () => void;
   onNavigate: (canonicalPath: string) => void;
   onHeaderActionsChange?: (actions: ReactNode) => void;
@@ -147,6 +148,7 @@ export interface ToolShellProps {
 export function ToolShell({
   tool,
   initialFile,
+  onOpenResult,
   onClearInitialFile,
   onNavigate,
   onHeaderActionsChange
@@ -156,6 +158,7 @@ export function ToolShell({
   const [ToolComponent, setToolComponent] = useState<React.ComponentType<{
     tool: ToolDefinition;
     initialFile?: File | null;
+    onOpenResult?: (file: File) => void;
     onClearInitialFile?: () => void;
   }> | null>(() => cachedTool(tool));
   useEffect(()=>{
@@ -224,6 +227,7 @@ export function ToolShell({
               >
                 <ToolComponent
                   tool={tool}
+                  onOpenResult={onOpenResult}
                   initialFile={initialFile}
                   onClearInitialFile={onClearInitialFile}
                 />

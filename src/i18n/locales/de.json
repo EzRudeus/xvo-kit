@@ -2438,6 +2438,14 @@
     "brand-kit": {"name":"Markenkit","shortDesc":"Preview a wordmark, typeface and brand palette together."},
     "social-templates": {"name":"Social-Media-Vorlagen","shortDesc":"Design a square post, story or landscape announcement."},
     "sql-sandbox": {"name":"SQL-Testumgebung","shortDesc":"Run SQLite queries against a temporary database in this browser."},
-    "schema-designer": {"name":"Schema-Designer","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."}
+    "schema-designer": {"name":"Schema-Designer","shortDesc":"Design related tables with primary and foreign keys and export SQLite code."},
+    "kanban-board": {"name":"Kanban-Board","shortDesc":"Move tasks between a backlog, active work and completed items."},
+    "flashcards": {"name":"Lernkarten","shortDesc":"Create a study deck, reveal answers and mark cards for review."},
+    "study-planner": {"name":"Lernplaner","shortDesc":"Schedule study sessions by date and track remaining minutes."},
+    "gpa-calculator": {"name":"GPA-Rechner","shortDesc":"Calculate a credit-weighted grade average on a 4.0 scale."},
+    "inventory-manager": {"name":"Lagerverwaltung","shortDesc":"Track stock counts, reorder levels and low-stock items."},
+    "form-builder": {"name":"Formular-Editor","shortDesc":"Design a form, test the fields and download a self-contained HTML worksheet."},
+    "log-viewer": {"name":"Protokollanzeige","shortDesc":"Filter a local text log by severity and keyword, then export matching lines."},
+    "passport-photo-maker": {"name":"Passbild erstellen","shortDesc":"Crop ID photos, remove or change a plain background and print a sheet at actual size."}
   }
 }
