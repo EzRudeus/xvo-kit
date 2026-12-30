@@ -99,7 +99,7 @@ function Query() {
       heading="Query results"
       preview={
         <>
-          <p role="status">{msg}</p>
+          <p role="status" aria-label="Query execution">{msg}</p>
           {links.length > 0 && (
             <details open>
               <summary>Foreign key relationships ({links.length})</summary>
