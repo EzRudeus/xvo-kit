@@ -25,7 +25,8 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
   const featuredTools = [
     ...new Set([
       ...favorites,
-      ...recent.slice(0,4).map(row=>row.slug),
+      ...recent.slice(0,1).map(row=>row.slug),
+      ...[...recent].sort((a,b)=>(b.visits??1)-(a.visits??1)).slice(0,4).map(row=>row.slug),
       'image-compress',
       'image-resize',
       'pdf-merge',
@@ -166,9 +167,12 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste }: HomePageP
       <RecentFiles open={(file) => onFilePicked(file, 'pick')} />
       {featuredTools.length > 0 && (
         <section aria-labelledby="featured-tools-heading" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="featured-tools-heading" className="text-xl font-black uppercase tracking-tight">
             {recent.length || favorites.length ? 'Quick access' : t('home.popularHeading')}
           </h2>
+          <button className="jk-button" onClick={()=>onNavigate('/favorites/')}>Arrange favorites</button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {featuredTools.map((tool) => {
               const cat = getCategoryMeta(tool.category);

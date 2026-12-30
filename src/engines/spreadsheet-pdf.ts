@@ -15,6 +15,7 @@ export interface SpreadsheetSheet {
   name: string;
   widths: number[];
   rowHeight?: number;
+  breakAfter?: number[]; // One-based worksheet row numbers
   hiddenRows?: boolean[];
   hiddenCols?: boolean[];
   setup?: Partial<ExcelJS.PageSetup>;
@@ -185,6 +186,7 @@ export function sheetPages(
       ).slice(0, capacity - 1);
       const body = rows.filter((r) => !titles.includes(r));
       const step = capacity - titles.length;
+      const breaks = new Set(sheet.breakAfter);
       for (let first = 0; first < cols.length; ) {
         let count = 1,
           sum = sheet.widths[cols[first]];
@@ -194,12 +196,14 @@ export function sheetPages(
         )
           sum += sheet.widths[cols[first + count++]];
         const columns = cols.slice(first, first + count);
-        for (let offset = 0; offset < Math.max(1, body.length); offset += step) {
+        for (let offset = 0; offset < Math.max(1, body.length); ) {
+          let stop = offset + 1;
+          while (stop < body.length && stop < offset + step && !breaks.has(body[stop - 1] + 1)) stop++;
           if (pages.length > 150) return pages;
           pages.push({
             sheet,
             columns,
-            indices: [...titles, ...body.slice(offset, offset + step)],
+            indices: [...titles, ...body.slice(offset, stop)],
             fit,
             rowHeight,
             width,
@@ -208,6 +212,7 @@ export function sheetPages(
             options,
             number: pages.length + 1,
           });
+          offset = stop;
         }
         first += count;
       }

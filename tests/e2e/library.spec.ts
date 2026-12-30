@@ -87,3 +87,25 @@ test('an interrupted library update keeps the previous cache until a successful 
     server.close();
   }
 });
+
+test('repair recovers a missing asset without losing preferences', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('/settings/');
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+  await expect.poll(()=>page.evaluate(async()=>{
+    const name=(await caches.keys()).filter(k=>k.startsWith('xvo-kit-')).pop();
+    return !!name && !(await caches.match('/__pending',{cacheName:name}));
+  }),{timeout:90000}).toBe(true);
+  const asset=await page.evaluate(async()=>{
+    const name=(await caches.keys()).filter(k=>k.startsWith('xvo-kit-')).pop()!;
+    const urls:string[]=await (await fetch('/offline-assets.json')).json();
+    const url=urls.find(u=>u.startsWith('/assets/')&&u.endsWith('.js'))!;
+    if(!await (await caches.open(name)).delete(url))throw Error('Missing baseline asset');
+    localStorage.setItem('jk_notes','keep this');
+    return url;
+  });
+  await page.getByText('Repair offline tools',{exact:true}).click();
+  await expect(page.getByText(/Offline library checked/)).toBeVisible({timeout:30000});
+  expect(await page.evaluate(async url=>!!(await caches.match(url)),asset)).toBe(true);
+  expect(await page.evaluate(()=>localStorage.getItem('jk_notes'))).toBe('keep this');
+});

@@ -1,3 +1,4 @@
+import {DeviceTools} from './DeviceTools';
 import {notify} from '../../state/notify';
 import { HistorySettings } from '../../flow/RecentFiles';
 import { useState } from 'react';
@@ -120,6 +121,7 @@ export function SettingsPage({ onChangeLocale }: SettingsPageProps) {
         <p>Includes offline tools and local project data.</p>
         <button className="jk-button" onClick={checkStorage}>Check storage</button>
         <p role="status">{usage}</p>
+        <DeviceTools refresh={()=>reset(x=>x+1)} />
       </section>
       <HistorySettings key={revision} />
       {/* Data Wipe */}

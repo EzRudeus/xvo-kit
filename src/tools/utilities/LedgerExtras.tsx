@@ -1,3 +1,4 @@
+import { download } from '../studio/common';
 import { useState } from 'react';
 import { cents, totals } from './monthly-ledger.mjs';
 import type { Book, Month, Entry } from './MonthlyExpenses';
@@ -163,32 +164,6 @@ export default function LedgerExtras({
       </details>
       {overdue.length > 0 && (
         <p role="status">
-          {!!current.goal && (
-            <label>
-              Savings · {money(income - spent.spent)} of {money(current.goal)}
-              <progress className="w-full" max={current.goal} value={Math.max(0, income - spent.spent)} />
-            </label>
-          )}
-          {prior?.currency === current.currency && (
-            <p>Change in spending since last month · {money(spent.spent - totals(prior.entries, 0).spent)}</p>
-          )}
-          <details>
-            <summary>Daily spending</summary>
-            {Array.from(new Set(preview.filter((r) => !r.task).map((r) => r.date)))
-              .sort()
-              .map((date) => (
-                <p key={date}>
-                  {date} ·{' '}
-                  {money(
-                    totals(
-                      preview.filter((r) => r.date === date),
-                      0,
-                    ).spent,
-                  )}
-                </p>
-              ))}
-            {!spent.spent && <p>No spending this month.</p>}
-          </details>
           {overdue.length} due or overdue · {overdue.map((b) => b.title).join(', ')}
         </p>
       )}
@@ -296,6 +271,18 @@ export default function LedgerExtras({
           {month.slice(0, 4)} annual summary · {current.currency}
         </summary>
         <small>Saved months in this currency only</small>
+        <button disabled={!yearly.length} onClick={async () => {
+          try {
+            const { default: Papa } = await import('papaparse');
+            const data = [...yearly, { ...sum, month: 'Total' }].map((r) => [
+              r.month, current.currency, r.income / 100, r.cost / 100, (r.income - r.cost) / 100,
+            ]);
+            download(Papa.unparse([['Month', 'Currency', 'Income', 'Expenses', 'Net'], ...data],
+              { escapeFormulae: true }), month.slice(0, 4) + '-' + current.currency + '.csv', 'text/csv');
+          } catch {
+            say('Could not export the annual report. Try again.');
+          }
+        }}>Download annual CSV</button>
         {yearly.map((r) => (
           <div key={r.month}>
             <strong>{r.month}</strong>

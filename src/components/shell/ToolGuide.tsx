@@ -4,6 +4,46 @@ import type { ToolDefinition } from '../../types/tool';
 import './guide.css';
 
 const guides: Record<string, {title: string; steps: string[][]}> = {
+  'monthly-expenses': {
+    title: 'Build a monthly spending report',
+    steps: [
+      ['Set a plan','Choose a month and currency. Enter income, budget and a savings goal.'],
+      ['Review spending','Add expenses and recurring bills. Check the category breakdown and due dates.'],
+      ['Keep a copy','Export your monthly PDF or annual CSV. Save a backup before clearing site data.']
+    ]
+  },
+  'sql-sandbox': {
+    title: 'Explore a local table with SQL',
+    steps: [
+      ['Start with data','Import a CSV or JSON file, or run the example to see a result table.'],
+      ['Inspect relationships','Check the schema and declared foreign keys. Use the exact table names in a SELECT query.'],
+      ['Keep the results','Download a result as CSV. Save the query separately if you want to run it again.']
+    ]
+  },
+  'xlsx-to-pdf': {
+    title: 'Prepare a spreadsheet for printing',
+    steps: [
+      ['Check cells','Open the workbook and compare the displayed values with your source sheet.'],
+      ['Plan page breaks','Set a break after the last row of each section and inspect the preview.'],
+      ['Check the PDF','Download and check the first and last pages before printing.']
+    ]
+  },
+  'pdf-editor': {
+    title: 'Reorder and annotate a PDF',
+    steps: [
+      ['Choose a page','Open the document and select a thumbnail to jump to the page.'],
+      ['Move pages','Drag a thumbnail to its new position. Check annotations after reordering.'],
+      ['Review the result','Save a copy and check the page order in a PDF reader.']
+    ]
+  },
+  'photo-editor': {
+    title: 'Compare edits before saving a photo',
+    steps: [
+      ['Open a photo','Choose an image and check its orientation.'],
+      ['Try adjustments','Apply a preset or drag a slider. Undo an adjustment to compare with the previous look.'],
+      ['Keep the original','Save the edited photo with a new filename.']
+    ]
+  },
   'passport-photo-maker': {
     title: 'How to make a passport photo',
     steps: [
@@ -30,7 +70,14 @@ export function ToolGuide({tool,onNavigate}: {tool: ToolDefinition; onNavigate: 
   const category = t('categories.' + tool.category + '.name');
   const meta = toolMeta(tool.slug);
   const guide = en && guides[tool.slug] || undefined;
-  const related = getRelatedTools(tool,12).map(item => item.slug);
+  const nextSteps: Record<string,string[]> = {
+    'photo-editor':['image-resize','image-compress','passport-photo-maker'],
+    'pdf-editor':['pdf-compress','pdf-merge'],
+    'xlsx-to-pdf':['pdf-editor','pdf-compress'],
+    'sql-sandbox':['csv-viewer','json-formatter'],
+    'monthly-expenses':['expense-report','xlsx-to-pdf']
+  };
+  const related = Array.from(new Set([...(nextSteps[tool.slug] ?? []), ...getRelatedTools(tool,12).map(item=>item.slug)])).filter(getToolBySlug).slice(0,12);
   const picks = popular.filter(slug => slug !== tool.slug && !related.includes(slug) && getToolBySlug(slug)).slice(0,8);
   const formats = tool.accepts?.extensions?.join(', ');
   const steps = guide?.steps ?? [1,2,3].map(n => [

@@ -31,7 +31,17 @@ self.onmessage = async ({ data }) => {
             "SELECT sql FROM sqlite_schema WHERE type IN ('table','view') AND sql IS NOT NULL ORDER BY name LIMIT 100",
           )[0]
           ?.values.flat() ?? [];
-      self.postMessage({ schema, tables, message: 'Finished · ' + tables.length + ' result sets' });
+      let links: string[][] = [];
+      try {
+        links = db.exec(`
+        SELECT s.name, f."from", f."table", f."to"
+        FROM sqlite_schema AS s JOIN pragma_foreign_key_list(s.name) AS f
+        WHERE s.type = 'table' LIMIT 100
+      `)[0]?.values ?? [];
+      } catch {
+        // A user table named pragma_foreign_key_list can shadow SQLite's metadata function.
+      }
+      self.postMessage({ schema, links, tables, message: 'Finished · ' + tables.length + ' result sets' });
     } finally {
       db.close();
     }

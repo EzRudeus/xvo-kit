@@ -15,6 +15,9 @@ import { getToolBySlug } from './tools/registry';
 import { prepareTool } from './tools/tool-loader';
 
 bootPreferences();
+if (window.parent !== window && new URLSearchParams(location.search).get('panel') === '1') {
+  document.documentElement.dataset.panel = 'true';
+}
 
 const requestedTool = (isExtensionRuntime() ? location.hash : location.pathname).match(/\/tools\/([^/?#]+)/)?.[1];
 if (requestedTool) prepareTool(getToolBySlug(requestedTool), false);
@@ -26,6 +29,16 @@ if (
   __BUILD_TARGET__ === 'web' &&
   'serviceWorker' in navigator
 ) {
+  let nextPause = 0;
+  const prioritize = (event: Event) => {
+    if (Date.now() < nextPause || !(event.target instanceof Element) ||
+        !event.target.closest('.tool-workspace, .flow-grid')) return;
+    nextPause = Date.now() + 800;
+    navigator.serviceWorker.controller?.postMessage('tool-busy');
+  };
+  for (const type of ['input','pointerdown','drop']) {
+    document.addEventListener(type,prioritize,{passive:true,capture:true});
+  }
   window.addEventListener('load', () => {
     const retry = () => navigator.serviceWorker.controller?.postMessage('retry-library');
     navigator.serviceWorker.addEventListener('controllerchange', retry);

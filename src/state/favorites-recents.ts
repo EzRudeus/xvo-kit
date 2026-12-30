@@ -48,7 +48,8 @@ function loadRecents(): RecentToolEntry[] {
       !seen.has((item as RecentToolEntry).slug)
     ) {
       seen.add((item as RecentToolEntry).slug);
-      valid.push({ slug: (item as RecentToolEntry).slug, ts: (item as RecentToolEntry).ts });
+      const row = item as RecentToolEntry;
+      valid.push({ slug: row.slug, ts: row.ts, ...(row.visits && Number.isSafeInteger(row.visits) && row.visits > 1 ? { visits: row.visits } : {}) });
     }
     if (valid.length >= MAX_RECENT_TOOLS) break;
   }
@@ -98,8 +99,11 @@ export function getRecents(): RecentToolEntry[] {
 
 export function recordRecentTool(slug: string, now = Date.now()): RecentToolEntry[] {
   if (!slug) return recentsCache;
-  const current = loadRecents().filter((entry) => entry.slug !== slug);
-  const next = [{ slug, ts: now }, ...current].slice(0, MAX_RECENT_TOOLS);
+  const previous = loadRecents();
+  const last = previous.find(entry => entry.slug === slug);
+  const current = previous.filter(entry => entry.slug !== slug);
+  const visits = last ? (last.visits ?? 1) + Number(now - last.ts > 1000) : 1;
+  const next = [{ slug, ts: now, ...(visits > 1 ? {visits} : {}) }, ...current].slice(0, MAX_RECENT_TOOLS);
   safeWriteJson(STORAGE_KEYS.recents, next);
   recentsCache = next;
   for (const l of listeners) l();
@@ -123,6 +127,11 @@ export function useFavorites(): string[] {
 
 export function useRecents(): RecentToolEntry[] {
   return useSyncExternalStore(subscribe, getRecents, getRecents);
+}
+
+export function replaceFavorites(slugs:string[]) {
+  localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify([...new Set(slugs)]));
+  refreshAndNotify();
 }
 
 export function moveFavorite(slug:string, delta:1|-1) {

@@ -1,3 +1,4 @@
+import { PageStrip } from './PageStrip';
 import {ControlLabel} from '../../i18n/ControlLabel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -41,6 +42,7 @@ export type EditorToolMode =
   | 'signature';
 
 interface EditorSnapshot {
+  pageIndex: number;
   items: PdfAnnotationItem[];
   pagePlan: PdfStudioPageState[];
 }
@@ -124,31 +126,35 @@ export function PdfOverlayStudioTool({
 
   const commitState = useCallback(
     (nextItems: PdfAnnotationItem[], nextPlan: PdfStudioPageState[] = pagePlan) => {
-      setHistory((prev) => [...prev.slice(-29), { items, pagePlan }]);
+      setHistory((prev) => [...prev.slice(-29), { items, pagePlan, pageIndex: pdf.pageIndex }]);
       setRedoStack([]);
       setItems(nextItems);
       setPagePlan(nextPlan);
       setExportMessage(null);
     },
-    [items, pagePlan]
+    [items, pagePlan, pdf.pageIndex]
   );
 
   const handleUndo = () => {
     if (history.length === 0) return;
     const prev = history[history.length - 1];
-    setRedoStack((r) => [...r, { items, pagePlan }]);
+    setRedoStack((r) => [...r, { items, pagePlan, pageIndex: pdf.pageIndex }]);
     setHistory((h) => h.slice(0, -1));
     setItems(prev.items);
     setPagePlan(prev.pagePlan);
+    pdf.setPageIndex(prev.pageIndex);
+    setExportMessage(null);
   };
 
   const handleRedo = () => {
     if (redoStack.length === 0) return;
     const next = redoStack[redoStack.length - 1];
-    setHistory((h) => [...h, { items, pagePlan }]);
+    setHistory((h) => [...h, { items, pagePlan, pageIndex: pdf.pageIndex }]);
     setRedoStack((r) => r.slice(0, -1));
     setItems(next.items);
     setPagePlan(next.pagePlan);
+    pdf.setPageIndex(next.pageIndex);
+    setExportMessage(null);
   };
 
   const placeTextAt = (x: number, y: number) => {
@@ -210,7 +216,7 @@ export function PdfOverlayStudioTool({
 
     e.currentTarget.setPointerCapture(e.pointerId);
     if (mode === 'ink') {
-      setHistory((prev) => [...prev.slice(-29), { items, pagePlan }]);
+      setHistory((prev) => [...prev.slice(-29), { items, pagePlan, pageIndex: pdf.pageIndex }]);
       setRedoStack([]);
       const stroke: Extract<PdfAnnotationItem, { type: 'ink' }> = {
         id: `ink-${Date.now()}`,
@@ -303,17 +309,15 @@ export function PdfOverlayStudioTool({
     commitState(items, nextPlan);
   };
 
-  const moveCurrentPage = (dir: -1 | 1) => {
-    const target = pdf.pageIndex + dir;
-    if (target < 0 || target >= pagePlan.length) return;
-    const nextPlan = [...pagePlan];
-    [nextPlan[pdf.pageIndex], nextPlan[target]] = [nextPlan[target], nextPlan[pdf.pageIndex]];
-    const nextItems = items.map((it) => {
-      if (it.pageIndex === pdf.pageIndex) return { ...it, pageIndex: target };
-      if (it.pageIndex === target) return { ...it, pageIndex: pdf.pageIndex };
-      return it;
-    });
-    commitState(nextItems, nextPlan);
+  const movePage = (from: number, target: number) => {
+    if (from === target || !pagePlan[from] || !pagePlan[target]) return;
+    const order = pagePlan.map((_, index) => index);
+    order.splice(target, 0, order.splice(from, 1)[0]);
+    const positions = new Map(order.map((oldIndex, index) => [oldIndex, index]));
+    commitState(
+      items.map(item => ({ ...item, pageIndex: positions.get(item.pageIndex)! })),
+      order.map(i => pagePlan[i])
+    );
     pdf.setPageIndex(target);
   };
 
@@ -413,7 +417,7 @@ export function PdfOverlayStudioTool({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start">
           {/* Left: Toolbar + Interactive Page Stage */}
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[var(--surface)] jk-surface">
               <div className="flex flex-wrap items-center gap-1.5">
                 {toolButtons.map((btn) => {
@@ -454,7 +458,7 @@ export function PdfOverlayStudioTool({
                     type="button"
                     title="Move page earlier"
                     disabled={pdf.pageIndex <= 0}
-                    onClick={() => moveCurrentPage(-1)}
+                    onClick={() => movePage(pdf.pageIndex, pdf.pageIndex - 1)}
                     className="p-1.5 bg-[var(--bg-subtle)] border-2 border-[var(--ink)] rounded cursor-pointer disabled:opacity-40"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -463,7 +467,7 @@ export function PdfOverlayStudioTool({
                     type="button"
                     title="Move page later"
                     disabled={pdf.pageIndex >= pagePlan.length - 1}
-                    onClick={() => moveCurrentPage(1)}
+                    onClick={() => movePage(pdf.pageIndex, pdf.pageIndex + 1)}
                     className="p-1.5 bg-[var(--bg-subtle)] border-2 border-[var(--ink)] rounded cursor-pointer disabled:opacity-40"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -481,11 +485,16 @@ export function PdfOverlayStudioTool({
               )}
             </div>
 
+            {(variant === 'studio' || variant === 'editor') && pagePlan.length > 0 && (
+              <PageStrip bytes={pdf.bytes} plan={pagePlan} current={pdf.pageIndex}
+                select={pdf.setPageIndex} move={movePage} />
+            )}
+
             <div className="p-4 bg-[var(--bg-subtle)] jk-surface overflow-auto flex justify-center">
               <div
                 data-testid="pdf-editor-stage"
-                className="relative inline-block border-2 border-[#111111] shadow-[4px_4px_0_#111111] cursor-crosshair touch-none"
-                style={{ width: pageDims.width, height: pageDims.height }}
+                className="relative inline-block min-w-0 [&>canvas]:!w-full [&>canvas]:!h-auto border-2 border-[#111111] shadow-[4px_4px_0_#111111] cursor-crosshair touch-none"
+                style={{ width: pageDims.width, maxWidth: '100%', containerType: 'inline-size' }}
                 onPointerDown={onStagePointerDown}
                 onPointerMove={onStagePointerMove}
                 onPointerUp={onStagePointerUp}
@@ -629,7 +638,7 @@ export function PdfOverlayStudioTool({
                           left: `${it.x * 100}%`,
                           top: `${it.y * 100}%`,
                           color: it.color,
-                          fontSize: `${it.fontSize}px`,
+                          fontSize: `${(it.fontSize * 115) / pageDims.width}cqw`,
                           fontFamily:
                             it.fontFamily === 'serif'
                               ? 'Georgia, serif'

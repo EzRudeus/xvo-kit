@@ -114,6 +114,7 @@ export interface CategoryMeta {
 export interface RecentToolEntry {
   slug: string;
   ts: number;
+  visits?: number;
 }
 
 export interface FileDetectionResult {
@@ -133,7 +134,7 @@ export interface FileHandoffPayload {
 }
 
 export type ParsedRoute =
-  | {kind:'space'; name:'flow'|'notes'|'whiteboard'|'transfer';locale:LocaleCode}
+  | {kind:'space'; name:'desk'|'flow'|'notes'|'whiteboard'|'transfer';locale:LocaleCode}
   | {kind:'directory';locale:LocaleCode}
   | { kind: 'home'; locale: LocaleCode }
   | { kind: 'category'; category: CategoryId; locale: LocaleCode }

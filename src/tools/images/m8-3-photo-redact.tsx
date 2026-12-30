@@ -24,6 +24,13 @@ import {
   useImageInput
 } from './m8-3-shared';
 
+const looks = [
+  { name: 'Natural', brightness: 100, contrast: 100, saturation: 100 },
+  { name: 'Vivid', brightness: 104, contrast: 114, saturation: 135 },
+  { name: 'Soft', brightness: 112, contrast: 89, saturation: 84 },
+  { name: 'Mono', brightness: 100, contrast: 119, saturation: 0 }
+];
+
 interface PhotoHistorySnapshot {
   adj: PhotoAdjustments;
   strokes: PhotoBrushStroke[];
@@ -74,6 +81,27 @@ export function PhotoEditorTool({
     },
     [adj, strokes, texts]
   );
+
+  const dragging = useRef(false);
+  const recorded = useRef(false);
+  function adjust(key: 'brightness' | 'contrast' | 'saturation' | 'blur', value: number) {
+    const next = { ...adj, [key]: value };
+    if (dragging.current && recorded.current) setAdj(next);
+    else {
+      pushHistory(next, strokes, texts);
+      recorded.current = dragging.current;
+    }
+  }
+
+  useEffect(() => {
+    setHistory([]);
+    setRedoStack([]);
+    setAdj(DEFAULT_PHOTO_ADJUSTMENTS);
+    setStrokes([]);
+    setTexts([]);
+    drawingStrokeRef.current = null;
+    dragging.current = false;
+  }, [imgState.img]);
 
   const handleUndo = () => {
     if (history.length === 0) return;
@@ -148,8 +176,9 @@ export function PhotoEditorTool({
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (mode !== 'brush' || !drawingStrokeRef.current) return;
     const pt = getNormalizedCoords(e);
-    drawingStrokeRef.current.points.push(pt);
-    setStrokes((prev) => [...prev.slice(0, -1), { ...drawingStrokeRef.current! }]);
+    const stroke = drawingStrokeRef.current;
+    stroke.points.push(pt);
+    setStrokes((prev) => [...prev.slice(0, -1), { ...stroke }]);
   };
 
   const onPointerUp = () => {
@@ -218,8 +247,9 @@ export function PhotoEditorTool({
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
               className="max-w-full max-h-[540px] object-contain border-2 border-[#111111] bg-white"
-              style={{ cursor: mode === 'brush' ? 'crosshair' : mode === 'text' ? 'text' : 'default' }}
+              style={{ touchAction: mode === 'brush' ? 'none' : 'auto', cursor: mode === 'brush' ? 'crosshair' : mode === 'text' ? 'text' : 'default' }}
             />
           </div>
 
@@ -242,74 +272,43 @@ export function PhotoEditorTool({
 
             {mode === 'adjust' && (
               <div className="space-y-3 text-xs">
-                <label className="block space-y-1">
-                  <span className="font-bold flex justify-between">
-                    <span>Brightness</span>
-                    <span>{adj.brightness}%</span>
-                  </span>
-                  <input
-                    aria-label="Brightness"
-                    type="range"
-                    min={20}
-                    max={200}
-                    value={adj.brightness}
-                    onChange={(e) =>
-                      pushHistory({ ...adj, brightness: Number(e.target.value) }, strokes, texts)
-                    }
-                    className="w-full"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="font-bold flex justify-between">
-                    <span>Contrast</span>
-                    <span>{adj.contrast}%</span>
-                  </span>
-                  <input
-                    aria-label="Contrast"
-                    type="range"
-                    min={20}
-                    max={200}
-                    value={adj.contrast}
-                    onChange={(e) =>
-                      pushHistory({ ...adj, contrast: Number(e.target.value) }, strokes, texts)
-                    }
-                    className="w-full"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="font-bold flex justify-between">
-                    <span>Saturation</span>
-                    <span>{adj.saturation}%</span>
-                  </span>
-                  <input
-                    aria-label="Saturation"
-                    type="range"
-                    min={0}
-                    max={200}
-                    value={adj.saturation}
-                    onChange={(e) =>
-                      pushHistory({ ...adj, saturation: Number(e.target.value) }, strokes, texts)
-                    }
-                    className="w-full"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="font-bold flex justify-between">
-                    <span>Blur</span>
-                    <span>{adj.blur}px</span>
-                  </span>
-                  <input
-                    aria-label="Blur"
-                    type="range"
-                    min={0}
-                    max={15}
-                    value={adj.blur}
-                    onChange={(e) =>
-                      pushHistory({ ...adj, blur: Number(e.target.value) }, strokes, texts)
-                    }
-                    className="w-full"
-                  />
-                </label>
+                <div role="group" aria-label="Color presets" className="grid grid-cols-2 gap-2">
+                  {looks.map(({ name, ...look }) => (
+                    <button key={name} type="button" className="rounded border border-[var(--line)] bg-[var(--bg-subtle)] font-bold cursor-pointer py-2 aria-pressed:bg-[var(--accent-mint)] aria-pressed:text-black"
+                      aria-pressed={adj.brightness === look.brightness && adj.contrast === look.contrast && adj.saturation === look.saturation}
+                      onClick={() => pushHistory({ ...adj, ...look }, strokes, texts)}>
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                {([
+                  ['brightness', 'Brightness', 20, 200],
+                  ['contrast', 'Contrast', 20, 200],
+                  ['saturation', 'Saturation', 0, 200],
+                  ['blur', 'Blur', 0, 15]
+                ] as const).map(([key, label, min, max]) => (
+                  <label key={key} className="block space-y-1">
+                    <span className="font-bold flex justify-between">
+                      <span>{label}</span>
+                      <span>{adj[key]}{key === 'blur' ? 'px' : '%'}</span>
+                    </span>
+                    <input
+                      aria-label={label}
+                      type="range"
+                      min={min}
+                      max={max}
+                      value={adj[key]}
+                      onPointerDown={(e) => {
+                        dragging.current = true;
+                        recorded.current = false;
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                      }}
+                      onLostPointerCapture={() => { dragging.current = false; }}
+                      onChange={(e) => adjust(key, Number(e.target.value))}
+                      className="w-full"
+                    />
+                  </label>
+                ))}
                 <div className="grid grid-cols-3 gap-2 pt-1">
                   <button
                     type="button"

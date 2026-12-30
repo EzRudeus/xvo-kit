@@ -152,3 +152,15 @@
   :is(.jk-tactile,.jk-tactile-sm):is(:hover,:active):not(:disabled),
   .xvo-nav > button:active {transform:none}
 }
+
+html[data-panel=true] :is(.xvo-nav,.mobile-dock) {display:none}
+@media (pointer:coarse) {
+  :is(.tool-workspace,.space-launch,.kit-settings) :is(button,select):not([class*=absolute]):not([class*=handle]) {min-height:40px}
+}
+.jk-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);background:var(--surface);font-weight:700;font-size:.875rem;cursor:pointer;
+}
+.jk-button:is(:hover,:focus-visible,[aria-pressed=true]) {border-color:var(--accent-mint);background:var(--bg-subtle)}
+.jk-button:disabled {opacity:.55;cursor:not-allowed}

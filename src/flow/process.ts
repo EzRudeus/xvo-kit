@@ -32,7 +32,8 @@ export function valid(r: Recipe) {
     r.limit <= 102400
   );
 }
-export async function convert(file: File, r: Recipe, signal?: AbortSignal) {
+export type Report = (stage: string) => void;
+export async function convert(file: File, r: Recipe, signal?: AbortSignal, report?: Report) {
   if (!valid(r)) throw Error('Check the size and quality settings.');
   const worker = typeof document === 'undefined';
   let bitmap: ImageBitmap | HTMLImageElement;
@@ -48,6 +49,8 @@ export async function convert(file: File, r: Recipe, signal?: AbortSignal) {
     }
   }
   try {
+    if (signal?.aborted) throw Error('Cancelled');
+    report?.('Resizing');
     const scale = Math.min(
       1,
       r.width / bitmap.width,
@@ -79,6 +82,7 @@ export async function convert(file: File, r: Recipe, signal?: AbortSignal) {
         throw Error('This browser cannot export ' + r.format + '. Try PNG or JPEG.');
       return blob;
     }
+    report?.('Encoding');
     let result = await encode(r.quality / 100);
     if (r.limit && result.size > r.limit * 1024) {
       if (r.format === 'png') throw Error('PNG exceeds target. Reduce width or choose JPEG.');
@@ -87,6 +91,7 @@ export async function convert(file: File, r: Recipe, signal?: AbortSignal) {
       result = await encode(0);
       if (result.size > r.limit * 1024) throw Error('Target too small. Reduce width or increase KB.');
       for (let i = 0; i < 7; i++) {
+        report?.('Optimizing ' + (i + 1) + '/7');
         const q = (low + high) / 2,
           b = await encode(q);
         if (b.size <= r.limit * 1024) {

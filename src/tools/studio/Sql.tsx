@@ -1,3 +1,4 @@
+import { SavedSql } from './SavedSql';
 import { useEffect, useRef, useState } from 'react';
 import { Studio, useHistory, download } from './common';
 const example =
@@ -48,6 +49,7 @@ export default function Sql() {
 
 function Query() {
   const [history, remember] = useState<string[]>([]);
+  const [links, setLinks] = useState<string[][]>([]);
   const [schema, setSchema] = useState<string[]>([]);
   const { value, actions, change } = useHistory(example);
   const [rows, result] = useState<Result[]>([]),
@@ -63,6 +65,7 @@ function Query() {
   function run(explain = false) {
     remember([value, ...history.filter((v) => v !== value)].slice(0, 10));
     setSchema([]);
+    setLinks([]);
     stop();
     set(true);
     result([]);
@@ -80,6 +83,7 @@ function Query() {
       stop();
       result(data.tables ?? []);
       setSchema(data.schema ?? []);
+      setLinks(data.links ?? []);
       status(data.message);
     };
     worker.onerror = () => {
@@ -96,6 +100,18 @@ function Query() {
       preview={
         <>
           <p role="status">{msg}</p>
+          {links.length > 0 && (
+            <details open>
+              <summary>Foreign key relationships ({links.length})</summary>
+              {links.map(([table, column, target, field], i) => (
+                <div className="studio-actions" key={i} style={{ overflowWrap: 'anywhere' }}>
+                  <code>{table}.{column}</code>
+                  <span aria-label="references">→</span>
+                  <code>{target}.{field ?? '(primary key)'}</code>
+                </div>
+              ))}
+            </details>
+          )}
           {schema.length > 0 && (
             <details>
               <summary>Database schema ({schema.length})</summary>
@@ -169,6 +185,7 @@ function Query() {
               change(script);
               result([]);
               setSchema([]);
+              setLinks([]);
               status('Review the imported script, then run SQL.');
             } catch (err) {
               status(err instanceof Error ? err.message : 'Unable to import the table.');
@@ -213,6 +230,14 @@ function Query() {
         <button onClick={() => change(example)}>Load sample</button>
         <button onClick={() => download(value, 'script.sql')}>Download SQL</button>
       </div>
+      <SavedSql value={value} open={(sql) => {
+        stop();
+        change(sql);
+        result([]);
+        setSchema([]);
+        setLinks([]);
+        status('Review the saved script, then run SQL. Undo restores the previous script.');
+      }} />
       {history.length > 0 && (
         <details>
           <summary>Session history ({history.length})</summary>
