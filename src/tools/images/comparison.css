@@ -167,3 +167,12 @@
     flex: 1;
   }
 }
+
+.compression-quality {
+  --control-accent: var(--accent-blue);
+}
+.compression-quality > span {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}

@@ -38,7 +38,11 @@ export function ImageCompressTool({
   const selected = choice === 'Same' && !source ? 'PNG' : choice;
   const format = selected === 'Same' ? source! : encoders[selected];
   const [quality, setQuality] = useState(0.75);
-  const [pngColors, setPngColors] = useState(optimizerMode ? 128 : 256);
+  const [pngQuality, setPngQuality] = useState(optimizerMode ? 50 : 75);
+  // PNG quality controls palette size. The last step preserves all source colors.
+  const palette = [32, 64, 128, 256, 0];
+  const pngColors = palette[pngQuality / 25];
+  const percent = format === 'png' ? pngQuality : Math.round(quality * 100);
   const [maxWidth, setMaxWidth] = useState(optimizerMode ? 1280 : 0);
   const [output, setOutput] = useState<{
     bytes: Uint8Array;
@@ -170,36 +174,37 @@ export function ImageCompressTool({
             disabled={(v) => (v === 'AVIF' ? !avif : v === 'Same' && !source)}
           />
           {!avif && <small>AVIF encoding is unavailable in this browser.</small>}
-          {format === 'png' ? (
+          <label className="compression-quality">
+            <span>
+              <ControlLabel name="Quality" />
+              <output>{percent}%</output>
+            </span>
+            <input
+              type="range"
+              aria-label="Compression quality"
+              aria-valuetext={format === 'png' ? percent + '% · ' + (pngColors ? pngColors + ' colors' : 'Lossless') : percent + '%'}
+              min={format === 'png' ? 0 : 10}
+              max={100}
+              step={format === 'png' ? 25 : 1}
+              value={percent}
+              onChange={e => format === 'png' ? setPngQuality(e.target.valueAsNumber) : setQuality(e.target.valueAsNumber / 100)}
+            />
+          </label>
+          {format === 'png' && (
             <label className="inline-flex items-center gap-1.5 text-xs font-bold">
               <span>Palette Colors:</span>
               <select
                 aria-label="PNG palette colors"
                 value={pngColors}
-                onChange={(e) => setPngColors(Number(e.target.value))}
+                onChange={(e) => setPngQuality(palette.indexOf(Number(e.target.value)) * 25)}
                 className="jk-select py-1 text-xs"
               >
                 <option value={256}>256 colors (Balanced)</option>
                 <option value={128}>128 colors (Compact)</option>
                 <option value={64}>64 colors (Tiny)</option>
                 <option value={32}>32 colors (Ultra-small)</option>
-                <option value={0}>Lossless (0)</option>
+                <option value={0}>Lossless</option>
               </select>
-            </label>
-          ) : (
-            <label className="inline-flex items-center gap-2 text-xs font-bold">
-              <span>
-                <ControlLabel name="Quality" />: {Math.round(quality * 100)}%
-              </span>
-              <input
-                type="range"
-                aria-label="Compression quality"
-                min={0.1}
-                max={1}
-                step={0.01}
-                value={quality}
-                onChange={(e) => setQuality(Number(e.target.value))}
-              />
             </label>
           )}
 
