@@ -37,19 +37,54 @@
 .tool-workspace .output-choice>div>button[aria-pressed=true],.tool-workspace [role=tablist]>button[aria-selected=true] {
   color:var(--bg);background:var(--ink)
 }
-.tool-workspace input[type=range]:not([class*=compare]):not([class*=absolute]) {
-  appearance:none;background:transparent;height:24px;cursor:pointer;min-width:0;max-width:100%
+/* Ordinary value controls only. Comparison overlays own their full image hit area. */
+@media not (forced-colors: active) {
+  :is(.tool-workspace,.flow-grid) input[type=range]:not([class*=compare],[class*=absolute]) {
+    --range-fill: #187456;
+    --range-track: color-mix(in srgb, var(--ink) 24%, var(--surface));
+    appearance:none;
+    background:transparent;
+    accent-color:var(--range-fill);
+    height:28px;
+    min-width:0;
+    max-width:100%;
+    padding:0;
+    border:none;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  [data-theme=dark] :is(.tool-workspace,.flow-grid) input[type=range] {
+    --range-fill:var(--accent-mint);
+  }
+  :is(.tool-workspace,.flow-grid) input[type=range]:dir(rtl) {
+    --range-direction:-1;
+  }
+  :is(.tool-workspace,.flow-grid) input[type=range]:not([class*=compare],[class*=absolute]) {
+    &:disabled {opacity:.5;cursor:not-allowed}
+    &:focus-visible {outline:2px solid var(--range-fill);outline-offset:2px}
+    &::-webkit-slider-runnable-track {
+      height:4px;border-radius:2px;background:var(--range-track);
+    }
+    &::-webkit-slider-thumb {
+      appearance:none;
+      width:18px;height:18px;margin-top:-7px;
+      border:0;border-radius:50%;
+      background:var(--range-fill);
+      /* Extend only the middle four pixels toward the minimum. */
+      transform:scaleX(var(--range-direction,1));
+      box-shadow:-100vw 0 0 100vw var(--range-fill);
+      clip-path:polygon(
+        -100vw 7px, 0 7px, 1.2px 4.5px, 2.6px 2.6px, 4.5px 1.2px, 6.7px .3px, 9px 0,
+        11.3px .3px, 13.5px 1.2px, 15.4px 2.6px, 16.8px 4.5px, 18px 7px, 18px 11px,
+        16.8px 13.5px, 15.4px 15.4px, 13.5px 16.8px, 11.3px 17.7px, 9px 18px,
+        6.7px 17.7px, 4.5px 16.8px, 2.6px 15.4px, 1.2px 13.5px, 0 11px, -100vw 11px
+      );
+    }
+    &::-moz-range-track {height:4px;border-radius:2px;background:var(--range-track)}
+    &::-moz-range-progress {height:4px;border-radius:2px;background:var(--range-fill)}
+    &::-moz-range-thumb {width:18px;height:18px;border:0;border-radius:50%;background:var(--range-fill)}
+  }
 }
-.tool-workspace input[type=range]::-webkit-slider-runnable-track {background:var(--line);height:6px;border-radius:2px}
-.tool-workspace input[type=range]::-webkit-slider-thumb {
-  appearance:none;margin-top:-5px;width:16px;height:16px;border-radius:3px;background:var(--control-accent,var(--accent-pink));
-  border:1px solid #0003;box-shadow:-100vw 0 0 calc(100vw - 5px) var(--ink);
-  clip-path:polygon(-100vw 5px,0 5px,0 0,100% 0,100% 100%,0 100%,0 11px,-100vw 11px)
-}
-.tool-workspace input[type=range]::-moz-range-track {background:var(--line);height:6px}
-.tool-workspace input[type=range]::-moz-range-progress {background:var(--ink);height:6px}
-.tool-workspace input[type=range]::-moz-range-thumb {width:16px;height:16px;border-radius:3px;background:var(--control-accent,var(--accent-pink))}
-.tool-workspace input[type=range] {overflow:hidden}
 .kit-color {display:flex;gap:8px;align-items:center;min-width:0}
 .tool-workspace input[type=color] {border-radius:6px;cursor:pointer;padding:0;border:1px solid var(--line)}
 .tool-workspace input[type=color]::-webkit-color-swatch-wrapper {padding:0}
