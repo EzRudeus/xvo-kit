@@ -92,3 +92,24 @@ body {overflow-x:clip}
 @media (max-width: 600px) {
   .xvo-nav .xvo-brand img { width: 34px; }
 }
+
+@media (max-width: 360px) {
+  header.xvo-nav {
+    flex-wrap: nowrap;
+    padding-inline: 4px;
+    gap: 1px;
+  }
+  header.xvo-nav .xvo-brand {
+    gap: 4px;
+    font-size: 14px;
+    overflow: hidden;
+    justify-content: flex-start;
+  }
+  header.xvo-nav .xvo-brand img { width: 26px; }
+  header.xvo-nav > button:not(.xvo-brand),
+  header.xvo-nav > .xvo-language {
+    flex: 0 0 36px;
+    padding-inline: 0;
+  }
+  header.xvo-nav .xvo-language > button { padding-inline: 2px; }
+}
