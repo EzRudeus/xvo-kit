@@ -1,7 +1,7 @@
 import { Comparison } from './Comparison';
 import { Choices } from '../Choices';
 import { ControlLabel } from '../../i18n/ControlLabel';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import {
   computeResizeDimensions,
@@ -44,7 +44,15 @@ export function ImageCompressTool({
   const pngColors = palette[pngQuality / 25];
   const percent = format === 'png' ? pngQuality : Math.round(quality * 100);
   const [maxWidth, setMaxWidth] = useState(optimizerMode ? 1280 : 0);
-  const [output, setOutput] = useState<{
+  const targetCanvas = useMemo(() => {
+    if (!image) return null;
+    if (!maxWidth || image.width <= maxWidth) return image.canvas;
+    const resize = computeResizeDimensions(image.width, image.height, { mode: 'width', width: maxWidth });
+    return renderTransformedCanvas(image.canvas, { resize });
+  }, [image, maxWidth]);
+  const [result, setOutput] = useState<{
+    source: typeof image;
+    settings: string;
     bytes: Uint8Array;
     mime: string;
     actualFormat: string;
@@ -53,25 +61,22 @@ export function ImageCompressTool({
     height: number;
   } | null>(null);
 
+  const settings = [format, percent, maxWidth].join(':');
+  const output = result?.source === image ? result : null;
+  const updating = output?.settings !== settings;
   useEffect(
     () => () => {
-      if (output) URL.revokeObjectURL(output.previewUrl);
+      if (result) URL.revokeObjectURL(result.previewUrl);
     },
-    [output],
+    [result],
   );
   useEffect(() => {
-    setOutput(null);
     fail('');
-    if (!image) {
+    if (!image || !targetCanvas) {
+      setOutput(null);
       return;
     }
     let active = true;
-    const resize =
-      maxWidth > 0 && image.width > maxWidth
-        ? computeResizeDimensions(image.width, image.height, { mode: 'width', width: maxWidth })
-        : null;
-    const targetCanvas = resize ? renderTransformedCanvas(image.canvas, { resize }) : image.canvas;
-
     const timer = setTimeout(
       () =>
         encodeCanvasToFormat(targetCanvas, {
@@ -84,6 +89,7 @@ export function ImageCompressTool({
             const blob = new Blob([new Uint8Array(res.bytes)], { type: res.mime });
             const previewUrl = URL.createObjectURL(blob);
             setOutput({
+              source: image, settings,
               bytes: res.bytes,
               mime: res.mime,
               actualFormat: res.actualFormat,
@@ -104,7 +110,7 @@ export function ImageCompressTool({
       clearTimeout(timer);
       active = false;
     };
-  }, [image, format, quality, pngColors, maxWidth, setStatusText]);
+  }, [image, targetCanvas, settings, format, quality, pngColors, setStatusText]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-4">
@@ -129,7 +135,7 @@ export function ImageCompressTool({
             value={split}
             onChange={setSplit}
             label={
-              output
+              output && !updating
                 ? output.actualFormat.toUpperCase() +
                   (format === 'png' ? '' : ' ' + Math.round(quality * 100) + '%')
                 : failure
@@ -237,11 +243,13 @@ export function ImageCompressTool({
                   output.mime,
                 )
               }
+              disabled={updating}
+              aria-busy={updating && !failure}
               className="download"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Download ({formatSavingsLabel(image.bytes.length, output.bytes.length)})</span>
+              <span>{updating ? (failure ? 'Unavailable' : 'Updating…') : 'Download (' + formatSavingsLabel(image.bytes.length, output.bytes.length) + ')'}</span>
             </button>
           )}
         </aside>

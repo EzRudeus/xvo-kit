@@ -1,6 +1,6 @@
 import {SplitControl} from './Comparison';
 import {ControlLabel} from '../../i18n/ControlLabel';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Download, ImagePlus, RotateCcw, Sparkles, Upload } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -96,14 +96,16 @@ export default function BatchM82Ui({
     }
   }, [initialFile, handleFile, onClearInitialFile]);
 
+  // Let controls paint first. Export and copy always read the current settings.
+  const previewParams = useDeferredValue(params);
   const processed = useMemo(() => {
     if (!previewSrc) return null;
     const t0 = performance.now();
-    const res = runM82Filter(toolId, previewSrc, params);
+    const res = runM82Filter(toolId, previewSrc, previewParams);
     const ms = Math.max(1, Math.round(performance.now() - t0));
     const alphaStats = transparentMode ? computeAlphaCoverage(res.output) : { transparentPct: 0 };
     return { ...res, ms, transparentPct: alphaStats.transparentPct };
-  }, [previewSrc, toolId, params, transparentMode]);
+  }, [previewSrc, toolId, previewParams, transparentMode]);
 
   useEffect(() => {
     if (!previewSrc || !processed) {

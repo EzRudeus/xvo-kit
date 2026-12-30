@@ -205,12 +205,10 @@ for (const dir of ['tex','pdfjs','icons']) {
     precacheUrls.push(url);
   }
 }
-// Cache common UI before specialist PDF and typesetting data.
-const startup = [...precacheUrls].sort((a,b)=>Number(a.startsWith('/tex/'))-Number(b.startsWith('/tex/')));
 fs.writeFileSync(path.join(distDir,'offline-assets.json'), JSON.stringify(precacheUrls))
 const shell = ['/index.html','/initial-theme.js',...new Set([...template.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(m=>m[1]))];
 const swSource = `const CACHE_NAME = 'xvo-kit-${Date.now()}';
-const PRECACHE_URLS = ${JSON.stringify(startup)};
+const PRECACHE_URLS = ${JSON.stringify(precacheUrls)};
 const versions = ${JSON.stringify(fingerprints)};
 const SHELL = ${JSON.stringify(shell)};
 let saving;
@@ -227,9 +225,9 @@ function fillLibrary(retry=false) {
     const missing=retry ? await pending.json() : PRECACHE_URLS.slice();
     const failed=[];
     const existing=new Set((await cache.keys()).map(req=>new URL(req.url).pathname));
-    async function take() {
-      while(missing.length) {
-        const url=missing.shift();
+    async function take(queue) {
+      while(queue.length) {
+        const url=queue.shift();
         try {
           if(!existing.has(url)) {
             const reuse=url.startsWith('/assets/') || (versions[url] && known[url]===versions[url]);
@@ -240,8 +238,13 @@ function fillLibrary(retry=false) {
         }catch{failed.push(url)}
       }
     }
-    const workers=/2g|3g/.test(self.navigator.connection?.effectiveType || '') ? 2 : 5;
-    await Promise.all(Array.from({length:workers},take));
+    // Finish interactive tools before starting the much larger typesetting library.
+    const connection=self.navigator.connection;
+    const limited=connection?.saveData || /2g|3g/.test(connection?.effectiveType || '');
+    const core=missing.filter(url=>!url.startsWith('/tex/'));
+    const tex=missing.filter(url=>url.startsWith('/tex/'));
+    await Promise.all(Array.from({length:limited ? 2 : 5},()=>take(core)));
+    await Promise.all(Array.from({length:limited ? 1 : 2},()=>take(tex)));
     if(failed.length) await cache.put('/__pending',new Response(JSON.stringify(failed)));
     else if(retry) await cache.delete('/__pending');
     await cache.put('/__asset_versions',new Response(JSON.stringify(versions)));
@@ -332,4 +335,4 @@ self.addEventListener('fetch', (event) => {
 `;
 
 fs.writeFileSync(path.join(distDir, 'sw.js'), swSource, 'utf8');
-console.log(`[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js (${startup.length} startup entries).`);
+console.log(`[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js (${precacheUrls.length} startup entries).`);

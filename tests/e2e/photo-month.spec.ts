@@ -44,3 +44,42 @@ test('background removal uses the image divider', async ({ page }) => {
   await expect(slider).toHaveValue('49');
   await expect(page.getByText('Before / After Split')).toHaveCount(0);
 });
+
+test('quality updates retain the preview and keep the slider still until export is ready', async ({page})=>{
+  await page.goto('/tools/image-compress/');
+  await page.getByText('Load Sample Image', {exact:true}).first().click();
+  const download = page.locator('.compression .download');
+  await expect(download).toBeEnabled();
+  const quality = page.getByLabel('Compression quality');
+  await quality.scrollIntoViewIfNeeded();
+  const state = await quality.evaluate(async (input: HTMLInputElement)=>{
+    const img = document.querySelector<HTMLImageElement>('.image-wipe img')!;
+    const top = input.getBoundingClientRect().top;
+    const old = img.src;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'50');
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    await Promise.resolve();
+    return {
+      retained:old===img.src,
+      shift:input.getBoundingClientRect().top-top,
+      disabled:document.querySelector<HTMLButtonElement>('.compression .download')?.disabled,
+      old,
+    };
+  });
+  expect(state.retained).toBe(true);
+  expect(state.shift).toBe(0);
+  expect(state.disabled).toBe(true);
+  await expect(download).toBeEnabled();
+  await expect(page.locator('.image-wipe img').first()).not.toHaveAttribute('src',state.old);
+  await expect(quality).toHaveValue('50');
+  const split = page.getByLabel('Split position');
+  await split.scrollIntoViewIfNeeded();
+  const box=(await split.boundingBox())!;
+  await page.mouse.move(box.x+20,box.y+40);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width+10,box.y+40,{steps:5});
+  await page.mouse.up();
+  await expect(split).toHaveValue('100');
+  await split.press('ArrowLeft');
+  await expect(split).toHaveValue('99');
+});

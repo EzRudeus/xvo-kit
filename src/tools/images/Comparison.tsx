@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 import './comparison.css';
 
@@ -40,6 +40,14 @@ export function SplitControl({
   const slider = useRef<HTMLInputElement>(null);
   const start = useRef<number | null>(null);
 
+  const frame = useRef<number | null>(null);
+  const latestX = useRef(0);
+  function cancelMove() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+  }
+  useEffect(() => cancelMove, []);
+
   function move(clientX: number) {
     const rect = slider.current?.getBoundingClientRect();
     if (!rect?.width) return;
@@ -69,15 +77,23 @@ export function SplitControl({
           if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
           if (pick && start.current !== null && Math.abs(event.clientX - start.current) < 4) return;
           start.current = null;
-          move(event.clientX);
+          latestX.current = event.clientX;
+          if (frame.current === null) {
+            frame.current = requestAnimationFrame(() => {
+              frame.current = null;
+              move(latestX.current);
+            });
+          }
         }}
         onPointerUp={(event) => {
           if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          cancelMove();
           if (pick && start.current !== null) pick(event);
           else move(event.clientX);
           start.current = null;
         }}
-        onPointerCancel={() => { start.current = null; }}
+        onPointerCancel={cancelMove}
+        onLostPointerCapture={cancelMove}
         type="range"
         aria-label="Split position"
         aria-valuetext={value + '% original'}

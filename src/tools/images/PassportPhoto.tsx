@@ -206,8 +206,10 @@ function PhotoEditor({
     }
     return c;
   }, [crop, w, h, transparent, v.background, v.color, v.tolerance, v.feather]);
-  const before = useMemo(() => crop.toDataURL(), [crop]),
-    after = useMemo(() => out.toDataURL(), [out]);
+  const after = useMemo(() => out.toDataURL(), [out]);
+  const needOriginal = compare && crop !== out;
+  const original = useMemo(() => needOriginal ? crop.toDataURL() : null, [needOriginal, crop]);
+  const before = original ?? after;
   const ext = transparent ? 'png' : format;
   async function save(pdf: boolean, open = false) {
     fail('');

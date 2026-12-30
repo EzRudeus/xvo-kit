@@ -47,10 +47,12 @@ test('an interrupted library update keeps the previous cache until a successful 
   const { createServer } = await import('node:http');
   const { readFile } = await import('node:fs/promises');
   const sw = (await readFile('dist-web/sw.js', 'utf8'))
-    .replace(/const PRECACHE_URLS = .*;/, 'const PRECACHE_URLS = ["/index.html","/assets/example.js"];')
+    .replace(/const PRECACHE_URLS = .*;/, 'const PRECACHE_URLS = ["/index.html","/tex/example.js","/assets/example.js"];')
     .replace(/const SHELL = .*;/, 'const SHELL = ["/index.html"];');
   let interrupted = true;
+  const requests: string[] = [];
   const server = createServer((req, res) => {
+    if (req.url?.endsWith('example.js')) requests.push(req.url);
     if (req.url === '/sw.js') {
       res.setHeader('Content-Type', 'application/javascript');
       res.end(sw);
@@ -74,6 +76,7 @@ test('an interrupted library update keeps the previous cache until a successful 
     await expect
       .poll(() => page.evaluate(async () => (await (await caches.match('/__pending'))?.json())?.length))
       .toBe(1);
+    expect(requests).toEqual(['/assets/example.js', '/tex/example.js']);
     expect(await page.evaluate(() => caches.has('xvo-kit-old'))).toBe(true);
     interrupted = false;
     await page.evaluate(() => navigator.serviceWorker.controller!.postMessage('retry-library'));

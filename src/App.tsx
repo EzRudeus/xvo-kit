@@ -70,7 +70,10 @@ export default function App() {
     let hoverTimer: number | undefined;
     const warm = (event: Event) => {
       if (!(event.target instanceof Element)) return;
-      const slug = event.target.closest<HTMLElement>('[data-tool]')?.dataset.tool;
+      const card = event.target.closest<HTMLElement>('[data-tool]');
+      if (card && event instanceof PointerEvent && event.type === 'pointerover' &&
+          event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+      const slug = card?.dataset.tool;
       window.clearTimeout(hoverTimer);
       if (!slug) return;
       if(event.type==='pointerover') hoverTimer=window.setTimeout(()=>prepareTool(getToolBySlug(slug)),80);

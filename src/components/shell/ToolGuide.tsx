@@ -38,7 +38,7 @@ export function ToolGuide({tool,onNavigate}: {tool: ToolDefinition; onNavigate: 
     n===1 && formats && en ? 'Choose a supported file ('+formats+').' : t('toolShell.step'+n+'Desc')
   ]);
   const chips = (slugs:string[]) => slugs.map(slug => (
-    <button key={slug} type="button" onClick={()=>onNavigate('/tools/'+slug+'/')}>{toolMeta(slug).name}</button>
+    <button data-tool={slug} key={slug} type="button" onClick={()=>onNavigate('/tools/'+slug+'/')}>{toolMeta(slug).name}</button>
   ));
   return <div className="kit-guide">
     <section aria-labelledby="how-to-use-heading">
