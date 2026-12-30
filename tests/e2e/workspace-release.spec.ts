@@ -132,3 +132,35 @@ test('keyboard search keeps the active result visible and opens pasted tool link
   await input.press('Enter');
   await expect(page).toHaveURL('/tools/word-counter/');
 });
+
+test('tool desk switches between mounted tools and shares only their IDs', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto('/desk/#tabs=word-counter,json-formatter');
+  const tools=page.locator('.desk iframe:visible');
+  await expect(tools).toHaveCount(2);
+  const text=page.frameLocator('iframe[title="Word Counter"]').locator('textarea').first();
+  await text.fill('private draft');
+  await page.getByRole('button',{name:'Split view'}).click();
+  await page.locator('.desk input').fill('sql sandbox');
+  await page.locator('.desk input').press('Enter');
+  await expect(tools).toHaveCount(1);
+  await page.locator('.desk-tab').first().locator('button').first().click();
+  await expect(text).toHaveValue('private draft');
+  await page.getByText('Copy tool list link').click();
+  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toMatch(/\/desk\/#tabs=word-counter,json-formatter,sql-sandbox$/);
+});
+
+test('autosave requires permission and deleted drafts stay deleted',async ({page})=>{
+  await page.goto('/notes/');
+  const notes=page.getByLabel('Notes',{exact:true});
+  await notes.fill('test note');
+  expect(await page.evaluate(()=>localStorage.getItem('jk_notes'))).toBeNull();
+  page.once('dialog', d=>d.accept());
+  await page.getByLabel('Autosave this session').check();
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('jk_notes'))).toBe('test note');
+  await page.reload();
+  await page.getByRole('button',{name:'Restore',exact:true}).click();
+  await expect(notes).toHaveValue('test note');
+  await page.getByText('Delete saved draft').click();
+  expect(await page.evaluate(()=>localStorage.getItem('jk_notes'))).toBeNull();
+});

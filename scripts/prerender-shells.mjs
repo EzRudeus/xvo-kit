@@ -11,7 +11,9 @@ const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/s
 const distDir = path.join(rootDir, 'dist-web');
 const preloads = await toolPreloads(rootDir, JSON.parse(fs.readFileSync(path.join(distDir, '.vite/manifest.json'), 'utf8')));
 console.log('[prerender] Preloading UI for', preloads.size, 'tools');
-const SITE_ORIGIN = 'https://xvokit.vercel.app';
+const site = new URL(process.env.VITE_SITE_ORIGIN || 'https://xvokit.vercel.app');
+if (site.protocol !== 'https:') throw Error('VITE_SITE_ORIGIN needs HTTPS');
+const SITE_ORIGIN = site.origin;
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error('[prerender] dist-web/index.html not found. Run vite build first.');
@@ -19,7 +21,7 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 }
 
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
-const routes = ["/all-tools/","/flow/","/notes/","/whiteboard/","/transfer/"].concat(JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8')));
+const routes = ["/desk/","/all-tools/","/flow/","/notes/","/whiteboard/","/transfer/"].concat(JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8')));
 const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
 const allLocales = ['en', ...extraLocales];
 const RTL_LOCALES = new Set(['ar', 'ur']);
@@ -97,6 +99,10 @@ function getMetaForRoute(route, locale) {
     };
   }
   const pageKey = route.replace(/^\/|\/$/g, '');
+  if (pageKey === 'desk') return {
+    title: 'Tool desk — XVOKIT',
+    description: 'Open tools side by side and share the tool list without sending your files or inputs.'
+  };
   const label =
     dict?.categories?.[pageKey]?.name ||
     dict?.nav?.[pageKey] ||
@@ -212,6 +218,7 @@ const PRECACHE_URLS = ${JSON.stringify(precacheUrls)};
 const versions = ${JSON.stringify(fingerprints)};
 const SHELL = ${JSON.stringify(shell)};
 let saving;
+let deferUntil = 0;
 function fillLibrary(retry=false) {
   if (saving) return saving;
   saving=(async()=>{
@@ -227,6 +234,11 @@ function fillLibrary(retry=false) {
     const existing=new Set((await cache.keys()).map(req=>new URL(req.url).pathname));
     async function take(queue) {
       while(queue.length) {
+        // Let direct requests and active processing get ahead of background downloads.
+        if (Date.now() < deferUntil) {
+          await new Promise(resolve=>setTimeout(resolve,250));
+          continue;
+        }
         const url=queue.shift();
         try {
           if(!existing.has(url)) {
@@ -246,7 +258,7 @@ function fillLibrary(retry=false) {
     await Promise.all(Array.from({length:limited ? 2 : 5},()=>take(core)));
     await Promise.all(Array.from({length:limited ? 1 : 2},()=>take(tex)));
     if(failed.length) await cache.put('/__pending',new Response(JSON.stringify(failed)));
-    else if(retry) await cache.delete('/__pending');
+    else await cache.delete('/__pending');
     await cache.put('/__asset_versions',new Response(JSON.stringify(versions)));
     if(!failed.length) {
       const keys=await caches.keys();
@@ -270,6 +282,17 @@ self.addEventListener('install', event=>{
   })());
 });
 self.addEventListener('message',event=>{
+  if(event.data==='tool-busy') deferUntil=Date.now()+1500;
+  if(event.data==='repair-library') event.waitUntil((async()=>{
+    const reply=message=>event.ports[0]?.postMessage(message);
+    try {
+      if(saving) await saving;
+      await fillLibrary();
+      const cache=await caches.open(CACHE_NAME);
+      const pending=await cache.match('/__pending');
+      reply(pending?'Some assets are still unavailable. Check storage and retry.':'Offline library checked. Missing tools restored.');
+    } catch {reply('Repair failed. Check storage and network access.')}
+  })());
   if(event.data==='retry-library') event.waitUntil(fillLibrary(true));
 });
 self.addEventListener('activate', (event) => {

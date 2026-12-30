@@ -22,6 +22,8 @@ export function releaseHistory(root, env = process.env) {
   const first = git('rev-list', '--first-parent', '--reverse', base + '..HEAD').split('\n')[0];
   if (!first) return { version: '1.0.0', sha, changes: [] };
   const count = Number(git('rev-list', '--count', first + '..HEAD'));
+  // 1.0.22 was the last patch before the Tool desk release.
+  const versionAt = n => n < 24 ? '1.0.' + n : '1.1.' + (n - 24);
   const pr = env.VERCEL_GIT_PULL_REQUEST_ID || env.PR_NUMBER;
   const suffix = /^[1-9]\d*$/.test(pr || '') ? '-pr.' + pr : '';
   const changes = git('log', '--topo-order', '--max-count=5', '--format=%H%x09%cs%x09%s', first + '..HEAD')
@@ -50,9 +52,9 @@ export function releaseHistory(root, env = process.env) {
           .filter((line) => line.trim() && !/^[\w-]+-by:/i.test(line))
           .join('\n') ||
         git('diff-tree', '--shortstat', '-r', hash + '^1', hash);
-      return { details, version: '1.0.' + (count - i) + (i === 0 ? suffix : ''), hash, date, subject, pull };
+      return { details, version: versionAt(count - i) + (i === 0 ? suffix : ''), hash, date, subject, pull };
     });
-  return { version: '1.0.' + count + suffix, sha, changes };
+  return { version: versionAt(count) + suffix, sha, changes };
 }
 
 export function writeRelease(root, dist) {

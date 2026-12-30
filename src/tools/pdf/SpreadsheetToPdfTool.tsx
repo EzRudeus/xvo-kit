@@ -139,6 +139,11 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
     mark(true);
     setMessage('');
   }
+  function setBreaks(breakAfter: number[]) {
+    setSheets(sheets.map((s, i) => i === active ? { ...s, breakAfter } : s));
+    mark(true);
+    setMessage('');
+  }
   async function convert(print: boolean) {
     setBusy(true);
     setError('');
@@ -442,6 +447,26 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
             value={opts.margins}
             change={(margins) => update({ margins })}
           />
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            const row = Number(new FormData(event.currentTarget).get('row'));
+            if (!sheet.breakAfter?.includes(row)) setBreaks([...(sheet.breakAfter ?? []), row].sort((a,b) => a - b));
+            event.currentTarget.reset();
+          }}>
+            <label>Page break after row
+              <input type="number" name="row" min={1} max={sheet.rows.length - 1} required disabled={sheet.rows.length < 2} />
+            </label>
+            <div className="studio-actions mt-2">
+              <button type="submit" disabled={sheet.rows.length < 2}>Add break</button>
+              {sheet.breakAfter?.map(row => (
+                <button key={row} type="button" aria-label={'Remove break after row ' + row}
+                  onClick={() => setBreaks(sheet.breakAfter!.filter(n => n !== row))}>
+                  Row {row} ×
+                </button>
+              ))}
+            </div>
+            <small>Active sheet only. Hidden, excluded and repeated title rows are skipped.</small>
+          </form>
           <h3>Content</h3>
           <Choices
             label="Gridlines"

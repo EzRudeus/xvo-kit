@@ -1,3 +1,4 @@
+import { BmiHistory } from './BmiHistory';
 import { bmiBand } from './bmi-age';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Delete, Trash2 } from 'lucide-react';
@@ -93,6 +94,19 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
   const [months, setMonths] = useState('0');
   const chart = sex === 'female' ? 'Girls' : 'Boys';
   const youth = Number(age) >= 2 && Number(age) < 20;
+  function switchUnits(next: typeof unitSys) {
+    if (next === unitSys) return;
+    const rounded = (n: number) => String(Number(n.toFixed(2)));
+    if (weightVal !== '') setWeightVal(rounded(next === 'metric' ? weightKg : weightKg / 0.45359237));
+    if (next === 'metric') {
+      setHeightCm(heightFt || heightIn ? rounded(resolvedHeightCm) : '');
+    } else {
+      const inches = Math.round(resolvedHeightCm / 2.54 * 100);
+      setHeightFt(heightCm ? String(Math.floor(inches / 1200)) : '');
+      setHeightIn(heightCm ? String((inches % 1200) / 100) : '');
+    }
+    setUnitSys(next);
+  }
   const bmiState = useMemo(() => {
     if (slug !== 'bmi-calculator') return null;
     try {
@@ -274,7 +288,7 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex gap-1.5" role="group" aria-label="Measurement system">
               {(['metric', 'imperial'] as const).map((sys) => (
-                <button key={sys} type="button" onClick={() => { setUnitSys(sys); setWeightVal(sys === 'imperial' ? '154' : '70'); }} className={`px-3 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${unitSys === sys ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{sys === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lb / ft·in)'}</button>
+                <button key={sys} type="button" aria-pressed={unitSys === sys} onClick={() => switchUnits(sys)} className={`px-3 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${unitSys === sys ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{sys === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lb / ft·in)'}</button>
               ))}
             </div>
             <div className="inline-flex gap-1.5" role="group" aria-label="Sex">
@@ -286,13 +300,13 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Weight ({unitSys === 'metric' ? 'kg' : 'lb'})</span><input id="m52-weight" type="number" min={1} step="0.1" value={weightVal} onChange={(e) => setWeightVal(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
+            <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Weight ({unitSys === 'metric' ? 'kg' : 'lb'})</span><input id="m52-weight" type="number" min={1} step="0.01" value={weightVal} onChange={(e) => setWeightVal(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
             {unitSys === 'metric' ? (
-              <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Height (cm)</span><input id="m52-height-cm" type="number" min={30} step="0.5" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
+              <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Height (cm)</span><input id="m52-height-cm" type="number" min={30} step="0.01" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
             ) : (
               <>
                 <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Height (ft)</span><input type="number" min={1} max={8} value={heightFt} onChange={(e) => setHeightFt(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
-                <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Height (in)</span><input type="number" min={0} max={11.9} step="0.5" value={heightIn} onChange={(e) => setHeightIn(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
+                <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Height (in)</span><input type="number" min={0} max={11.99} step="0.01" value={heightIn} onChange={(e) => setHeightIn(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
               </>
             )}
             {slug === 'bmi-calculator' && <>
@@ -339,6 +353,9 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
             </>}
             <a className="underline" href={youth?'https://www.cdc.gov/bmi/child-teen-calculator/bmi-categories.html':'https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html'} target="_blank" rel="noreferrer">CDC guidance on {youth?'child and teen':'adult'} BMI ↗</a>
           </div>}
+          {slug === 'bmi-calculator' && <BmiHistory reading={bmiState?.data ? {
+            bmi: bmiState.data.bmi, heightCm: resolvedHeightCm, weightKg, ageMonths: Number(age) * 12 + (youth ? Number(months) : 0)
+          } : null} />}
           {calState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Maintenance (TDEE)</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{Math.round(calState.data.tdee)} kcal/day</div><div className="font-mono-jk text-xs mt-1">BMR: {Math.round(calState.data.bmr)} kcal</div></div>

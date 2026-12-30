@@ -1,6 +1,6 @@
 import { ArrowRight, Star, Trash2 } from 'lucide-react';
 import { useT } from '../../i18n';
-import { clearFavorites, moveFavorite, toggleFavorite, useFavorites } from '../../state/favorites-recents';
+import { clearFavorites, replaceFavorites, moveFavorite, toggleFavorite, useFavorites } from '../../state/favorites-recents';
 import { getCategoryMeta, getToolBySlug } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
@@ -25,7 +25,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
         {favorites.length > 0 && (
           <button
             type="button"
-            onClick={() => clearFavorites()}
+            onClick={() => confirm("Remove all favorites?") && clearFavorites()}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
@@ -50,6 +50,17 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
             return (
               <div
                 key={slug}
+                draggable
+                onDragStart={e=>e.dataTransfer.setData('application/x-xvo-favorite',slug)}
+                onDragOver={e=>{if(e.dataTransfer.types.includes('application/x-xvo-favorite'))e.preventDefault()}}
+                onDrop={e=>{
+                  e.preventDefault();
+                  const source=e.dataTransfer.getData('application/x-xvo-favorite');
+                  if(!favorites.includes(source)||source===slug)return;
+                  const next=favorites.filter(s=>s!==source);
+                  next.splice(index,0,source);
+                  try {replaceFavorites(next)} catch {alert('Could not save the new order.')}
+                }}
                 className="p-4 bg-[var(--surface)] jk-tactile flex flex-col justify-between gap-3"
                 style={{ borderRadius: 'var(--radius-md)' }}
               >

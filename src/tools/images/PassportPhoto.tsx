@@ -14,9 +14,14 @@ const sizes = {
   'US · 2 × 2 in': [50.8, 50.8],
   'UK · 35 × 45 mm': [35, 45],
   'Canada · 50 × 70 mm': [50, 70],
+  'Japan · 35 × 45 mm': [35, 45],
+  'Germany · 35 × 45 mm': [35, 45],
+  'France · 35 × 45 mm': [35, 45],
   Custom: [35, 45],
   '40 × 50 mm': [40, 50],
 };
+const paperSizes = { A4: [210, 297], Letter: [215.9, 279.4], '5 × 7 in': [127, 177.8] };
+
 const initial = {
   size: '35 × 45 mm' as keyof typeof sizes,
   customWidth: 35,
@@ -161,14 +166,16 @@ function PhotoEditor({
   const [unit, setUnit] = useState('mm');
   const [mmW, mmH] = v.size === 'Custom' ? [v.customWidth, v.customHeight] : sizes[v.size];
   const factor = unit === 'in' ? 25.4 : unit === 'px' ? 25.4 / v.dpi : 1;
-  const cols = Math.min(copies, Math.floor(194 / (mmW + 4)));
-  const capacity = cols * Math.floor(277 / (mmH + 4));
+  const [paper, setPaper] = useState<keyof typeof paperSizes>('A4');
+  const [pageW, pageH] = paperSizes[paper];
+  const cols = Math.min(copies, Math.floor((pageW - 16) / (mmW + 4)));
+  const capacity = cols * Math.floor((pageH - 20) / (mmH + 4));
   const sheets = Math.ceil(copies / capacity);
   const [sheet, showSheet] = useState(false);
   const [pageIndex, selectPage] = useState(0);
   const activePage = Math.min(pageIndex, sheets - 1);
   const positions = Array.from({ length: copies }, (_, i) => ({
-    left: (210 - cols * (mmW + 4) + 4) / 2 + (i % cols) * (mmW + 4),
+    left: (pageW - cols * (mmW + 4) + 4) / 2 + (i % cols) * (mmW + 4),
     top: 12 + Math.floor((i % capacity) / cols) * (mmH + 4),
     page: Math.floor(i / capacity),
   }));
@@ -190,6 +197,49 @@ function PhotoEditor({
     ctx.drawImage(source, -source.width / 2, -source.height / 2);
     return c;
   }, [source, w, h, scale, rotated, v.angle, v.x, v.y, v.mirror]);
+  function autoFrame() {
+    // Find the bounds of a subject on an even backdrop in the oriented source.
+    const aspect = rotated ? source.height / source.width : source.width / source.height;
+    const cw = Math.max(1, Math.round(200 * Math.min(1, aspect)));
+    const ch = Math.max(1, Math.round(200 * Math.min(1, 1 / aspect)));
+    const ctx = frame(cw, ch).getContext('2d')!;
+    ctx.translate(cw / 2, ch / 2);
+    ctx.scale(v.mirror ? -1 : 1, 1);
+    ctx.rotate(v.angle * Math.PI / 180);
+    const [sw, sh] = rotated ? [ch, cw] : [cw, ch];
+    ctx.drawImage(source, -sw / 2, -sh / 2, sw, sh);
+    const mask = removeBackgroundAuto(ctx.getImageData(0, 0, cw, ch), v.tolerance, 0);
+    let top = ch, left = cw, right = 0;
+    for (let y = 0; y < ch; y++) {
+      let first = cw, last = 0;
+      for (let x = 0; x < cw; x++) {
+        if (mask.data[(y * cw + x) * 4 + 3] > 128) {
+          first = Math.min(first, x);
+          last = x;
+        }
+      }
+      if (last - first < cw * 0.05) continue;
+      top = Math.min(top, y);
+      if (y < top + ch * 0.32) {
+        left = Math.min(left, first);
+        right = Math.max(right, last);
+      }
+    }
+    if (top > ch * 0.65 || right - left < cw * 0.08 || right - left > cw * 0.95) {
+      fail('Could not find a distinct outline. Try a plain background or adjust manually.');
+      return;
+    }
+    const baseW = Math.max(w, h * aspect), baseH = Math.max(h, w / aspect);
+    const zoom = Math.round(Math.min(350, Math.max(100, 60 * w * cw / ((right - left + 1) * baseW))));
+    const offset = (size: number, target: number, position: number, goal: number) => {
+      const scaled = size * zoom / 100;
+      if (scaled - target < 1) return 0;
+      const delta = (goal - 0.5) * target - (position - 0.5) * scaled;
+      return Math.round(Math.max(-100, Math.min(100, 200 * delta / (scaled - target))));
+    };
+    fail('');
+    patch({ zoom, x: offset(baseW, w, (left + right + 1) / (2 * cw), 0.5), y: offset(baseH, h, top / ch, 0.1) });
+  }
   const transparent = v.background === 'Transparent';
   const out = useMemo(() => {
     if (v.background === 'Original') return crop;
@@ -215,9 +265,9 @@ function PhotoEditor({
     fail('');
     try {
       if (pdf) {
-        const { PDFDocument, PageSizes, rgb } = await import('pdf-lib');
+        const { PDFDocument, rgb } = await import('pdf-lib');
         const doc = await PDFDocument.create();
-        const pages = Array.from({ length: sheets }, () => doc.addPage(PageSizes.A4));
+        const pages = Array.from({ length: sheets }, () => doc.addPage([pageW * 72 / 25.4, pageH * 72 / 25.4]));
         const img = await doc.embedPng(after);
         const pt = 72 / 25.4,
           width = mmW * pt,
@@ -342,6 +392,8 @@ function PhotoEditor({
             Flip
           </button>
         </div>
+        <button onClick={autoFrame}>Auto frame</button>
+        <small>For one portrait on a plain background. Check the crop against the guides.</small>
         {range('zoom', 'Zoom', 100, 350)}
         {range('x', 'Horizontal', -100, 100)}
         {range('y', 'Vertical', -100, 100)}
@@ -403,6 +455,15 @@ function PhotoEditor({
         )}
         <small>Choose Transparent to remove a plain background. Check the edges before saving.</small>
         <h2>Export</h2>
+        <label>
+          Print sheet
+          <select value={paper} onChange={(e) => {
+            setPaper(e.target.value as keyof typeof paperSizes);
+            selectPage(0);
+          }}>
+            {Object.keys(paperSizes).map((p) => <option key={p}>{p}</option>)}
+          </select>
+        </label>
         <div className="photo-row">
           <label>
             Format
@@ -417,7 +478,7 @@ function PhotoEditor({
             </select>
           </label>
           <label>
-            Copies on A4
+            Copies on {paper}
             <select value={copies} onChange={(e) => count(+e.target.value)}>
               {[1, 2, 4, 6, 8, 12].map((n) => (
                 <option key={n}>{n}</option>
@@ -426,7 +487,7 @@ function PhotoEditor({
           </label>
         </div>
         <button aria-expanded={sheet} onClick={() => showSheet(!sheet)}>
-          A4 preview · {sheets} {sheets === 1 ? 'page' : 'pages'}
+          {paper} preview · {sheets} {sheets === 1 ? 'page' : 'pages'}
         </button>
         {sheet && (
           <>
@@ -442,7 +503,7 @@ function PhotoEditor({
                 </select>
               </label>
             )}
-            <div className="passport-sheet" role="img" aria-label="A4 print layout">
+            <div className="passport-sheet" role="img" style={{ aspectRatio: pageW + '/' + pageH }} aria-label={paper + ' print layout'}>
               {positions
                 .filter((pos) => pos.page === activePage)
                 .map((pos, i) => (
@@ -452,10 +513,10 @@ function PhotoEditor({
                     src={after}
                     style={{
                       position: 'absolute',
-                      left: pos.left / 2.1 + '%',
-                      top: pos.top / 2.97 + '%',
-                      width: mmW / 2.1 + '%',
-                      height: mmH / 2.97 + '%',
+                      left: pos.left * 100 / pageW + '%',
+                      top: pos.top * 100 / pageH + '%',
+                      width: mmW * 100 / pageW + '%',
+                      height: mmH * 100 / pageH + '%',
                       outline: '1px solid #bbb',
                     }}
                   />
@@ -470,7 +531,7 @@ function PhotoEditor({
         {onOpenResult && <button onClick={() => save(false, true)}>Open photo in another tool</button>}
         <button onClick={() => save(true)}>
           <Printer size={16} />
-          Download A4 PDF
+          Download {paper} PDF
         </button>
         {error && <p role="alert">{error}</p>}
         <small>

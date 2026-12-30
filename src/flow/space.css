@@ -153,3 +153,32 @@ body {
 .xvo-nav {
   padding-top: max(env(safe-area-inset-top), 0.5rem);
 }
+.flow-entry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.flow-entry button:first-child {
+  flex: 1;
+}
+.flow-entry small {
+  display: block;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.flow-recipes summary {
+  cursor: pointer;
+  padding-block: 12px;
+}
+.flow-recipes[open] > :not(summary) {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.flow-recipes[open] > .flow-row {
+  display: flex;
+}
+.flow-recipes > button {
+  width: 100%;
+  text-align: start;
+}

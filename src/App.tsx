@@ -337,14 +337,21 @@ export default function App() {
 
   useEffect(()=>{
     if(isExtensionRuntime()) return;
-    const url='https://xvokit.vercel.app'+location.pathname;
+    const origin=new URL(import.meta.env.VITE_SITE_ORIGIN || 'https://xvokit.vercel.app').origin;
+    const url=origin+location.pathname;
+    document.querySelectorAll<HTMLLinkElement>('link[hreflang]').forEach(link=>{
+      const lang=link.hreflang;
+      const path=route.locale==='en'?location.pathname:location.pathname.replace(new RegExp('^/'+route.locale+'(?=/|$)'), '') || '/';
+      link.href=origin+(['en','x-default'].includes(lang)?'':'/'+lang)+path;
+    });
     const desc=route.kind==='tool' ? toolMeta(route.slug).shortDesc : route.kind==='home' ? t('meta.homeDescription') : viewLabel+' on XVOKIT';
     document.querySelector('link[rel="canonical"]')?.setAttribute('href',url);
     for(const [key,value] of Object.entries({'og:url':url,'og:title':document.title,'og:description':desc,description:desc})) {
       document.querySelector('meta[property="'+key+'"],meta[name="'+key+'"]')?.setAttribute('content',value||document.title);
     }
     const schema=document.querySelector('script[type="application/ld+json"]');
-    if(schema) schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':route.kind==='tool'?'WebApplication':'WebPage',name:document.title,url,description:desc,inLanguage:route.locale});
+    if(schema) schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':route.kind==='tool'?'WebApplication':'WebPage',name:document.title,url,description:desc,inLanguage:route.locale,
+      ...(route.kind==='tool'?{operatingSystem:'Any',applicationCategory:'UtilitiesApplication',offers:{'@type':'Offer',price:0,priceCurrency:'USD'}}:{})});
     let robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots)}
     robots.content=['settings','recent','favorites','not-found'].includes(route.kind)?'noindex,follow':'index,follow';

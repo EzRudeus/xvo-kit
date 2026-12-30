@@ -1,6 +1,7 @@
 import { Comparison } from '../tools/images/Comparison';
 import { useEffect, useRef, useState } from 'react';
 import { command, defaults, valid, type Recipe } from './process';
+import { Recipes } from './Recipes';
 import { processFile } from './runner';
 
 function useUrl(file?: Blob) {
@@ -14,8 +15,8 @@ function useUrl(file?: Blob) {
   }, [file]);
   return url;
 }
-const kb = (b: Blob) => Math.ceil(b.size / 1024).toLocaleString() + ' KB';
-type Item = { file: File; result?: File; error?: string };
+type Item = { file: File; result?: File; error?: string; skipped?: boolean };
+const size = (bytes: number) => (bytes / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' KB';
 export default function Flow({ open }: { open: (f: File) => void }) {
   const [items, list] = useState<Item[]>([]),
     [selected, pick] = useState(0),
@@ -41,9 +42,23 @@ export default function Flow({ open }: { open: (f: File) => void }) {
   const source = useUrl(item?.file),
     output = useUrl(item?.result),
     zip = useUrl(archive);
-  const completed = items.filter((i) => i.result || i.error).length;
+  const [active, show] = useState<{ index: number; stage: string }>();
+  const tasks = useRef(new Map<number, AbortController>());
+  const preview = useRef<number | undefined>(undefined);
+  const ready = items.filter(i => i.result);
+  const failed = items.filter(i => i.error).length;
+  const completed = ready.length + failed + items.filter(i => i.skipped).length;
+  const remaining = items.length - completed;
+  const included = items.filter(i => !i.skipped).length;
+  function skip(i: number) {
+    if (selected === i) window.clearTimeout(preview.current);
+    tasks.current.get(i)?.abort();
+    list(rows => rows.map((row, k) => k === i ? { file: row.file, skipped: true } : row));
+  }
   function stop() {
+    window.clearTimeout(preview.current);
     job.current?.abort();
+    show(undefined);
     busy(false);
   }
   useEffect(() => () => job.current?.abort(), []);
@@ -96,49 +111,76 @@ export default function Flow({ open }: { open: (f: File) => void }) {
       document.removeEventListener('paste', paste);
     };
   });
-  async function run(all: boolean) {
+  async function run(mode: 'all' | 'failed' | 'remaining' | number) {
     stop();
     const controller = new AbortController();
     job.current = controller;
     const signal = controller.signal;
     busy(true);
     pack(undefined);
-    const tasks = all ? items.map((_, i) => i) : [selected];
+    const queue = items.flatMap((row, i) => {
+      if ((mode === 'all' && !row.skipped) || mode === i || (mode === 'failed' && row.error) ||
+        (mode === 'remaining' && !row.result && !row.error && !row.skipped)) return [i];
+      return [];
+    });
+    const work = new Map(queue.map(i => [i, new AbortController()] as const));
+    tasks.current = work;
     const start = performance.now();
-    if (all) list(items.map(({ file }) => ({ file })));
-    for (const [n, i] of tasks.entries()) {
+    list(items.map((row, i) => work.has(i) ? { file: row.file } : row));
+    for (const [n, i] of queue.entries()) {
+      const task = work.get(i)!;
+      if (task.signal.aborted) continue;
+      const cancel = () => task.abort();
+      signal.addEventListener('abort', cancel, { once: true });
+      const report = (stage: string) => {
+        if (!task.signal.aborted) show({ index: i, stage });
+      };
+      report('Decoding');
       const file = items[i].file;
       say(
         n +
           1 +
           ' / ' +
-          tasks.length +
+          queue.length +
           ' · ' +
           file.name +
           (n
             ? ' · ~' +
-              Math.ceil((((performance.now() - start) / n) * (tasks.length - n)) / 1000) +
+              Math.ceil((((performance.now() - start) / n) * (queue.length - n)) / 1000) +
               's left'
             : ''),
       );
       let value: Item;
       try {
-        value = { file, result: await processFile(file, recipe, signal) };
+        value = { file, result: await processFile(file, recipe, task.signal, report) };
       } catch (e) {
-        value = { file, error: String(e) };
+        const reason = e instanceof Error ? e.message : String(e);
+        value = {
+          file,
+          error: /could not be decoded|InvalidStateError/i.test(reason)
+            ? 'Cannot open this image. Try a valid PNG or JPEG.'
+            : reason,
+        };
+      } finally {
+        signal.removeEventListener('abort', cancel);
+        work.delete(i);
       }
       if (signal.aborted) return;
+      if (task.signal.aborted) continue;
       list((current) => current.map((v, k) => (k === i ? value : v)));
     }
     busy(false);
-    say(all ? 'Batch finished. Check each result below.' : 'Preview ready');
+    show(undefined);
+    say(typeof mode === 'number' ? 'Preview finished. Check the queue.' : 'Batch finished. Check each result below.');
   }
   useEffect(() => {
-    if (!item || item.result || item.error || running || !valid(recipe)) return;
-    const id = setTimeout(() => void run(false), 450);
+    if (!item || item.result || item.error || item.skipped || running || !valid(recipe)) return;
+    const id = window.setTimeout(() => void run(selected), 450);
+    preview.current = id;
     return () => clearTimeout(id);
   }, [recipe, selected, item?.file]);
   async function makeZip() {
+    window.clearTimeout(preview.current);
     const controller = new AbortController();
     job.current = controller;
     busy(true);
@@ -151,6 +193,7 @@ export default function Flow({ open }: { open: (f: File) => void }) {
       });
       for (const [i, row] of items.entries()) {
         if (!row.result) continue;
+        if (controller.signal.aborted) return;
         say('Packing ' + row.result.name);
         const stream = new ZipPassThrough(i + 1 + '-' + row.result.name);
         zip.add(stream);
@@ -166,23 +209,9 @@ export default function Flow({ open }: { open: (f: File) => void }) {
         say('ZIP ready');
       }
     } catch (e) {
-      say(String(e));
+      if (!controller.signal.aborted) say(String(e));
     } finally {
       if (!controller.signal.aborted) busy(false);
-    }
-  }
-  function save(read: boolean) {
-    try {
-      if (read) {
-        const data = JSON.parse(localStorage.getItem('jk_flow') || 'null');
-        if (!data || !valid(data)) return say('No saved recipe');
-        update(data);
-      } else {
-        localStorage.setItem('jk_flow', JSON.stringify(recipe));
-        say('Recipe saved on this device. No files saved.');
-      }
-    } catch {
-      say('Local storage unavailable');
     }
   }
   return (
@@ -220,7 +249,7 @@ export default function Flow({ open }: { open: (f: File) => void }) {
             {item.result && (
               <>
                 <div className="flow-row">
-                  Original {kb(item.file)} → Result {kb(item.result)}
+                  Original {size(item.file.size)} → Result {size(item.result.size)}
                   <a href={output} download={item.result.name}>
                     Save image
                   </a>
@@ -228,11 +257,36 @@ export default function Flow({ open }: { open: (f: File) => void }) {
                 </div>
               </>
             )}
+            <div className="flow-row">
+              <strong>Queue · {ready.length}/{items.length} ready</strong>
+              {failed > 0 && <span>{failed} failed</span>}
+              {ready.length > 0 && (
+                <span>
+                  {size(ready.reduce((total, row) => total + row.file.size, 0))} →{' '}
+                  {size(ready.reduce((total, row) => total + row.result!.size, 0))}
+                </span>
+              )}
+            </div>
             <div className="flow-list">
               {items.map((row, i) => (
-                <button key={i} aria-pressed={selected === i} onClick={() => pick(i)}>
-                  {i + 1}. {row.file.name} · {row.error || (row.result ? kb(row.result) : 'Queued')}
-                </button>
+                <div className="flow-entry" key={i}>
+                  <button aria-pressed={selected === i} onClick={() => pick(i)}>
+                    {i + 1}. {row.file.name}
+                    <small>
+                      {size(row.file.size)} · {row.error ? 'Failed · ' + row.error
+                        : row.result ? 'Ready · ' + size(row.result.size)
+                        : row.skipped ? 'Skipped'
+                        : active?.index === i ? active.stage : 'Queued'}
+                    </small>
+                  </button>
+                  {!row.result && (row.error || row.skipped ? (
+                    <button disabled={running || !valid(recipe)} onClick={() => run(i)}>
+                      Retry
+                    </button>
+                  ) : (
+                    <button onClick={() => skip(i)}>Skip</button>
+                  ))}
+                </div>
               ))}
             </div>
           </>
@@ -307,13 +361,8 @@ export default function Flow({ open }: { open: (f: File) => void }) {
             onChange={(e) => update({ limit: +e.target.value })}
           />
         </label>
-        <div className="flow-row">
-          <button onClick={() => save(false)} disabled={!valid(recipe)}>
-            Save recipe
-          </button>
-          <button onClick={() => save(true)}>Restore</button>
-        </div>
-        {items.length > 0 && <progress value={completed} max={items.length} />}
+        <Recipes recipe={recipe} apply={update} />
+        {items.length > 0 && <progress aria-label="Queue processed" value={completed} max={items.length} />}
         <div className="flow-row">
           {running ? (
             <button
@@ -328,12 +377,18 @@ export default function Flow({ open }: { open: (f: File) => void }) {
             <>
               <button
                 className="flow-primary"
-                disabled={!items.length || !valid(recipe)}
-                onClick={() => run(true)}
+                disabled={!included || !valid(recipe)}
+                onClick={() => run('all')}
               >
-                Process all ({items.length})
+                Process all ({included})
               </button>
-              {items.some((i) => i.result) &&
+              {failed > 0 && (
+                <button disabled={!valid(recipe)} onClick={() => run('failed')}>Retry failed ({failed})</button>
+              )}
+              {remaining > 0 && completed > 0 && (
+                <button disabled={!valid(recipe)} onClick={() => run('remaining')}>Process remaining ({remaining})</button>
+              )}
+              {ready.length > 0 &&
                 (zip ? (
                   <a href={zip} download="xvokit.zip">
                     Save ZIP

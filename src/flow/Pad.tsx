@@ -26,9 +26,17 @@ export default function Pad({ board }: { board: boolean }) {
     }
   }, [lines, count]);
   const key = board ? 'jk_board' : 'jk_notes';
+  const [autosave,enable] = useState(false);
+  useEffect(()=>{
+    if (!autosave) return;
+    const save=()=>store('save');
+    const timer=setTimeout(save,450);
+    window.addEventListener('pagehide',save);
+    return ()=>{clearTimeout(timer);window.removeEventListener('pagehide',save)};
+  },[autosave,lines,count,text]);
   function store(mode: string) {
     try {
-      if (mode === 'delete') localStorage.removeItem(key);
+      if (mode === 'delete') {enable(false);localStorage.removeItem(key);}
       else if (mode === 'save')
         localStorage.setItem(key, board ? JSON.stringify(lines.slice(0, count)) : text);
       else {
@@ -48,6 +56,7 @@ export default function Pad({ board }: { board: boolean }) {
             : 'Draft restored',
       );
     } catch {
+      enable(false);
       say('Browser storage unavailable or full');
     }
   }
@@ -151,6 +160,10 @@ export default function Pad({ board }: { board: boolean }) {
         </>
       )}
       <div className="flow-row">
+        <label><input type="checkbox" checked={autosave} onChange={e=>{
+          if(e.target.checked && !confirm('Save changes on this device until you leave? This replaces the saved draft. Restore first if needed.')) return;
+          enable(e.target.checked);
+        }}/> Autosave this session</label>
         <button onClick={() => store('save')}>Save draft locally</button>
         <button onClick={() => store('load')}>Restore</button>
         <button onClick={() => store('delete')}>Delete saved draft</button>

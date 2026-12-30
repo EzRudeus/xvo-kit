@@ -93,7 +93,7 @@ export function parseRoutePath(rawPath: string, fallbackLocale: LocaleCode = 'en
       return { kind: 'category', category: seg as CategoryId, locale };
     }
     if (seg === 'all-tools') return { kind: 'directory', locale };
-    if (seg === 'flow' || seg === 'notes' || seg === 'whiteboard' || seg === 'transfer')
+    if (seg === 'desk' || seg === 'flow' || seg === 'notes' || seg === 'whiteboard' || seg === 'transfer')
       return { kind: 'space', name: seg, locale };
     if (seg === 'recent') return { kind: 'recent', locale };
     if (seg === 'favorites') return { kind: 'favorites', locale };

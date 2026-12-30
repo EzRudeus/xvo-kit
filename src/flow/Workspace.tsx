@@ -1,11 +1,13 @@
 import { lazy, Suspense, type CSSProperties } from 'react';
-import { ArrowRight, ArrowLeft, Layers, NotebookPen, PenTool, ArrowLeftRight } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Layers, Columns2, NotebookPen, PenTool, ArrowLeftRight } from 'lucide-react';
 import './space.css';
 import './catalog.css';
+const Desk = lazy(() => import('./Desk'));
 const Flow = lazy(() => import('./Flow'));
 const Pad = lazy(() => import('./Pad'));
 const Transfer = lazy(() => import('./Transfer'));
 export const spaces = {
+  desk: ['Tool desk', 'Use tools side by side. Share a layout without sharing your files.', Columns2, 'mint'],
   flow: ['XVO Flow', 'Resize, convert and compress a batch of images.', Layers, 'mint'],
   notes: ['Notes', 'Write a quick note or collect pasted snippets.', NotebookPen, 'yellow'],
   whiteboard: ['Whiteboard', 'Sketch an idea and export it as a PNG.', PenTool, 'lavender'],
@@ -184,12 +186,13 @@ export default function Workspace({ navigate }: Params) {
     <section className="kit-block">
       <div className="kit-head">
         <h2>Workspace</h2>
+        <button onClick={() => navigate('/desk/')}><Columns2 size={16}/> Tool desk</button>
         <button onClick={() => navigate('/all-tools/')}>
           All tools <ArrowRight size={16} />
         </button>
       </div>
       <div className="kit-cards">
-        {Object.entries(spaces).map(([key, [name, description, Icon, color]]) => (
+        {Object.entries(spaces).filter(([key]) => key !== "desk").map(([key, [name, description, Icon, color]]) => (
           <button
             key={key}
             aria-label={name}
@@ -236,7 +239,7 @@ export function SpacePage({
       <p>{desc}</p>
       <div className="space-launch xvo-space" data-space={name}>
         <Suspense fallback={<p>Opening…</p>}>
-          {name === 'flow' ? (
+          {name === 'desk' ? <Desk /> : name === 'flow' ? (
             <Flow open={open} />
           ) : name === 'transfer' ? (
             <Transfer />
