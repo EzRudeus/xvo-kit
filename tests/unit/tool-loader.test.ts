@@ -13,6 +13,7 @@ it('shares the in-flight loader and reuses a ready component for the same batch'
   const second = { ...first, slug: 'audio-trimmer' };
   prepareTool(first, false);
   await Promise.all([loadTool(first), loadTool(second)]);
+  await loadTool(second);
   expect(load).toHaveBeenCalledTimes(1);
   expect(cachedTool(second)).toBe(component);
   expect(cachedTool(tool(async () => ({ default: component })))).toBeNull();

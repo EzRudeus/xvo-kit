@@ -46,7 +46,7 @@ export function RecentPage({ onNavigate, open }: RecentPageProps) {
       {saved.length>0 && <section className="jk-surface p-4 space-y-3">
         <h2 className="font-bold">Saved on this device</h2>
         <div className="flex flex-wrap gap-2">
-          {saved.map(slug=><button key={slug} className="jk-tactile-sm px-3 py-2" onClick={()=>onNavigate('/tools/'+slug+'/')}>{toolMeta(slug).name} →</button>)}
+          {saved.map(slug=><button data-tool={slug} key={slug} className="jk-tactile-sm px-3 py-2" onClick={()=>onNavigate('/tools/'+slug+'/')}>{toolMeta(slug).name} →</button>)}
         </div>
       </section>}
       {open && <RecentFiles open={open} />}

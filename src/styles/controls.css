@@ -85,3 +85,35 @@
     & > .jk-surface { align-content: start; }
   }
 }
+
+/* Feedback uses the independent scale property so positioned controls keep their transforms. */
+.tool-loading {display:flex;align-items:center;gap:12px}
+.tool-loading::before {
+  content:"";width:18px;height:18px;flex:none;border-radius:50%;
+  border:2px solid var(--line);border-top-color:var(--ink);
+}
+.compression .download:disabled {cursor:wait;opacity:.72}
+@media (prefers-reduced-motion:no-preference) {
+  .tool-loading::before {animation:tool-spin .85s linear infinite}
+  :where(.tool-workspace button, button[data-tool], .xvo-nav button):where(:enabled) {
+    transition:background-color 140ms ease, border-color 140ms ease, color 140ms ease, scale 140ms ease-out;
+  }
+  :where(.tool-workspace button, button[data-tool]):not(.jk-tactile-sm,.jk-tactile):enabled:active {
+    scale:.98;
+    transition-duration:55ms;
+  }
+  .tool-workspace input[type=range]:not([class*=compare]):not([class*=absolute])::-webkit-slider-thumb {
+    transition:filter 120ms ease;
+  }
+  .tool-workspace input[type=range]:not([class*=compare]):not([class*=absolute]):active::-webkit-slider-thumb {
+    filter:brightness(1.15);
+  }
+  .tool-workspace input[type=range]:active::-moz-range-thumb {filter:brightness(1.15)}
+}
+@keyframes tool-spin {to {rotate:1turn}}
+
+@media (prefers-reduced-motion:reduce) {
+  .jk-tactile, .jk-tactile-sm, .tool-workspace button, button[data-tool] {transition:none}
+  :is(.jk-tactile,.jk-tactile-sm):is(:hover,:active):not(:disabled),
+  .xvo-nav > button:active {transform:none}
+}

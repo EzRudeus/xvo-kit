@@ -155,6 +155,7 @@ export function ToolShell({
 }: ToolShellProps) {
   const { t, toolMeta } = useT();
   const [statusText, setStatusText] = useState<string>('');
+  const [attempt, retry] = useState(0);
   const [ToolComponent, setToolComponent] = useState<React.ComponentType<{
     tool: ToolDefinition;
     initialFile?: File | null;
@@ -192,7 +193,7 @@ export function ToolShell({
     return () => {
       mounted = false;
     };
-  }, [tool, ToolComponent]);
+  }, [tool, ToolComponent, attempt]);
 
   const contextValue = useMemo<ToolShellContextValue>(
     () => ({
@@ -215,12 +216,13 @@ export function ToolShell({
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">
                 <h2 className="text-base font-extrabold">{t('toolShell.toolUnavailableTitle')}</h2>
-                <p className="text-sm text-[var(--ink-muted)]">{loadError}</p>
+                <p className="text-sm text-[var(--ink-muted)]" role="alert">{loadError}</p>
+                <button className="jk-tactile-sm px-4 py-2" onClick={() => retry(n => n + 1)}>Retry loading</button>
               </div>
             ) : ToolComponent ? (
               <Suspense
                 fallback={
-                  <div className="p-8 jk-surface font-mono-jk text-xs">
+                  <div role="status" className="tool-loading p-8 jk-surface font-mono-jk text-xs">
                     {t('toolShell.loadingTool')}
                   </div>
                 }
@@ -233,7 +235,7 @@ export function ToolShell({
                 />
               </Suspense>
             ) : (
-              <div className="p-8 jk-surface font-mono-jk text-xs">
+              <div role="status" className="tool-loading p-8 jk-surface font-mono-jk text-xs">
                 {t('toolShell.loadingTool')}
               </div>
             )}

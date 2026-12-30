@@ -13,6 +13,8 @@ export function cachedTool(tool: ToolDefinition) {
 
 export function loadTool(tool: ToolDefinition) {
   const key = tool.load;
+  const loaded = ready.get(key);
+  if (loaded) return Promise.resolve(loaded);
   const existing = pending.get(key);
   if (existing) return existing;
   const request = Promise.resolve().then(() => tool.load()).then(mod => {
