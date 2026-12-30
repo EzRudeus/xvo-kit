@@ -99,7 +99,14 @@ export function getFeaturedTools(limit = 12): ToolDefinition[] {
 const normalized = new WeakMap<ToolDefinition, {keywords:string[]; extensions:string[]}>();
 
 export function searchTools(query: string, limit = 40): ToolDefinition[] {
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  // Resolve copied links locally. Never navigate to a pasted host or reuse its query string.
+  const path = q.match(/^(?:https?:\/\/[^/?#]+)?\/tools\/([^/?#]+)\/?(?:[?#].*)?$/);
+  if (path) {
+    const tool = getToolBySlug(path[1]);
+    return tool ? [tool].slice(0, limit) : [];
+  }
+  const slugQuery = q.replaceAll(' ', '-');
   const all = getAllTools();
   if (!q) {
     const featured = all.filter((t) => t.featured);
@@ -114,8 +121,8 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
     ],
     [/join.*pdf|combine.*pdf|pdf.*together/, 'pdf-merge'],
     [/cut.*video|shorten.*clip/, 'video-trim'],
-    [/count.*words|how many words/, 'word-counter'],
-    [/change.*dimensions|resize.*photo/, 'image-resize'],
+    [/count.*words|how many words|^word count$/, 'word-counter'],
+    [/change.*dimensions|resize.*photo|photo.*resize/, 'image-resize'],
     [/api playground|rest client/, 'http-client'],
     [/compare pdf/, 'pdf-compare'],
     [/mockup generator/, 'browser-mockup'],
@@ -143,7 +150,7 @@ export function searchTools(query: string, limit = 40): ToolDefinition[] {
     const {keywords:keywordsLower,extensions:extsLower}=index;
 
     let score = suggested === tool.slug ? 85 : 0;
-    if (slugLower === q || nameLower === q) score += 100;
+    if (slugLower === slugQuery || nameLower === q) score += 200;
     else if (slugLower.startsWith(q) || nameLower.startsWith(q)) score += 60;
     else if (nameLower.includes(q) || slugLower.includes(q)) score += 35;
 
